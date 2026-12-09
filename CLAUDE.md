@@ -51,8 +51,21 @@ Windows 10, i7-7500U (2 núcleos), 7,9 GB de RAM con ~2 GB libres (medido el
   comando de la CLI de Firebase va con timeout.
 - Lo que no termina por diseño (`npm run dev`, `firebase emulators:start`) va
   en segundo plano, nunca en primer plano.
-- **Todavía no se midió `next build`.** Se mide con tope de tiempo cuando exista
-  el esqueleto; si no termina, va a CI y entra en `deny` con su número.
+- **Acá no se compila, ni se testea, ni se lintea** (Agus, 2026-12-09): `next
+  build`, `tsc`, `flutter build`/`test`/`run`/`analyze`, ESLint y los tests van
+  en CI (`.github/workflows/ci.yml`) y están en `deny`
+  ([ADR 008](docs/vault/architecture/decisions/008-esqueleto.md)). Los tests se
+  escriben con cada funcionalidad y corren allá.
+- **Instalar es lo pesado que queda, y no se corta a mitad de camino**: un corte
+  deja `node_modules` corrupto (le pasó a `functions/`). Medido el 2026-12-09:
+  `create-next-app` pasó los 590 s; `npm install` de la tienda, 720 s; cada
+  paquete que no está en la caché de npm, entre 2 y 6 minutos de descarga. Para
+  tocar dependencias: `npm install --package-lock-only`.
+- **Una sola espera por proceso largo, sin loops de sondeo**: el 2026-12-09 un
+  subagente abrió doce esperas sobre la misma instalación y cargó la máquina.
+- **Flutter desde Git Bash:** el script `flutter` falla por el espacio de la
+  ruta del SDK. Se llama a `"/c/Users/agusc/Documents/Flutter SDK/flutter/bin/flutter.bat"`,
+  y aun así un argumento con espacios lo rompe.
 
 | Sí corre local (segundos) | Qué atrapa |
 |---|---|

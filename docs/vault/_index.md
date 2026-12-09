@@ -16,8 +16,9 @@
 (Next.js), `apps/gestion` (Flutter web), `functions/` y los archivos de Firebase
 de la raíz ([ADR 008](architecture/decisions/008-esqueleto.md)). **Nada se
 compila, se testea ni se lintea en esta máquina** (decisión de Agus): todo eso
-vive en CI, que todavía no corrió. No hay proyecto de Firebase, así que no hay
-nada para desplegar.
+vive en CI. La primera corrida compiló la tienda y functions y falló en el
+análisis de la gestión; el arreglo está en camino. No hay proyecto de Firebase,
+así que no hay nada para desplegar.
 
 Zuco (o Zuco 3D) es una tienda propia de figuras impresas en 3D, con diseño a
 pedido. Las decisiones que tomó Agus están en los ADR, desde el
@@ -34,9 +35,10 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 | Desde | Qué falta | Se destraba cuando |
 |---|---|---|
-| 2026-12-09 | **Lo aplica Agus** (el sistema no deja que una sesión edite `.claude/` ni `CLAUDE.md`): (1) las 23 entradas nuevas de `deny` en `.claude/settings.json` (compilar, testear y `flutter run`; [ADR 008](architecture/decisions/008-esqueleto.md)); (2) la sección "Esta máquina" de `CLAUDE.md`; (3) **la puerta de `apps/tienda/AGENTS.md`**: nadie la abre (Claude Code carga `CLAUDE.md`, no `AGENTS.md`; lo confirmó `cazador-de-puertas`), y la entrada es un `apps/tienda/CLAUDE.md` con `@AGENTS.md`; (4) la skill `post-task-doc` todavía dice "lo pesado se mide antes de correrlo acá", y desde el ADR 008 no se corre | Agus los aplica. Se comprueba: `deny` con `npm run build` rechazado y `npm --version` andando; `grep -rn '@AGENTS.md' apps/tienda` |
+| 2026-12-09 | **Lo aplica Agus** (el sistema no deja que una sesión edite `.claude/`): la skill `post-task-doc` todavía dice "lo pesado se mide antes de correrlo acá", y desde el [ADR 008](architecture/decisions/008-esqueleto.md) no se corre. (Los `deny`, "Esta máquina" de `CLAUDE.md` y `apps/tienda/CLAUDE.md` con `@AGENTS.md` los aplicó Agus el 2026-12-09. En vivo, `npm run build` y `cd … && timeout 5 npx tsc` quedaron rechazados, y `npm --version` anduvo. Sin verificar que una sesión que trabaje en `apps/tienda` cargue el `@AGENTS.md`) | Agus edita la skill |
 | 2026-12-09 | **Propuesta: freno al hilo que escribe solo** ([ADR 009](architecture/decisions/009-freno-al-hilo-que-escribe-solo.md)): hook `orquestador` (bloquea el tercer archivo de código del hilo principal), skill `contrato` (el molde del prompt de subagente, con "una sola espera" y "no compilar") y una línea en `CLAUDE.md`. Sale de la sesión del esqueleto, donde el hilo escribió 8 archivos solo | Agus aprueba; lo implementa una sesión que pueda editar `.claude/` |
-| 2026-12-09 | El primer push, para ver correr el CI (`.github/workflows/ci.yml`). Se pregunta antes. Se verifica con la **lista de jobs** de la corrida: los cuatro `success` y ninguno `skipped` ni cancelado. El repo existe (`aguschazaaa-sudo/zuko`, público, rama `main`) y las acciones también: `gh api` encontró los tags `checkout@v7`, `setup-node@v7` y `flutter-action@v2`, y un `v99` inventado dio 404 (2026-12-09) | Agus autoriza el push |
+| 2026-12-09 | **Una corrida del CI con los cuatro jobs en `success`** (ninguno `skipped` ni cancelado). La primera (`48401587948`) dio `hooks`, `functions` y `tienda` en `success` y `gestion` en `failure` por el `material.dart` obsoleto en Flutter 3.50.2. Agus eligió migrar a `material_ui`, con el CI fijo en 3.50.2 ([ADR 008](architecture/decisions/008-esqueleto.md)) | el push del arreglo |
+| 2026-12-09 | Actualizar el Flutter local (3.41.4) a 3.47 o más: hasta entonces el editor marca errores en `apps/gestion`, porque no puede resolver `material_ui`. No afecta a nada que corra acá | Agus decide bajar el SDK nuevo (es una descarga grande) |
 | 2026-12-09 | **El CD.** `firebase.json` publica `apps/gestion/build/web`, que hoy no produce nadie: el CI la compila pero no la guarda ni la despliega, y acá no se compila. Lo mismo para functions y las reglas: no hay workflow que despliegue | se crea el proyecto de Firebase: un workflow de deploy con el orden de [workflows](workflows.md) impuesto por `needs:` |
 | 2026-12-09 | `apps/tienda/next.config.ts` trae `cacheComponents: true` y `partialPrefetching: true`: los activa `create-next-app` 16.5.1 con `--yes`. Nadie los eligió, y cómo cachea la tienda se decide con el número de cuota ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | la tienda escribe su primera lectura de Firestore |
 | 2026-12-09 | Los tests de cobros contra el emulador ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) y los emuladores "medidos antes de correrlos al lado de `next dev`" ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) suponen correr acá, y desde el ADR 008 no se corre nada: hay que decidir si el emulador corre en CI | arranca la primera tarea de cobros |

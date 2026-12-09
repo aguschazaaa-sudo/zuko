@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Primera pantalla del panel. Todavía no hay otras.
 class PantallaInicio extends StatelessWidget {

@@ -93,8 +93,12 @@ jobs:
         working-directory: apps/gestion
     steps:
       - uses: actions/checkout@v7
+      # La versión va fija para que el CI no se rompa solo cuando sale un
+      # estable nuevo, como pasó el 2026-12-09, cuando 3.50.2 marcó como
+      # obsoleto `material.dart`. Se sube a propósito, con su tarea.
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.50.2
           channel: stable
           cache: true
       - run: flutter pub get
