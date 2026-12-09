@@ -25,17 +25,19 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
 ```
 2026-12-09 · (commit inicial) · E · arranque del sistema de IA: CLAUDE.md, .claude/, docs/vault/, scripts/, openspec/
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
-2026-12-09 · TODO(dato: hash del commit del esqueleto) · B · firestore.rules, storage.rules, firestore.indexes.json (reglas cerradas del todo)
+2026-12-09 · cd2d74b · B · firestore.rules, storage.rules, firestore.indexes.json (reglas cerradas del todo)
   → viaja en el próximo deploy de: reglas e índices (workflows, paso 1)
-2026-12-09 · TODO(dato: hash) · B · functions/ (plantilla oficial, sin ninguna function exportada)
+2026-12-09 · cd2d74b · B · functions/ (plantilla oficial, sin ninguna function exportada)
   → viaja en el próximo deploy de: functions (paso 2)
-2026-12-09 · TODO(dato: hash) · B · apps/tienda (página provisoria "Estamos armando la tienda.")
+2026-12-09 · cd2d74b · B · apps/tienda (página provisoria "Estamos armando la tienda.")
   → viaja en el próximo deploy de: la tienda, App Hosting (paso 3a)
-2026-12-09 · TODO(dato: hash) · B · apps/gestion (Flutter web, pantalla de inicio)
+2026-12-09 · cd2d74b · B · apps/gestion (Flutter web, pantalla de inicio)
   → viaja en el próximo deploy de: Hosting, compilada por CI/CD (paso 3b)
-2026-12-09 · TODO(dato: hash) · B · firebase.json
+2026-12-09 · cd2d74b · B · firebase.json
   → viaja en el próximo deploy de: cualquiera de los anteriores (lo lee la CLI)
-2026-12-09 · TODO(dato: hash) · E · .github/workflows/ci.yml (el CI, que no despliega)
+2026-12-09 · cd2d74b · E · .github/workflows/ci.yml (el CI, que no despliega)
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-09 · (el commit que sigue a cd2d74b) · E · docs/vault: ADR 009 (propuesta), índice y hashes de este archivo
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
