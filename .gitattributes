@@ -1,0 +1,20 @@
+# Todo el texto en LF. Esta máquina tiene core.autocrlf=true: sin esta línea,
+# .md y .json salen con CRLF y auditar_arranque.sh da falsos FALLO de frontmatter.
+* text=auto eol=lf
+
+# Los hooks son bash: con CRLF fallan con $'\r' antes de medir nada.
+# Medido en bouquet (Windows). Va el día 1, antes del primer .sh.
+*.sh text eol=lf
+
+# Binarios de marca y producto.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary
+*.zip binary

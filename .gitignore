@@ -1,0 +1,47 @@
+# --- sistema de IA (kit arranque) ---
+# Estado de sesión de los hooks: cambia en cada sesión, no es del proyecto.
+.claude/.contexto-ok
+.claude/.cierre-ultimo
+# Configuración personal de Claude Code (la del proyecto es settings.json).
+.claude/settings.local.json
+# Skills de terceros: se declaran en skills-lock.json y se restauran, no se commitean.
+.agents/
+
+# --- privado: el repo va a ser público ---
+# Contexto de negocio para Claude (personas, hipótesis, licencias). No se publica.
+docs/privado/
+# Secretos: token de Mercado Pago, cuentas de servicio de Firebase.
+.env
+.env.*
+!.env.example
+*service-account*.json
+*-firebase-adminsdk-*.json
+
+# --- Node / Next.js (apps/tienda, functions, packages) ---
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+
+# --- Firebase ---
+.firebase/
+functions/lib/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.runtimeconfig.json
+
+# --- Flutter (apps/gestion) ---
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# --- Sistema ---
+.DS_Store
+Thumbs.db
+desktop.ini

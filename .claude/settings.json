@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "PowerShell",
+      "Skill(high-end-visual-design)",
+      "Skill(redesign-existing-projects)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*service-account*.json)",
+      "Read(**/*-firebase-adminsdk-*.json)"
+    ],
+    "ask": [
+      "Bash(firebase deploy *)",
+      "Bash(npx firebase deploy *)",
+      "Bash(npm run deploy*)",
+      "Bash(git push *)",
+      "Bash(gh repo create *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh run rerun *)",
+      "Bash(gh pr merge *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/hooks/inicio.sh\"", "timeout": 10 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|Write", "hooks": [ { "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/hooks/gate-de-contexto.sh\"", "timeout": 10, "statusMessage": "Verificando que se haya leido el vault" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [
+        { "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/hooks/guardia.sh\"", "timeout": 10 },
+        { "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/hooks/quien-lo-abre.sh\"", "timeout": 30, "statusMessage": "Buscando quien usa lo que se escribio" }
+      ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/hooks/cierre.sh\"", "timeout": 10 } ] }
+    ]
+  }
+}
