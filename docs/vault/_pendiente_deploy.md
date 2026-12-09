@@ -39,6 +39,12 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-09 · (el commit que sigue a cd2d74b) · E · docs/vault: ADR 009 (propuesta), índice y hashes de este archivo
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-09 · 82725aa · B · apps/gestion (material_ui en lugar de material.dart; pubspec con sdk ^3.13.0)
+  → viaja en el próximo deploy de: Hosting (paso 3b)
+2026-12-09 · 82725aa · E · .github/workflows/ci.yml (Flutter fijo en 3.50.2), .claude/settings.json (deny), CLAUDE.md, apps/tienda/CLAUDE.md
+  → viaja en el próximo deploy de: ninguno (no se empaqueta; apps/tienda/CLAUDE.md es instrucción para Claude, no lo lee Next)
+2026-12-09 · (el commit que sigue a 82725aa) · E · docs/vault: el CI en verde, cerrado en el índice y el ADR 008
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
 Nada de esto se puede desplegar hoy: **todavía no hay proyecto de Firebase**
