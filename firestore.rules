@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Cerradas del todo: nadie lee ni escribe (ADR 008).
+// Cada colección se abre con su regla real (request.auth, dueño, rol) cuando
+// exista. Pedidos y comprobantes son del eje de riesgo: carril D (ADR 004).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -45,6 +45,15 @@ docs/vault/               esta documentación
 u otra cosa). Se decide con el esqueleto, que es la primera tarea después del
 arranque.
 
+> **Enmienda 2026-12-09 (esqueleto, [ADR 008](008-esqueleto.md)).**
+> - **`apps/gestion` entró con el esqueleto**, por decisión de Agus y no por su
+>   disparador original (la primera pantalla para alguien de adentro). Es
+>   **Flutter web**: queda confirmado lo que acá figuraba como "probablemente".
+>   El descarte "`apps/gestion` desde el día 1" de abajo quedó superado.
+> - **Lo que seguía abierto se cerró por ahora:** nada de workspaces de npm;
+>   cada paquete con su `package-lock.json`. Se vuelve a decidir cuando entre
+>   `packages/`, que sigue con su disparador.
+
 ## Lo que se descartó, y por qué
 
 | Alternativa | Por qué no |
@@ -61,6 +70,8 @@ arranque.
   invita a levantar todo junto (`next dev`, emuladores, Flutter). **Sin medir
   todavía:** se mide proceso por proceso con el esqueleto, antes de correr dos
   a la vez.
+  **Enmienda 2026-12-09:** ya no se mide: Agus decidió que acá no se compila ni
+  se testea ([ADR 008](008-esqueleto.md)). Lo pesado va a CI.
 
 ## Cómo se verifica
 
@@ -70,6 +81,13 @@ Después del esqueleto:
   `functions`, `docs` y los archivos de Firebase de la raíz.
 - **Negativo:** `ls apps/tienda/src` falla (sin `src/`), y `packages/` no
   existe hasta que se cumpla su disparador.
+
+**Resultado (2026-12-09), comprobado leyendo el árbol, no con `git ls-files`:**
+el esqueleto todavía no está commiteado, así que `git ls-files` no lo ve. Con
+glob sobre el disco están `apps/tienda`, `apps/gestion`, `functions/`, `docs/`,
+`firebase.json`, `firestore.rules`, `firestore.indexes.json` y `storage.rules`
+(positivo); `apps/tienda/src` y `packages/` no existen (negativo).
+**Pendiente:** repetir el comando exacto con `git ls-files` después del commit.
 
 ## ⚠️ EXTRAPOLADO
 

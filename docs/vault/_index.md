@@ -12,14 +12,17 @@
 
 ## Dónde está el proyecto
 
-**2026-12-09 · Arranque del sistema de IA. Todavía no hay código.** Hoy sólo se
-configura cómo trabaja Claude; el esqueleto de las apps es la primera tarea
-después.
+**2026-12-09 · Hay esqueleto, sin compilar y sin desplegar.** Están `apps/tienda`
+(Next.js), `apps/gestion` (Flutter web), `functions/` y los archivos de Firebase
+de la raíz ([ADR 008](architecture/decisions/008-esqueleto.md)). **Nada se
+compila, se testea ni se lintea en esta máquina** (decisión de Agus): todo eso
+vive en CI, que todavía no corrió. No hay proyecto de Firebase, así que no hay
+nada para desplegar.
 
 Zuco (o Zuco 3D) es una tienda propia de figuras impresas en 3D, con diseño a
 pedido. Las decisiones que tomó Agus están en los ADR, desde el
 [001](architecture/decisions/001-forma-del-monorepo.md) hasta el
-[007](architecture/decisions/007-repo-publico.md); el lenguaje del negocio, en
+[008](architecture/decisions/008-esqueleto.md); el lenguaje del negocio, en
 el [glosario](domain/glossary.md); los carriles de trabajo, en
 [workflows](workflows.md). El contexto de negocio está en `docs/privado/` (no
 versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
@@ -31,14 +34,17 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 | Desde | Qué falta | Se destraba cuando |
 |---|---|---|
-| 2026-12-09 | El esqueleto: `apps/tienda`, `functions/` y los archivos de Firebase en la raíz ([ADR 001](architecture/decisions/001-forma-del-monorepo.md)) | cierra el arranque: es la primera tarea |
+| 2026-12-09 | **Lo aplica Agus** (el sistema no deja que una sesión edite `.claude/` ni `CLAUDE.md`): (1) las 23 entradas nuevas de `deny` en `.claude/settings.json` (compilar, testear y `flutter run`; [ADR 008](architecture/decisions/008-esqueleto.md)); (2) la sección "Esta máquina" de `CLAUDE.md`; (3) **la puerta de `apps/tienda/AGENTS.md`**: nadie la abre (Claude Code carga `CLAUDE.md`, no `AGENTS.md`; lo confirmó `cazador-de-puertas`), y la entrada es un `apps/tienda/CLAUDE.md` con `@AGENTS.md`; (4) la skill `post-task-doc` todavía dice "lo pesado se mide antes de correrlo acá", y desde el ADR 008 no se corre | Agus los aplica. Se comprueba: `deny` con `npm run build` rechazado y `npm --version` andando; `grep -rn '@AGENTS.md' apps/tienda` |
+| 2026-12-09 | El primer push, para ver correr el CI (`.github/workflows/ci.yml`). Se pregunta antes. Se verifica con la **lista de jobs** de la corrida: los cuatro `success` y ninguno `skipped` ni cancelado. El repo existe (`aguschazaaa-sudo/zuko`, público, rama `main`) y las acciones también: `gh api` encontró los tags `checkout@v7`, `setup-node@v7` y `flutter-action@v2`, y un `v99` inventado dio 404 (2026-12-09) | Agus autoriza el push |
+| 2026-12-09 | **El CD.** `firebase.json` publica `apps/gestion/build/web`, que hoy no produce nadie: el CI la compila pero no la guarda ni la despliega, y acá no se compila. Lo mismo para functions y las reglas: no hay workflow que despliegue | se crea el proyecto de Firebase: un workflow de deploy con el orden de [workflows](workflows.md) impuesto por `needs:` |
+| 2026-12-09 | `apps/tienda/next.config.ts` trae `cacheComponents: true` y `partialPrefetching: true`: los activa `create-next-app` 16.5.1 con `--yes`. Nadie los eligió, y cómo cachea la tienda se decide con el número de cuota ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | la tienda escribe su primera lectura de Firestore |
+| 2026-12-09 | Los tests de cobros contra el emulador ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) y los emuladores "medidos antes de correrlos al lado de `next dev`" ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) suponen correr acá, y desde el ADR 008 no se corre nada: hay que decidir si el emulador corre en CI | arranca la primera tarea de cobros |
 | 2026-12-09 | Nombre e ID del proyecto de Firebase — TODO(dato). El ID no se cambia después ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto |
 | 2026-12-09 | Verificar que App Hosting pida plan Blaze y que construya desde una rama de GitHub ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto, antes del primer deploy |
 | 2026-12-09 | Plan y cuota de Firebase (Spark o Blaze), sin medir — TODO(dato) | se crea el proyecto o se pasa a Blaze |
 | 2026-12-09 | Quién confirma una transferencia — TODO(dato) ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) | arranca la primera tarea de confirmación de transferencias |
-| 2026-12-09 | `apps/gestion`, el panel interno ([ADR 001](architecture/decisions/001-forma-del-monorepo.md)) | hace falta la primera pantalla para alguien de adentro, como confirmar una transferencia (disparador a confirmar con Agus) |
 | 2026-12-09 | `packages/`, los contratos compartidos ([ADR 001](architecture/decisions/001-forma-del-monorepo.md)) | dos territorios necesitan el mismo contrato, como el pedido entre `functions/` y `apps/tienda` |
-| 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)) | existe el repo en GitHub |
+| 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Material de marca más completo | Agus lo pasa |
 
 ### Piezas del sistema de IA que todavía no entraron
@@ -48,23 +54,50 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | `revisor-de-riesgo` + Workflow D ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) | arranca la primera tarea de checkout o de confirmación de transferencias |
 | 2026-12-09 | `auditor-produccion` + `verificar_release.sh` + el orden de deploy ([workflows](workflows.md)) | el primer deploy a una URL pública |
 | 2026-12-09 | `presupuesto` + el número en el ADR (hoy, TODO(dato) en [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto de Firebase o se pasa a Blaze |
-| 2026-12-09 | CI: `probar_hooks.sh --estricto` y `_verdad.md` generado | existe el repo en GitHub |
+| 2026-12-09 | `_verdad.md` generado. (El CI entró el 2026-12-09, sin desplegar: `probar_hooks.sh --estricto` ya está en su job `hooks`) | el primer CI corre con sus cuatro jobs en `success` (ver pendiente arriba), y se decide cómo se genera `_verdad.md` |
 | 2026-12-09 | `revisor-acoplamiento` | arranca la segunda feature |
 | 2026-12-09 | Regla de guardia `dominio-puro` | existen `packages/` o `lib/dominio` |
-| 2026-12-09 | Regla de guardia `colores-de-tokens` | existe `globals.css` con tokens |
-| 2026-12-09 | Reglas de Flutter y el escritor de `apps/gestion` | se crea `apps/gestion` |
+| 2026-12-09 | Regla de guardia `colores-de-tokens`. Su disparador (hay `globals.css` con tokens) **ya se cumplió**, pero choca con los hex de la receta "veta" que [`zuco-excepciones.md`](../../.claude/skills/zuco-excepciones.md) permite: es una decisión de diseño de la regla | Agus decide si la regla exime los hex de la veta o si esos colores pasan a tokens |
+| 2026-12-09 | El escritor de `apps/gestion`. (Las reglas de guardia de Flutter, `ui-sin-datos-gestion` y `ui-chica`, entraron el 2026-12-09) | arranca la primera funcionalidad de la gestión |
 | 2026-12-09 | `.mcp.json` de Firebase, con su plan B en CLI al lado | el MCP conecta (el 2026-12-09 dio timeout) |
-| 2026-12-09 | Skills de Firebase (`npx skills add firebase/agent-skills --agent=claude-code`, sólo `firebase-firestore-standard`, `firestore-security-rules-auditor`, `firebase-app-hosting-basics`, `firebase-local-env-setup`, `firebase-hosting-basics`), con lockfile y sin commitearlas | existe el esqueleto de `apps/tienda` y `functions/` |
-| 2026-12-09 | Docs de Next.js que vienen con el paquete (`AGENTS.md`, desde Next 16.2+): commitear el `AGENTS.md` y revisar que no choque con `CLAUDE.md` | se crea `apps/tienda` |
-| 2026-12-09 | `playwright-cli` con su skill, para anchos y `prefers-reduced-motion` (el navegador integrado no emula reduced-motion) | la primera página para mirar renderizada |
-| 2026-12-09 | `next-dev-loop`, `next-performance`, Chrome DevTools MCP (con `--no-usage-statistics --no-performance-crux`) | hay código corriendo y se midió `next build` |
+| 2026-12-09 | Skills de Firebase (`npx skills add firebase/agent-skills --agent=claude-code`, sólo `firebase-firestore-standard`, `firestore-security-rules-auditor`, `firebase-app-hosting-basics`, `firebase-local-env-setup`, `firebase-hosting-basics`), con lockfile y sin commitearlas. El disparador (existe el esqueleto) **ya se cumplió**; falta instalarlas | Agus aprueba instalarlas: baja paquetes de terceros |
+| 2026-12-09 | `playwright-cli` con su skill, para anchos y `prefers-reduced-motion` (el navegador integrado no emula reduced-motion). **Ya no se corre acá** (la máquina no da, [ADR 008](architecture/decisions/008-esqueleto.md)) | Agus decide dónde se mira renderizado: su máquina, o capturas como artifact del CI |
+| 2026-12-09 | `next-dev-loop`, `next-performance`, Chrome DevTools MCP (con `--no-usage-statistics --no-performance-crux`). **Ya no se corre acá**: `next build` va en CI | Agus decide levantarlos en su máquina, o el CI produce las mediciones. Si ninguna, se sacan en el barrido mensual |
 | 2026-12-09 | **Mercado Pago: sin MCP ni plugin.** El plugin oficial expone el token de producción al contexto. La doc se lee en markdown (URL + `.md`) | — (decisión; se reabre sólo si Agus lo pide) |
-| 2026-12-09 | Prueba en vivo del gate: en una sesión **nueva**, pedir editar código sin leer el índice → tiene que bloquear (en esta sesión no se puede: el índice ya se leyó) | la primera sesión del esqueleto |
-| 2026-12-09 | `user.email` de este repo con el email `noreply` de GitHub (el global es personal y el repo es público) | antes del primer push |
 | 2026-12-09 | Hooks en PowerShell ([ADR 006](architecture/decisions/006-trabajo-con-claude.md)) | Git Bash deja de andar |
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El esqueleto del monorepo (2026-12-09)
+
+**Qué cambió.** Hay repo armado: `apps/tienda` (Next.js, con
+`gsap` y `lenis` enganchados en `ScrollSuave` y los tokens de `zuco-paginas` en
+`globals.css`; la página es provisoria: "Estamos armando la tienda."),
+`apps/gestion` (Flutter web, con una pantalla de inicio: "Todavía no hay
+pantallas."), `functions/` (la plantilla oficial, sin ninguna function) y en la
+raíz `firebase.json` con las reglas de Firestore y Storage **cerradas del
+todo**. Además, `.github/workflows/ci.yml` (no despliega) y reglas de guardia
+nuevas para Flutter. Agus decidió que la gestión entra ahora y que acá no se
+compila ni se testea nada: todo va en CI. Detalle y descartes en el
+[ADR 008](architecture/decisions/008-esqueleto.md).
+
+**Cómo se verificó (2026-12-09):**
+- **Gate de contexto, en vivo (sesión nueva):** un `Write` a código sin haber
+  leído este índice quedó bloqueado; después de leerlo, el mismo `Write` pasó.
+  Se cierra el pendiente.
+- Arnés de hooks: 74 ok · 0 fallos · 5 avisos (reglas sin archivos en git,
+  porque todavía no hay commit). Sin el `pasa` de la regla nueva, el arnés falla.
+- `auditar_arranque.sh`: 124 revisadas · 0 fallos · 0 avisos en local; en un
+  checkout simulado de CI, 0 fallos y un aviso. Una ruta inventada sigue dando
+  FALLO.
+- Comandos de "Cómo se verifica" de los ADR [001](architecture/decisions/001-forma-del-monorepo.md)
+  y [003](architecture/decisions/003-stack-de-la-tienda.md): dieron bien.
+- **No se verificó:** que el CI corra (no hubo push), ni que algo compile, pase
+  tests o se vea renderizado. Es "escrito", no "entregado".
+
+**Qué sigue:** que Agus aplique los pendientes de `deny` y `CLAUDE.md`, y el
+primer push para ver el CI.
 
 ### Arranque del sistema de IA (2026-12-09)
 

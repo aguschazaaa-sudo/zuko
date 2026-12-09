@@ -1,0 +1,27 @@
+/* Página provisoria del esqueleto (ADR 008): el hero lo diseña Agus. */
+.principal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: var(--crema);
+  color: var(--tinta);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-size: clamp(64px, 16vw, 160px);
+  line-height: 0.9;
+  color: var(--tinta);
+}
+
+.texto {
+  margin: 0;
+  font-size: 18px;
+  color: var(--tinta);
+}

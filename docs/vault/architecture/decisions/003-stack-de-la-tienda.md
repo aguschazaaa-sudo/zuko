@@ -40,6 +40,10 @@ skills `zuco-paginas` y `zuco-refinar` ([ADR 006](006-trabajo-con-claude.md)).
 - **RAM** (7,9 GB en total; 2 GB libres el 2026-12-09): `next dev` y
   `next build` **sin medir** en esta máquina. Se miden con el esqueleto, antes
   de correr otra cosa al lado.
+  **Enmienda 2026-12-09:** ya no se miden. Agus decidió que `next build`, `tsc`
+  y los tests no corren acá: van en CI ([ADR 008](008-esqueleto.md)). Lo único
+  pesado que queda en local es instalar dependencias (el `npm install` de la
+  tienda tardó 720 s el 2026-12-09).
 
 ## Cómo se verifica
 
@@ -51,7 +55,21 @@ Con el esqueleto hecho:
   no devuelve nada; `ls apps/tienda/src` falla; `git ls-files | grep -E 'yarn\.lock|pnpm-lock'`
   no devuelve nada.
 - **Lo que lo sostiene después:** la regla de guardia `colores-de-tokens`, que
-  entra cuando `globals.css` tenga tokens ([índice](../../_index.md)).
+  entra cuando `globals.css` tenga tokens ([índice](../../_index.md)). `globals.css`
+  ya tiene tokens, pero la regla **todavía no entró**: choca con los hex de la
+  receta "veta" que [`zuco-excepciones.md`](../../../../.claude/skills/zuco-excepciones.md)
+  permite, y Agus tiene que decidir cómo (pendiente en el índice).
+
+**Resultado (2026-12-09):** los cuatro comandos dieron lo esperado.
+- Positivo: `grep` sobre `apps/tienda/package.json` devuelve `next` (16.5.1),
+  `gsap` y `lenis`. Lo corrió el hilo del esqueleto y lo repetí leyendo el
+  archivo.
+- Negativo: sin `tailwindcss`, `three` ni `@react-three/fiber` en
+  `package.json`; `apps/tienda/src` no existe. Para los lockfiles de yarn o
+  pnpm, el único que aparece en el disco es `apps/tienda/node_modules/uri-js/yarn.lock`,
+  que es de una dependencia y está ignorado por git (`/node_modules` en el
+  `.gitignore` de la tienda). El `git ls-files | grep` exacto lo corrió el
+  hilo; yo no pude (sin `Bash`, y el esqueleto no está commiteado).
 
 ## ⚠️ EXTRAPOLADO
 

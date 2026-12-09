@@ -81,6 +81,13 @@ for f in ${DOCS[@]+"${DOCS[@]}"}; do
   } | sort -u | while IFS= read -r r; do
     case "$r" in *'*'*|*'<'*|*'{'*|*'…'*) continue ;; esac
     if [ -e "$r" ]; then revisada
+    # Lo que git ignora A PROPÓSITO (docs/privado/, en un repo público) no
+    # viaja al checkout de CI: ahí no se puede verificar, y un FALLO sería
+    # falso. Es aviso, y no cuenta como revisada. En la máquina donde el
+    # archivo existe, la rama de arriba lo sigue verificando de verdad.
+    # (Agus, 2026-12-09, ADR 008.)
+    elif git check-ignore -q -- "$r" 2>/dev/null; then
+      aviso "$f → nombra $r, que no está acá y git lo ignora a propósito (no viaja al checkout): no se pudo verificar"
     # Una CARPETA que no existe es aviso: a veces se nombra para decir que no
     # va ahí ("aterriza en openspec/, no en docs/specs/"). Un ARCHIVO que no
     # existe es fallo: nadie escribe "corré scripts/x.sh" para decir que no.

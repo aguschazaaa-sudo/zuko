@@ -25,4 +25,21 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
 ```
 2026-12-09 · (commit inicial) · E · arranque del sistema de IA: CLAUDE.md, .claude/, docs/vault/, scripts/, openspec/
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-09 · TODO(dato: hash del commit del esqueleto) · B · firestore.rules, storage.rules, firestore.indexes.json (reglas cerradas del todo)
+  → viaja en el próximo deploy de: reglas e índices (workflows, paso 1)
+2026-12-09 · TODO(dato: hash) · B · functions/ (plantilla oficial, sin ninguna function exportada)
+  → viaja en el próximo deploy de: functions (paso 2)
+2026-12-09 · TODO(dato: hash) · B · apps/tienda (página provisoria "Estamos armando la tienda.")
+  → viaja en el próximo deploy de: la tienda, App Hosting (paso 3a)
+2026-12-09 · TODO(dato: hash) · B · apps/gestion (Flutter web, pantalla de inicio)
+  → viaja en el próximo deploy de: Hosting, compilada por CI/CD (paso 3b)
+2026-12-09 · TODO(dato: hash) · B · firebase.json
+  → viaja en el próximo deploy de: cualquiera de los anteriores (lo lee la CLI)
+2026-12-09 · TODO(dato: hash) · E · .github/workflows/ci.yml (el CI, que no despliega)
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
+
+Nada de esto se puede desplegar hoy: **todavía no hay proyecto de Firebase**
+([índice](_index.md), pendientes). Las líneas B quedan acá, sin deploy propio,
+hasta que exista; el primero que despliegue se las lleva todas juntas, y las
+pasa al changelog con el id de ese deploy.

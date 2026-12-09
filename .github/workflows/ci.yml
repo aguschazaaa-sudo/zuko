@@ -1,0 +1,103 @@
+# CI de Zuco: compila, testea y lintea cada push a main y cada pull request.
+# NO despliega nada: el deploy se pregunta y va por otro camino (CLAUDE.md).
+#
+# Por qué existe: en la máquina de Agus no se compila ni se testea nada (ADR 008,
+# 2026-12-09: "la máquina no da para procesos así"). Esos comandos están en el
+# deny de .claude/settings.json. Los tests y la compilación viven acá.
+#
+# Verde no prueba nada por sí solo: se mira la lista de jobs de la corrida
+# (todos success, ninguno skipped ni cancelled), no el color del resumen.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama cancela la corrida anterior, que ya quedó vieja.
+# Ojo: una corrida cancelada no es una corrida verde.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  # Que los hooks de Claude midan lo que dicen medir, y que los documentos que
+  # instruyen a Claude no nombren lo que no existe. --estricto: una regla de
+  # guardia que no aplica a ningún archivo del repo es un fallo, no un aviso.
+  hooks:
+    name: Hooks y auditor del arranque
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Arnés de hooks (--estricto)
+        run: bash scripts/hooks/probar_hooks.sh --estricto
+      - name: Auditor del arranque
+        run: bash scripts/auditar_arranque.sh
+
+  # Cloud Functions (TypeScript, Node 24). Compila a functions/lib. Todavía no
+  # hay tests: --if-present los corre el día que exista el script "test".
+  functions:
+    name: Functions (compilar y testear)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test --if-present
+
+  # La tienda (Next.js App Router). Lint, compilación de producción y tests
+  # cuando existan.
+  tienda:
+    name: Tienda (lint, compilar y testear)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/tienda
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/tienda/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - run: npm test --if-present
+
+  # La gestión (Flutter web). Análisis estático, tests de widgets y compilación
+  # web de release: lo que en la máquina de Agus es "re pesado" (ADR 008).
+  gestion:
+    name: Gestión (analizar, testear y compilar web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/gestion
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release

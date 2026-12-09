@@ -1,0 +1,65 @@
+/* Tokens de la tienda: la paleta PetZen de zuco-paginas, tal cual (ADR 003, ADR 008).
+   No se agregan colores fuera de esta lista. */
+:root {
+  --naranja: #EC802B;        /* principal, botones, fondos de hero */
+  --naranja-sombra: #B8571A; /* sombras, acentos sobre naranja */
+  --amarillo: #EDC55B;       /* fondos de apoyo, cintas, etiquetas */
+  --teal: #66BCB4;           /* segundo color de sección, A pedido */
+  --teal-claro: #8FD0CA;     /* solo en patrón de ondas */
+  --teal-oscuro: #173B37;    /* texto sobre teal, fondos nocturnos */
+  --marron-claro: #E8CCAD;   /* fondos suaves, anillos */
+  --tinta: #5A2E0E;          /* TODO el texto, contornos */
+  --crema: #FBF3E8;          /* fondo general */
+  --blanco: #FFFAF2;         /* cards, franjas de precio */
+  --rebote: cubic-bezier(.3, 1.4, .5, 1);
+
+  /* Tipografías: Bagel Fat One está en prueba, por eso el título va en una variable propia. */
+  --font-titulo: var(--font-bagel);
+  --font-texto: var(--font-inter);
+}
+
+/* Reset mínimo */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: var(--font-texto);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Con prefers-reduced-motion todo queda quieto (zuco-paginas, "Movimiento"). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

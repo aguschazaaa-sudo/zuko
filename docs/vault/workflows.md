@@ -75,8 +75,11 @@ Todo ADR tiene un campo obligatorio de costo en estos recursos:
 - **La cuota de Firebase:** Spark o Blaze, sin medir — TODO(dato). Se destraba
   al crear el proyecto ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)).
 - **La RAM de la máquina:** 7,9 GB en total; 2 GB libres medidos el 2026-12-09.
-  En un proyecto anterior se midieron 0,4 GB libres. Lo pesado se mide antes de
-  correrlo acá.
+  En un proyecto anterior se midieron 0,4 GB libres. **Compilar y testear no
+  corren acá: van en CI** (Agus, 2026-12-09,
+  [ADR 008](architecture/decisions/008-esqueleto.md)). Lo único pesado que
+  queda en local es instalar dependencias, y se corre con tope de tiempo o en
+  segundo plano, sin cortarlo a mitad.
 - **Los minutos de CI no escasean** en un repo público (a verificar,
   [ADR 007](architecture/decisions/007-repo-publico.md)).
 
@@ -204,7 +207,7 @@ Tests, hooks, scripts, CI, documentación y refactors **sin** cambio observable.
 ### El tripwire (paso 4)
 
 ```bash
-LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
+LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.github/workflows/ci\.yml$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
 
 # Trabajando en una rama:
 git diff --name-only main... | grep -vE "$LISTA_BLANCA"
@@ -228,12 +231,13 @@ nunca no está midiendo.
 | `scripts/`, `docs/`, `.claude/` | Herramientas y documentación: Firebase no las publica |
 | `.gitignore`, `.gitattributes` | Configuración de git |
 | `openspec/` | Configuración y specs de OpenSpec: Firebase no las publica (entró el 2026-12-09, cuando el tripwire la marcó) |
+| `.github/workflows/ci.yml` | El CI que **no despliega**: compila, lintea y testea, y no publica nada. Entró el 2026-12-09, **con su ruta exacta**, cuando el archivo existió |
 | `[^/]*\.md$` | **Sólo** el markdown de la raíz (`README.md`, `CLAUDE.md`) |
 
-**El cambio:** el kit incluye `.github/` y acá **no entra todavía**. La
-intención es CI/CD con GitHub Actions, y un workflow que despliega cambia qué se
-publica. Cuando exista el workflow de CI (el que no despliega), entra **con su
-ruta exacta**.
+**El cambio:** el kit incluye `.github/` entero y acá **no entra**: sólo entra
+`.github/workflows/ci.yml`. La intención es CI/CD con GitHub Actions, y un
+workflow que despliega cambia qué se publica: ése, cuando exista, no entra
+(ver abajo). Cualquier otro archivo de `.github/` sale en el tripwire.
 
 Candidatos que se agregan con su nombre el día que existan y el tripwire los
 marque: `.mcp.json`, `skills-lock.json`.
@@ -250,7 +254,8 @@ marque: `.mcp.json`, `skills-lock.json`.
 - cualquier `package.json`, `package-lock.json` o `pubspec.yaml`. Si sólo cambió
   la versión, sigue siendo E; si cambiaron dependencias o scripts, es B sin
   discusión;
-- un workflow de GitHub Actions que despliega.
+- un workflow de GitHub Actions que despliega (y cualquier otro archivo de
+  `.github/` que no sea `ci.yml`).
 
 ### El polizón (paso 7)
 
@@ -289,7 +294,7 @@ decide al crearlo y no se cambia después).
 | 1 | Reglas e índices | `firebase deploy --only firestore:rules,firestore:indexes,storage` | tocaste `firestore.rules`, `firestore.indexes.json` o `storage.rules` |
 | 2 | Functions | `firebase deploy --only functions` (o `--only functions:nombre`) | tocaste `functions/`, o algo que functions enlaza (`packages/`) |
 | 3a | La tienda (App Hosting) | **a verificar** ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): un push a la rama viva, o `firebase deploy --only apphosting` si la CLI instalada lo soporta | tocaste `apps/tienda/` |
-| 3b | La gestión (Hosting) | `firebase deploy --only hosting` | cuando exista `apps/gestion` |
+| 3b | La gestión (Hosting) | `firebase deploy --only hosting`, **sobre `apps/gestion/build/web` compilado por el CD**: `flutter build web` no corre en esta máquina ([ADR 008](architecture/decisions/008-esqueleto.md)). **El CD todavía no existe** (entra con el proyecto de Firebase, [índice](_index.md)): hasta entonces no hay con qué publicar la gestión | tocaste `apps/gestion/` |
 
 **Por qué este orden:** el front llama al backend. Un backend sin su front no
 rompe nada; un front sin su backend, sí.
@@ -302,8 +307,10 @@ rompe nada; un front sin su backend, sí.
   hasta el final.
 
 **CI/CD:** la intención es que esto lo haga GitHub Actions apenas haya repo,
-con el orden impuesto por `needs:`, no por disciplina. Entra con su disparador
-en el [índice](_index.md).
+con el orden impuesto por `needs:`, no por disciplina. **El CI ya existe y no
+despliega** (`.github/workflows/ci.yml`, 2026-12-09, sin haber corrido todavía);
+el CD con deploy entra con el primer deploy a una URL pública, según el
+[índice](_index.md).
 
 ### Verificar, y decir cómo
 

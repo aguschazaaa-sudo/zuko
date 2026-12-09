@@ -17,7 +17,8 @@
 # shellcheck disable=SC2034
 
 # Zuco es un monorepo: apps/tienda (Next.js App Router, sin src/), apps/gestion
-# (panel interno, Flutter, entra más adelante), functions/ (Cloud Functions en
+# (panel interno, Flutter web; entró con el esqueleto, ADR 008, y sus pantallas
+# viven en apps/gestion/lib/ui), functions/ (Cloud Functions en
 # TS: fuente en functions/src, compilado en functions/lib), packages/
 # (contratos TS compartidos, entra más adelante) y las reglas de Firebase en
 # la raíz. Las carpetas que todavía no existen no rompen nada: los hooks las

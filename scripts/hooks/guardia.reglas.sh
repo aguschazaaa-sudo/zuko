@@ -30,7 +30,9 @@
 # Reglas de Zuco desde el arranque (2026-12-09). Las de PadelPunilla y bouquet
 # que todavía no se vivieron acá van marcadas EXTRAPOLADO. dominio-puro y
 # colores-de-tokens, del kit, no entraron: su disparador está en
-# docs/vault/_index.md.
+# docs/vault/_index.md. Las de Flutter (ui-sin-datos-gestion, y ui-chica
+# extendida a apps/gestion/lib/ui) entraron con apps/gestion, en el esqueleto
+# (ADR 008, 2026-12-09).
 # =============================================================================
 
 # --- 1. La UI no va a buscar los datos -----------------------------------------
@@ -51,6 +53,28 @@ bloquea ui-sin-datos 'apps/tienda/components/Tarjeta.tsx' "const { listar } = aw
 bloquea ui-sin-datos 'apps/tienda/components/Tarjeta.tsx' "import { precios } from '../../lib/server';"
 pasa    ui-sin-datos 'apps/tienda/components/Tarjeta.tsx' $'import { Boton } from \'./Boton\';\nimport { formatearPrecio } from \'@/lib/formato\';'
 pasa    ui-sin-datos 'apps/tienda/lib/firebase.ts' "import { initializeApp } from 'firebase/app';"
+
+# --- 1b. La UI de la gestión tampoco va a buscar los datos ---------------------
+# EXTRAPOLADO de PadelPunilla, el mismo porqué de ui-sin-datos y en su propio
+# terreno: un widget con cloud_firestore adentro quedó imposible de testear sin
+# refactorizarlo. En apps/gestion (Flutter, ADR 008) la pantalla recibe los
+# datos; los busca un repositorio en lib/data/.
+# Mira el especificador de import/export de Dart: los SDK de datos
+# (cloud_firestore, cloud_functions, firebase_*, http, dio) y la capa de datos
+# propia, se escriba relativa ('../data/') o como paquete ('package:gestion/
+# data/', que es lo mismo con otro nombre). Una ruta relativa es la que no
+# tiene ':' (no es package: ni dart:); así 'package:timezone/data/...' de un
+# tercero no cuenta como pasar por la capa de datos.
+prohibir ui-sin-datos-gestion \
+  '*/apps/gestion/lib/ui/*' '' \
+  "(import|export)[[:space:]]+[\"'](package:(cloud_firestore|cloud_functions|firebase_[a-z0-9_]+|http|dio|gestion/data)/|[^\"':]*/data/)" \
+  'Una pantalla recibe los datos (por constructor o por el estado que la envuelve); no los va a buscar. Firestore, Firebase, http y dio se usan sólo desde un repositorio en apps/gestion/lib/data/, y a la pantalla le llega lo que necesita ya resuelto. La UI tampoco importa lib/data/: la conecta quien la compone (main.dart o la capa de estado).'
+bloquea ui-sin-datos-gestion 'apps/gestion/lib/ui/pantalla_pedidos.dart' $'import \'package:flutter/material.dart\';\nimport \'package:cloud_firestore/cloud_firestore.dart\';'
+bloquea ui-sin-datos-gestion 'apps/gestion/lib/ui/pantalla_pedidos.dart' "import '../data/pedidos.dart';"
+bloquea ui-sin-datos-gestion 'apps/gestion/lib/ui/pantalla_pedidos.dart' 'import "package:firebase_auth/firebase_auth.dart";'
+bloquea ui-sin-datos-gestion 'apps/gestion/lib/ui/pantalla_pedidos.dart' "import 'package:gestion/data/pedidos.dart';"
+pasa    ui-sin-datos-gestion 'apps/gestion/lib/ui/pantalla_pedidos.dart' $'import \'package:flutter/material.dart\';\nimport \'widgets/tarjeta_pedido.dart\';\nimport \'package:http_parser/http_parser.dart\';'
+pasa    ui-sin-datos-gestion 'apps/gestion/lib/data/pedidos.dart' "import 'package:cloud_firestore/cloud_firestore.dart';"
 
 # --- 2. Lo que lleva credenciales vive sólo en lib/server/ ----------------------
 # EXTRAPOLADO de bouquet: firebase-admin fuera de la carpeta de servidor es la
@@ -88,11 +112,15 @@ pasa    reglas-firestore 'storage.rules' $'service firebase.storage {\n  match /
 # --- 4. Los componentes de UI son chicos ---------------------------------------
 # Composición de la hoja a la página. Un archivo de 400 líneas "partido" con
 # funciones privadas no partió nada. Los tests quedan afuera: partir una suite
-# para bajar de 200 líneas sólo esconde cobertura.
+# para bajar de 200 líneas sólo esconde cobertura. Vale igual para los widgets
+# de la gestión (apps/gestion/lib/ui, ADR 008); en Dart el test es *_test.dart.
 tope ui-chica \
-  '*/apps/tienda/components/*' '*/test/*|*/tests/*|*/__tests__/*|*.test.*|*.spec.*' \
+  '*/apps/tienda/components/*|*/apps/gestion/lib/ui/*' '*/test/*|*/tests/*|*/__tests__/*|*.test.*|*.spec.*|*_test.dart' \
   200 \
-  'Partí el componente: extraé la pieza hoja a su propio archivo y componela.'
+  'Partí el componente o el widget: extraé la pieza hoja a su propio archivo y componela.'
 bloquea ui-chica 'apps/tienda/components/Catalogo.tsx' '@lineas:201'
 pasa    ui-chica 'apps/tienda/components/Catalogo.tsx' '@lineas:200'
 pasa    ui-chica 'apps/tienda/components/Catalogo.test.tsx' '@lineas:400'
+bloquea ui-chica 'apps/gestion/lib/ui/pantalla_pedidos.dart' '@lineas:201'
+pasa    ui-chica 'apps/gestion/lib/ui/pantalla_pedidos.dart' '@lineas:200'
+pasa    ui-chica 'apps/gestion/lib/ui/pantalla_pedidos_test.dart' '@lineas:400'

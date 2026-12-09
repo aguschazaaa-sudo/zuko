@@ -1,0 +1,6 @@
+# Compilado de TypeScript (también lo ignora el .gitignore de la raíz)
+lib/**/*.js
+lib/**/*.js.map
+
+node_modules/
+*.local

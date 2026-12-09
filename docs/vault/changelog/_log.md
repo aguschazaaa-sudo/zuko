@@ -39,3 +39,26 @@ bloquear en una sesión nueva. Detalle en [`_index.md`](../_index.md).
 
 - **Salió de `_index.md`:** nada.
 - **Sin commit todavía.**
+
+## 2026-12-09 — Entra el esqueleto del monorepo y se cierran pendientes
+
+Esqueleto de `apps/tienda`, `apps/gestion`, `functions/` y los archivos de
+Firebase, más el CI sin deploy. Decisiones y descartes en el
+[ADR 008](../architecture/decisions/008-esqueleto.md); estado en
+[`_index.md`](../_index.md). Esto no se compiló ni se corrió el CI.
+
+Se cerraron estos pendientes del índice, que ya no figuran allá:
+
+- **El esqueleto** (ADR 001): hecho.
+- **`apps/gestion`**: entró con el esqueleto, por decisión de Agus, no por su
+  disparador original.
+- **Prueba en vivo del gate:** en una sesión nueva, un `Write` a código sin leer
+  el índice quedó bloqueado; leído el índice, pasó. El archivo de prueba se
+  borró.
+- **`AGENTS.md` de la tienda:** está en `apps/tienda/AGENTS.md` y no hay
+  `CLAUDE.md` dentro de `apps/tienda` con el que choque.
+- **`user.email` del repo:** Agus eligió su email personal (no se escribe acá).
+  Reemplaza el "noreply de GitHub" que figuraba como pendiente.
+
+- **Salió de `_index.md` por el tope:** nada.
+- **Sin commit todavía.**
