@@ -1,0 +1,72 @@
+/* Índice de la exploración del hero: es una herramienta de trabajo, no tienda.
+   Sólo paleta y tipografías de la marca, sin recursos del castor. */
+.indice {
+  min-height: 100vh;
+  padding: 40px clamp(16px, 4vw, 56px) 80px;
+  background: var(--crema);
+  color: var(--tinta);
+}
+
+.titulo {
+  margin: 0 0 32px;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1;
+}
+
+.grupo + .grupo {
+  margin-top: 56px;
+}
+
+.skill {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 432px), 1fr));
+  gap: 32px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 1440 × 900 escalado a 0,3: 432 × 270. */
+.marco {
+  width: 432px;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--blanco);
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.2);
+}
+
+.miniatura {
+  width: 1440px;
+  height: 900px;
+  border: 0;
+  transform: scale(0.3);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.nombre {
+  display: inline-block;
+  margin-top: 14px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.nombre:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.idea {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
