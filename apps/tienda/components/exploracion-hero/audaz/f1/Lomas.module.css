@@ -1,0 +1,86 @@
+/* Las lomas de F1. Las bandas se posicionan en % del alto de la escena.
+   En el celular cada banda mide el doble del ancho de la pantalla: si no, las
+   lomas de 1440 apretadas en 375 se vuelven picos. */
+/* Un 4 % de sobra a cada lado: el parallax corre la banda y no se ve el borde. */
+.banda {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+}
+
+.banda > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lejos {
+  top: 37%;
+  height: 40%;
+  animation: subeLoma 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.1s both;
+}
+
+.cerca {
+  top: 47%;
+  height: 38%;
+  animation: subeLoma 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.22s both;
+}
+
+/* La casa se apoya en la cresta de la loma de cerca (x ≈ 1170 de 1440, y ≈ 32
+   de 300: 81 % y 11 % de la banda). */
+.casa {
+  position: absolute;
+  left: 76%;
+  bottom: 88.5%;
+  width: clamp(150px, 15vw, 250px);
+  transform-origin: 50% 100%;
+  animation: brota 0.8s var(--rebote) 0.7s both;
+}
+
+@media (max-width: 760px) {
+  .banda {
+    left: -80%;
+    right: -20%;
+  }
+
+  .lejos {
+    top: 34%;
+    height: 30%;
+  }
+
+  .cerca {
+    top: 41%;
+    height: 30%;
+  }
+
+  /* 44 % de una banda de 200vw que arranca en -80vw: la casa queda en 8vw,
+     lejos del sol (que en el celular está a la derecha). */
+  .casa {
+    left: 44%;
+    bottom: 68%;
+    width: 32vw;
+  }
+}
+
+@keyframes subeLoma {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes brota {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

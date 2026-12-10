@@ -1,0 +1,198 @@
+/* El cartel de F1: un poste y dos tablas con forma de flecha.
+   El contenedor mide 0 de ancho: está parado justo en el poste, y cada tabla sale
+   hacia su lado. Contraste: tinta sobre amarillo ~7:1; teal oscuro sobre teal
+   ~5,4:1 (texto chico incluido). */
+.cartel {
+  position: absolute;
+  left: 43%;
+  top: 59%;
+  bottom: 3%;
+  width: 0;
+}
+
+.poste {
+  position: absolute;
+  left: -7px;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(90deg, var(--naranja-sombra) 0 45%, var(--tinta) 45%);
+  transform-origin: 50% 100%;
+  animation: crece 0.7s var(--rebote) 0.75s both;
+}
+
+/* Sombra del poste en el piso, hacia la izquierda (el sol está a la derecha). */
+.poste::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: -6px;
+  width: 90px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(90, 46, 14, 0.22);
+}
+
+/* La sombra va con filter en el enlace: sigue la forma de flecha del fondo
+   (un box-shadow lo cortaría el clip-path). */
+.tabla {
+  position: absolute;
+  display: flex;
+  width: clamp(220px, 19vw, 290px);
+  min-height: clamp(66px, 8.4vh, 84px);
+  text-decoration: none;
+  color: var(--tinta);
+  border-radius: 6px;
+  transform-origin: 3% 50%;
+  animation: cuelga 0.9s var(--rebote) 1s both;
+}
+
+.mueve {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 46px 10px 24px;
+  filter: drop-shadow(0 10px 10px rgba(90, 46, 14, 0.28));
+  transform-origin: inherit;
+}
+
+/* La franja de abajo de cada tabla, más oscura: el canto. */
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 72%, rgba(184, 87, 26, 0.35) 72%), var(--amarillo);
+  clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+}
+
+.tienda {
+  left: -4px;
+  top: 4%;
+}
+
+.pedido {
+  right: -4px;
+  top: calc(4% + clamp(80px, 10.4vh, 102px));
+  text-align: right;
+  color: var(--teal-oscuro);
+  transform-origin: 97% 50%;
+  animation-delay: 1.15s;
+}
+
+.pedido .mueve {
+  padding: 10px 24px 10px 46px;
+  align-items: flex-end;
+}
+
+.pedido .fondo {
+  background: linear-gradient(180deg, transparent 72%, rgba(23, 59, 55, 0.3) 72%), var(--teal);
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%);
+}
+
+.clavo {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.pedido .clavo {
+  left: auto;
+  right: 6px;
+}
+
+.accion {
+  font: 400 clamp(21px, 1.8vw, 27px) / 1.05 var(--font-titulo);
+}
+
+.bajada {
+  font: 700 clamp(12px, 0.95vw, 14px) / 1.2 var(--font-texto);
+}
+
+/* Foco: tinta en la tabla amarilla, teal oscuro en la teal; 3 px con 3 px de
+   separación. Hace lo mismo que el hover: se hamaca mientras dura. */
+.tabla:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.pedido:focus-visible {
+  outline-color: var(--teal-oscuro);
+}
+
+.tabla:focus-visible .mueve {
+  animation: hamaca 1.4s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .tabla:hover .mueve {
+    animation: hamaca 1.4s ease-in-out infinite;
+  }
+}
+
+/* En el celular las dos tablas salen hacia la derecha: no hay lugar a la izquierda. */
+@media (max-width: 760px) {
+  .cartel {
+    left: 7%;
+    top: 61%;
+    bottom: 2%;
+  }
+
+  .tabla {
+    width: 62vw;
+    min-height: 60px;
+  }
+
+  .tabla .mueve {
+    padding: 8px 34px 8px 20px;
+    align-items: flex-start;
+  }
+
+  .accion {
+    font-size: 20px;
+  }
+
+  .tienda {
+    top: 3%;
+  }
+
+  .pedido {
+    left: -4px;
+    right: auto;
+    top: calc(3% + 74px);
+    text-align: left;
+    transform-origin: 3% 50%;
+  }
+
+  .pedido .fondo {
+    clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+  }
+
+  .pedido .clavo {
+    left: 6px;
+    right: auto;
+  }
+}
+
+@keyframes crece {
+  from { opacity: 0; transform: scaleY(0.2); }
+}
+
+/* La tabla llega colgando y se acomoda; con el hover, se hamaca. */
+@keyframes cuelga {
+  from { opacity: 0; transform: rotate(-24deg) translateY(-20px); }
+}
+
+@keyframes hamaca {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-4deg); }
+  70% { transform: rotate(3deg); }
+}

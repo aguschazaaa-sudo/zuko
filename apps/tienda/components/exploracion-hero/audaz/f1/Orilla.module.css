@@ -1,0 +1,155 @@
+/* La orilla de acá (F1). La banda arranca en el 68 % de la escena y sigue un 22 %
+   por debajo: el scroll la sube y no se ve el borde. */
+.arena {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 68%;
+  bottom: -22%;
+  animation: sube 1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.35s both;
+}
+
+.suelo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.penumbra {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(180deg, rgba(184, 87, 26, 0) 0%, rgba(184, 87, 26, 0.28) 70%);
+}
+
+.canto {
+  position: absolute;
+  height: auto;
+}
+
+.canto1 {
+  left: 30%;
+  top: 22%;
+  width: 54px;
+}
+
+.canto2 {
+  left: 62%;
+  top: 26%;
+  width: 36px;
+}
+
+.canto3 {
+  left: 92%;
+  top: 14%;
+  width: 70px;
+}
+
+/* La figura que encontrás: sobre una piedra chata, con otra piedra delante. */
+.hallazgo {
+  position: absolute;
+  left: 7%;
+  bottom: 6%;
+  width: clamp(150px, 16vw, 250px);
+  animation: brota 0.8s var(--rebote) 1.3s both;
+}
+
+.figura {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+/* La piedra de abajo es una laja: la misma piedra, aplastada. */
+.base {
+  position: absolute;
+  left: 4%;
+  bottom: 3%;
+  width: 92%;
+  height: auto;
+  transform: scaleY(0.42);
+  transform-origin: 50% 100%;
+}
+
+.delante {
+  position: absolute;
+  right: -6%;
+  bottom: -3%;
+  width: 26%;
+  height: auto;
+}
+
+/* Zúko, parado en su lugar. Su sombra larga va a la izquierda: el sol baja a la
+   derecha. */
+.zuko {
+  position: absolute;
+  right: 9%;
+  bottom: 6%;
+  width: clamp(220px, 23vw, 350px);
+  animation: salta 0.9s var(--rebote) 0.85s both;
+}
+
+.zukoImg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 10px rgba(90, 46, 14, 0.2));
+}
+
+.sombraZuko {
+  position: absolute;
+  left: -38%;
+  right: 30%;
+  bottom: 1%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(90, 46, 14, 0.3), rgba(90, 46, 14, 0));
+  transform: skewX(-30deg);
+}
+
+@media (max-width: 760px) {
+  .arena {
+    top: 64%;
+  }
+
+  .canto1 {
+    display: none;
+  }
+
+  .hallazgo {
+    left: 15%;
+    bottom: 2%;
+    width: 28vw;
+  }
+
+  .zuko {
+    right: 2%;
+    bottom: 4%;
+    width: 44vw;
+  }
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+}
+
+@keyframes brota {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(24px);
+  }
+}
+
+@keyframes salta {
+  from {
+    opacity: 0;
+    transform: translateY(35%) scale(0.55) rotate(-14deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}

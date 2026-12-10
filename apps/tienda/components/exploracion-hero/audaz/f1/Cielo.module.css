@@ -1,0 +1,146 @@
+/* El cielo de F1: degradé de la paleta (crema → amarillo → naranja) y el sol.
+   La capa del hero lo mueve con el mouse; acá sólo va lo que es del cielo. */
+.cielo {
+  position: absolute;
+  inset: -10% -6% 0;
+  background: linear-gradient(180deg, var(--crema) 0%, var(--crema) 12%, var(--amarillo) 48%, var(--naranja) 74%);
+  animation: aparece 0.8s ease-out both;
+}
+
+/* El sol: un disco blanco cálido que pasa a amarillo en el borde, y un halo
+   grande que respira. Está detrás de las lomas de lejos. */
+.lugarSol {
+  position: absolute;
+  left: 64%;
+  top: 41%;
+  width: clamp(130px, 15vw, 230px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Con el scroll el sol baja (la capa le suma el resto del parallax). */
+  transform: translateY(calc(var(--sc, 0) * 9vh));
+}
+
+.entraSol {
+  position: absolute;
+  inset: 0;
+  animation: saleSol 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.15s both;
+}
+
+.sol {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--blanco) 0 52%, var(--amarillo) 70%, rgba(237, 197, 91, 0) 71%);
+}
+
+.halo {
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 242, 0.75) 0%, rgba(237, 197, 91, 0.45) 28%, rgba(237, 197, 91, 0) 62%);
+  animation: respira 6s ease-in-out 1.6s infinite;
+}
+
+/* Los rayos de la tarde: gajos de luz blanco cálido que giran muy despacio y se
+   apagan hacia afuera (la máscara recorta: ahí #000 no pinta). */
+.rayos {
+  position: absolute;
+  inset: -260%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 250, 242, 0.28) 0deg 5deg, rgba(255, 250, 242, 0) 5deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, #000 12%, #0000 100%);
+  mask: radial-gradient(closest-side, #000 12%, #0000 100%);
+  animation: gira 140s linear infinite;
+}
+
+.nube {
+  position: absolute;
+  height: auto;
+  opacity: 0.95;
+  animation:
+    aparece 1.2s ease-out 0.4s both,
+    deriva 28s ease-in-out 1.6s infinite alternate;
+}
+
+.nube1 {
+  left: 47%;
+  top: 9%;
+  width: clamp(120px, 13vw, 210px);
+}
+
+.nube2 {
+  left: 78%;
+  top: 19%;
+  width: clamp(90px, 9vw, 150px);
+  animation-duration: 1.2s, 36s;
+}
+
+.nube3 {
+  left: 53%;
+  top: 29%;
+  width: clamp(70px, 7vw, 110px);
+  opacity: 0.8;
+  animation-duration: 1.2s, 32s;
+  animation-direction: normal, alternate-reverse;
+}
+
+@media (max-width: 760px) {
+  .lugarSol {
+    left: 78%;
+    top: 34%;
+    width: 30vw;
+  }
+
+  .nube1 {
+    left: 58%;
+    top: 4%;
+    width: 30vw;
+  }
+
+  .nube2 {
+    left: 72%;
+    top: 23%;
+    width: 22vw;
+  }
+
+  .nube3 {
+    display: none;
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes saleSol {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
+
+@keyframes respira {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.8;
+  }
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes deriva {
+  to {
+    transform: translateX(60px);
+  }
+}

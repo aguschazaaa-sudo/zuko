@@ -1,0 +1,86 @@
+/* Un objeto de la mesa (F2). La lámpara está arriba a la izquierda: en reposo,
+   la sombra cae abajo a la derecha. Con el mouse, la luz lo sigue y la sombra se
+   corre para el otro lado. La sombra es teal oscuro transparente (la mesa es
+   teal: la sombra de algo sobre teal es teal más oscuro, no gris). */
+.objeto {
+  position: absolute;
+}
+
+.entra {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: acomoda 0.95s var(--rebote) var(--demora) both;
+}
+
+/* El cuerpo va en el flujo: si el hero no le da alto al objeto, lo mide su
+   contenido. La sombra lo copia por detrás. */
+.sombra {
+  position: absolute;
+  inset: 0;
+}
+
+.cuerpo {
+  position: relative;
+  height: 100%;
+  transform: translate3d(
+      calc(var(--mx, 0) * var(--alto) * 7px),
+      calc(var(--my, 0) * var(--alto) * 7px),
+      0
+    )
+    rotate(var(--giro));
+}
+
+.sombra {
+  opacity: 0.42;
+  filter: blur(calc(var(--alto) * 4px + 2px));
+  transform: translate3d(
+      calc((7px - var(--mx, 0) * 16px) * var(--alto)),
+      calc((11px - var(--my, 0) * 16px) * var(--alto)),
+      0
+    )
+    rotate(var(--giro));
+  /* Cuando el objeto apoya, aparece su sombra (no antes). */
+  animation: apoya 0.5s ease-out calc(var(--demora) + 0.45s) both;
+  pointer-events: none;
+}
+
+/* La sombra es el dibujo teñido: todo de teal oscuro. */
+.sombra :is(path, rect, circle, ellipse, polygon, line, text) {
+  fill: #173b37 !important;
+  stroke: #173b37 !important;
+}
+
+.sombra img {
+  opacity: 0;
+}
+
+/* Al pasar el mouse o el foco por un objeto con enlace, se levanta: la sombra
+   se aleja y se agranda (con translate y scale, sin pisar el transform). */
+.objeto:has(a:hover) .sombra,
+.objeto:has(a:focus-visible) .sombra {
+  translate: 6px 10px;
+  scale: 1.03;
+}
+
+.sombra {
+  transition:
+    translate 0.4s var(--rebote),
+    scale 0.4s var(--rebote);
+}
+
+@keyframes acomoda {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(1.12);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+@keyframes apoya {
+  from {
+    opacity: 0;
+  }
+}

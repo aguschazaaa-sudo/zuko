@@ -1,0 +1,152 @@
+/* F1 · El lugar de Zúko.
+   Trabajo del visitante: entrar y elegir adónde ir (tienda o a pedido).
+   Recursos del castor: Zúko saluda (bienvenida) y las ondas del dique (el agua del
+   arroyo). Todo lo demás es paisaje dibujado: cielo, sol, lomas, casa, piedras.
+
+   Profundidad: cada capa tiene su --p (0 lejos, 1 cerca). El hook publica --mx,
+   --my (mouse, -1 a 1) y --sc (scroll, 0 a 1) en .recorrido; acá se multiplican.
+   Sólo se mueve transform. */
+.recorrido {
+  position: relative;
+  height: 150svh;
+}
+
+.escena {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--amarillo);
+  isolation: isolate;
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--p) * -28px),
+    calc(var(--my, 0) * var(--p) * -14px + var(--sc, 0) * var(--p) * -16vh),
+    0
+  );
+  will-change: transform;
+  /* Las capas se pisan a pantalla entera: sólo los enlaces reciben el puntero. */
+  pointer-events: none;
+}
+
+.capa a {
+  pointer-events: auto;
+}
+
+.pCielo { --p: 0.08; }
+.pSol { --p: 0.12; }
+.pLejos { --p: 0.25; }
+.pCerca { --p: 0.45; }
+.pArroyo { --p: 0.62; }
+.pOrilla { --p: 1; }
+.pTexto { --p: 0.18; }
+.pPrimer { --p: 1.6; pointer-events: none; }
+
+/* Las piedras del primer plano: cortadas por el borde y en penumbra. */
+.cerquita {
+  position: absolute;
+  height: auto;
+  animation: asoma 1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.5s both;
+}
+
+.cerquita1 {
+  right: -3%;
+  bottom: -7%;
+  width: clamp(150px, 15vw, 240px);
+}
+
+.cerquita2 {
+  left: 31%;
+  bottom: -5%;
+  width: clamp(70px, 6vw, 100px);
+}
+
+/* El texto no tapa la escena para el mouse: sólo el logo es clic. */
+.texto {
+  pointer-events: none;
+  padding: clamp(16px, 3vh, 32px) clamp(20px, 5vw, 80px);
+}
+
+.marca {
+  pointer-events: auto;
+  width: max-content;
+  animation: asoma 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.titulo {
+  margin: clamp(18px, 5vh, 56px) 0 0;
+  max-width: 11.5ch;
+  font: 400 clamp(42px, 6vw, 94px) / 0.95 var(--font-titulo);
+  color: var(--tinta);
+  text-wrap: balance;
+  animation: sube 0.8s var(--rebote) 0.2s both;
+}
+
+.bajada {
+  margin: clamp(10px, 2vh, 20px) 0 0;
+  max-width: 36ch;
+  font: 600 clamp(16px, 1.35vw, 20px) / 1.35 var(--font-texto);
+  color: var(--tinta);
+  animation: asoma 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.45s both;
+}
+
+/* La tarde que cae: con el scroll sube una luz naranja (de 0 a 0,45). */
+.atardecer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 64% 42%, rgba(236, 128, 43, 0) 20%, rgba(184, 87, 26, 0.55) 100%);
+  opacity: calc(var(--sc, 0) * 0.8);
+}
+
+@media (max-width: 760px) {
+  .titulo {
+    margin-top: 14px;
+    max-width: 9ch;
+    font-size: clamp(38px, 11vw, 50px);
+  }
+
+  .bajada {
+    max-width: 22ch;
+    font-size: 15px;
+  }
+
+  .cerquita1 {
+    right: -10%;
+    width: 30vw;
+  }
+
+  .cerquita2 {
+    display: none;
+  }
+}
+
+/* Sin movimiento no hay recorrido que hacer: la escena mide una pantalla. */
+@media (prefers-reduced-motion: reduce) {
+  .recorrido {
+    height: auto;
+  }
+
+  .escena {
+    position: relative;
+  }
+}
+
+@keyframes asoma {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotate(-3deg);
+  }
+}
