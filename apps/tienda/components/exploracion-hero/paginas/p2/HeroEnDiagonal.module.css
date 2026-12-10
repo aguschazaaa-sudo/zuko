@@ -1,0 +1,88 @@
+/* P2 · En diagonal (rama de P0; eje: la composición).
+   La misma idea de P0 (dos puertas, Zúko saluda en el corte), pero el corte se
+   inclina: cada puerta gana el ancho de su lado (la tienda arriba, a pedido abajo),
+   los títulos crecen hasta ser la forma de la pantalla y Zúko se apoya sobre la
+   diagonal, un poco girado con ella. La inclinación da dirección: arriba a la
+   izquierda empieza, abajo a la derecha termina en la acción de a pedido.
+   Recursos: Zúko saluda (grande, anclado al corte) = bienvenida; huella en los
+   botones = avanzar. Sin patrones. */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--naranja);
+  --margen: clamp(20px, 4.4vw, 64px);
+  --tam-titulo: clamp(52px, 11.5vw, 184px);
+}
+
+/* El lado teal: un polígono con el corte inclinado. Entra deslizando por la diagonal. */
+.ladoPedido {
+  position: absolute;
+  inset: 0;
+  background: var(--teal);
+  clip-path: polygon(64% 0, 100% 0, 100% 100%, 36% 100%);
+  animation: corta 0.9s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes corta {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 100%, 72% 100%);
+  }
+}
+
+.cabecera {
+  position: relative;
+  padding: clamp(14px, 3vh, 30px) var(--margen) 0;
+}
+
+.tienda {
+  position: absolute;
+  top: clamp(64px, 12vh, 120px);
+  left: var(--margen);
+}
+
+.hero .pedido {
+  position: absolute;
+  right: var(--margen);
+  bottom: clamp(20px, 5vh, 56px);
+  flex-direction: column-reverse;
+}
+
+/* Zúko sobre la diagonal, girado como el corte. */
+.lugarZuko {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  width: clamp(200px, 30vw, 440px);
+  transform: translate(-50%, -50%) rotate(-7deg);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    --tam-titulo: clamp(52px, 17vw, 84px);
+  }
+
+  .ladoPedido {
+    clip-path: polygon(0 60%, 100% 40%, 100% 100%, 0 100%);
+    animation-name: cortaAlto;
+  }
+
+  .tienda {
+    top: clamp(64px, 9vh, 84px);
+  }
+
+  .lugarZuko {
+    top: 50%;
+    width: clamp(180px, 56vw, 240px);
+    transform: translate(-50%, -50%) rotate(-9deg);
+  }
+}
+
+@keyframes cortaAlto {
+  from {
+    clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+  }
+}

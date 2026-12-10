@@ -1,0 +1,60 @@
+/* Una puerta del hero: título + una línea + la acción.
+   - tienda: sobre naranja. Título con veta oscura (receta "Letras con veta": títulos
+     grandes sobre naranja). Texto en tinta, SÓLO grande y bold (≥ 18,66 px): sobre
+     naranja nada de la paleta da AA en texto chico (zuco-excepciones, "Contraste").
+   - pedido: sobre teal. Título en Bagel teal oscuro (receta "Pantalla partida"). */
+.puerta {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 18px);
+  align-items: flex-start;
+}
+
+.fin {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: var(--tam-titulo, clamp(64px, 10.5vw, 168px));
+  line-height: 0.85;
+  letter-spacing: 0.005em;
+}
+
+/* background-clip SIEMPRE después del background: el shorthand lo resetea. */
+.tienda .titulo {
+  color: transparent;
+  background: repeating-radial-gradient(
+    ellipse 150% 28% at 60% 140%,
+    #5a2e0e 0 8px,
+    #7a4219 8px 11px,
+    #4a250b 11px 18px,
+    #7a4219 18px 20px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.pedido .titulo {
+  color: var(--teal-oscuro);
+}
+
+.linea {
+  margin: 0;
+  max-width: 22ch;
+  text-wrap: balance;
+  font-size: clamp(19px, 1.5vw, 23px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tienda .linea {
+  color: var(--tinta);
+}
+
+.pedido .linea {
+  color: var(--teal-oscuro);
+}

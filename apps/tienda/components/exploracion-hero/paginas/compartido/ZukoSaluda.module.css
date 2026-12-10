@@ -1,0 +1,10 @@
+/* Zúko saluda (animado: patita, cola, boca y bigotes se mueven solos; con
+   "reducir movimiento" el SVG se queda quieto solo). El SVG ya trae su borde crema
+   de troquel, así que puede ir sobre el corte naranja | teal sin quedar naranja
+   sobre naranja. La sombra es tinta, como la de la polaroid, no gris. */
+.zuko {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 16px rgba(90, 46, 14, 0.22));
+}

@@ -1,0 +1,66 @@
+/* Botón de acción del hero. La huella significa "avanzar" (zuco-paginas, recursos):
+   al hover el botón sube con rebote (entrada) y la huella da pasos hacia adelante
+   mientras el mouse sigue encima (loop); al salir, se corta.
+   Contraste: crema sobre tinta 10,4:1; crema sobre teal oscuro ~11:1. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.95em 1.45em 0.95em 1.6em;
+  border-radius: 999px;
+  font: 700 clamp(16px, 1.25vw, 19px) / 1 var(--font-texto);
+  text-decoration: none;
+  color: var(--crema);
+  background: var(--tinta);
+  transition:
+    transform 0.45s var(--rebote),
+    box-shadow 0.45s ease;
+  will-change: transform;
+}
+
+.teal {
+  background: var(--teal-oscuro);
+}
+
+/* La huella apunta hacia la derecha: hacia adonde lleva el botón. */
+.huella {
+  width: 1.3em;
+  height: auto;
+  transform: rotate(90deg);
+  transition: transform 0.45s var(--rebote);
+}
+
+.boton:focus-visible {
+  outline: 3px solid var(--crema);
+  outline-offset: 3px;
+  transform: translateY(-3px);
+}
+
+.boton:focus-visible .huella {
+  transform: rotate(90deg) translateY(-4px);
+}
+
+@media (hover: hover) {
+  .boton:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 20px rgba(90, 46, 14, 0.28);
+  }
+
+  .boton:hover .huella {
+    animation: paso 0.9s var(--rebote) 0.25s infinite;
+  }
+}
+
+/* Un paso: avanza, se apoya y vuelve, como una huella detrás de otra. */
+@keyframes paso {
+  0%,
+  100% {
+    transform: rotate(90deg) translateY(0);
+  }
+  45% {
+    transform: rotate(98deg) translateY(-7px);
+  }
+  60% {
+    transform: rotate(90deg) translateY(-7px);
+  }
+}

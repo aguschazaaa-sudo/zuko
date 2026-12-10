@@ -1,0 +1,120 @@
+/* P3 · ¿Qué figura buscás? (rama de P0; eje: el mensaje y la acción principal).
+   Las dos puertas de P0 dejan de ser rótulos (TIENDA / A PEDIDO) y pasan a ser las
+   dos respuestas a una pregunta de Zúko: "una que ya existe" o "una que todavía no
+   existe". Cada mitad entera es el enlace: la acción principal es la pantalla.
+   Arriba, una franja crema con el logo (naranja sobre crema, la firma, en grande) y
+   la pregunta. Zúko saluda sentado sobre el borde de las puertas, en el corte, y se
+   inclina hacia la puerta que mirás.
+   Recursos: Zúko saluda (grande, anclado al borde de las puertas) = bienvenida;
+   huella en las pastillas = avanzar. Sin patrones. */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--crema);
+  --margen: clamp(20px, 4.4vw, 64px);
+}
+
+.arriba {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.4vh, 26px);
+  padding: clamp(14px, 3vh, 30px) var(--margen) clamp(110px, 19vh, 180px);
+  text-align: center;
+}
+
+.pregunta {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(36px, 5vw, 80px);
+  line-height: 0.95;
+  color: var(--tinta);
+  text-wrap: balance;
+}
+
+/* Las puertas suben desde abajo, una detrás de la otra. Van ubicadas a mano en la
+   grilla: Zúko comparte su fila, y sin ubicarlas las mandaría a una fila nueva. */
+.puerta {
+  grid-row: 2;
+  min-height: 0;
+  animation: subePuerta 0.85s var(--rebote) both;
+}
+
+.tienda {
+  grid-column: 1;
+}
+
+.pedido {
+  grid-column: 2;
+}
+
+@keyframes subePuerta {
+  from {
+    transform: translateY(60%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Zúko: su base apoyada en el borde de arriba de las puertas, sobre el corte. */
+.lugarZuko {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  z-index: 1;
+  width: clamp(150px, 19vw, 290px);
+  transform: translateY(-56%);
+  pointer-events: none;
+}
+
+/* Lo que inclina GSAP: gira desde los pies, apoyado en el borde. */
+.inclina {
+  transform-origin: 50% 100%;
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr 1fr;
+  }
+
+  .arriba {
+    align-items: flex-start;
+    text-align: left;
+    padding-bottom: clamp(20px, 4vh, 36px);
+    padding-right: 40%;
+  }
+
+  .pregunta {
+    font-size: clamp(34px, 10.5vw, 46px);
+  }
+
+  .tienda {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .pedido {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .lugarZuko {
+    grid-column: 1;
+    justify-self: end;
+    margin-right: 3vw;
+    width: clamp(110px, 34vw, 160px);
+    transform: translateY(-80%);
+  }
+}
