@@ -38,6 +38,10 @@ jobs:
         run: bash scripts/hooks/probar_hooks.sh --estricto
       - name: Auditor del arranque
         run: bash scripts/auditar_arranque.sh
+      # Los tipos de Next aceptan cualquier '*.svg'/'*.png': un import de
+      # @/marca mal escrito pasa tsc. Esto lo ve antes que el build.
+      - name: Assets de marca (índice y archivos)
+        run: bash scripts/verificar_marca.sh
 
   # Cloud Functions (TypeScript, Node 24). Compila a functions/lib. Todavía no
   # hay tests: --if-present los corre el día que exista el script "test".

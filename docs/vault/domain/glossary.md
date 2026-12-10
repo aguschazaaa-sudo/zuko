@@ -43,6 +43,18 @@ figura de referencia mide unos 48 × 55 × 56 mm (una escala de unos 5 cm), en P
 Cada versión de Zúko en la primera serie: **contento, sentado, saluda, se ríe**.
 También hay un sticker por pose.
 
+- En el código, el tipo `Pose` (`apps/tienda/marca/zuko.ts`) tiene los valores
+  `saluda`, `contento`, `se-rie`, `sentado` y `parado`. `parado` existe como
+  sticker y animado, pero **no tiene rol asignado ni figura 3D**: se pregunta
+  antes de usarlo.
+- Cada pose dice una cosa, y se elige por el significado con `poseSegun`:
+  `bienvenida` → saluda, `recomienda` → contento, `festeja` → se ríe,
+  `espera` → sentado. Detalle en el
+  [LEEME de la marca](../../../apps/tienda/marca/LEEME.md).
+- **Asomado** ("algo termina": pie, fin de sección) no es una pose de la serie
+  y hoy está **roto**: no se usa hasta rehacerlo
+  ([ADR 010](../architecture/decisions/010-assets-de-marca.md)).
+
 ### Colección — `coleccion`
 
 Figuras que se venden como colección chica, "a caja cerrada" (así lo dice Agus).

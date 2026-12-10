@@ -71,6 +71,7 @@ Windows 10, i7-7500U (2 núcleos), 7,9 GB de RAM con ~2 GB libres (medido el
 |---|---|
 | `bash scripts/hooks/probar_hooks.sh` | Que los hooks sigan midiendo |
 | `bash scripts/auditar_arranque.sh` | Documentos que nombran lo que no existe |
+| `bash scripts/verificar_marca.sh` | Un asset de `@/marca` que falta, o que está y nadie nombra |
 
 ## Deploy — orden: reglas e índices → functions → front
 
@@ -156,6 +157,10 @@ que necesita todo lo que esta conversación ya sabe, se hace acá.
   [excepciones](.claude/skills/zuco-excepciones.md). `high-end-visual-design`
   y `redesign-existing-projects` están denegadas en este repo; otras skills de
   diseño sólo aportan donde no contradicen a las de Zuco.
+- **Los assets de marca están en `apps/tienda/marca/`** (logo, Zúko por pose,
+  recursos, patrones, figuras, video) y se importan de `@/marca`. Antes de
+  armar una sección, leé su [LEEME](apps/tienda/marca/LEEME.md): ahí dice qué
+  significa cada uno y qué está roto o en prueba. No se copian ni se redibujan.
 - **OpenSpec está instalado pero no se usa salvo que Agus lo pida
   explícitamente.** Por defecto: ADR con su lista de tareas.
 

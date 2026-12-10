@@ -124,3 +124,17 @@ pasa    ui-chica 'apps/tienda/components/Catalogo.test.tsx' '@lineas:400'
 bloquea ui-chica 'apps/gestion/lib/ui/pantalla_pedidos.dart' '@lineas:201'
 pasa    ui-chica 'apps/gestion/lib/ui/pantalla_pedidos.dart' '@lineas:200'
 pasa    ui-chica 'apps/gestion/lib/ui/pantalla_pedidos_test.dart' '@lineas:400'
+
+# --- 5. Zúko asomado está roto: no se usa hasta arreglarlo ----------------------
+# Agus, 2026-12-09: al PNG del kit de marca (zuko-asomado.png) le falta el color de
+# una patita. Está en apps/tienda/marca/ con el nombre asomadoRoto, y para usarlo
+# hay que rehacerlo desde la imagen original. Esta regla se BORRA cuando el archivo
+# arreglado reemplace al roto (y asomadoRoto pase a llamarse asomado).
+prohibir asomado-roto \
+  '*/apps/tienda/app/*|*/apps/tienda/components/*' '' \
+  'asomadoRoto|zuko-asomado' \
+  'Zúko asomado está roto: a una patita le falta el color. No se usa en la tienda hasta que se rehaga desde la imagen original (ver apps/tienda/marca/LEEME.md). Para "algo termina" o un estado vacío, mientras tanto, preguntale a Agus; no lo reemplaces por otra pose sin preguntar.'
+bloquea asomado-roto 'apps/tienda/components/Pie.tsx' "import { asomadoRoto } from '@/marca';"
+bloquea asomado-roto 'apps/tienda/app/page.tsx' "import asomado from '@/marca/zuko/stickers/zuko-asomado.png';"
+pasa    asomado-roto 'apps/tienda/components/Pie.tsx' "import { stickers, poseSegun } from '@/marca';"
+pasa    asomado-roto 'apps/tienda/marca/zuko.ts' "import asomadoPng from './zuko/stickers/zuko-asomado.png';"

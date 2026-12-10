@@ -15,7 +15,8 @@ Para pulir una pieza que ya existe, usá la skill `zuco-refinar`.
 
 1. Leé el repo: framework (Next.js App Router), cómo maneja estilos (CSS Modules, Tailwind, global), fuentes cargadas, si ya existe `globals.css` con las variables de abajo. Respetá lo que haya; si no hay nada, usá CSS Modules + variables CSS en `globals.css` y `next/font/google`.
 2. Decí en una línea cuál es el trabajo del visitante en esta página (comprar, encargar, ver un drop, seguir un pedido). La estructura sale de eso y la página termina en esa acción.
-3. Pedí material real si falta: stickers PNG por pose de Zúko, renders o fotos de figuras, precios, reseñas. Nunca inventes datos, reseñas, cantidades ni precios: si no los tenés, preguntá o dejá el texto marcado `TODO(dato)` en el código, no en pantalla.
+3. **Los assets de marca ya existen: leé `apps/tienda/marca/LEEME.md`.** Logo, Zúko (stickers y animados por pose, con `poseSegun` para elegir la pose por significado), recursos del castor, patrones, vistas de las figuras 3D y la órbita en video. Se importan de `@/marca`; no se copian, no se redibujan y no se inventan otros. Ojo con lo marcado ahí: **Zúko asomado está roto** (no se usa hasta rehacerlo; `guardia` lo bloquea), los íconos de interfaz están en prueba y `parado` no tiene rol.
+4. Pedí material real si falta: fotos de producto, precios, reseñas. Nunca inventes datos, reseñas, cantidades ni precios: si no los tenés, preguntá o dejá el texto marcado `TODO(dato)` en el código, no en pantalla.
 
 ## 1. Bases fijas
 
@@ -49,13 +50,13 @@ GSAP + `@gsap/react` (`useGSAP`) + ScrollTrigger + SplitText, Lenis para el scro
 
 ### Recursos del castor: cada uno significa algo
 - **Zúko** = la voz. Saluda → bienvenida. Contento → recomienda. Se ríe → festeja (compra hecha). Sentado → espera / estado vacío.
-- **Zúko asomado** = algo termina (footer, fin de sección, vacío).
+- **Zúko asomado** = algo termina (footer, fin de sección, vacío). ⚠️ Hoy el PNG está roto (le falta el color a una patita): no se usa hasta rehacerlo, y mientras tanto se pregunta qué va.
 - **Huella** = avanzar (progreso, pasos, envío).
 - **Dientes** = sorpresa (caja sorpresa, la secreta).
 - **Cola** = deslizá (filas horizontales).
 - **Mordida** = comprar. Vive SOLO en el botón de agregar (no en cards, no en bordes).
 - Máximo **un recurso grande y uno mediano por sección**, siempre anclados a algo (un borde, una card, un título). Nunca "de adorno".
-- Nunca huecos tipo "[FOTO]": siempre el Zúko real (stickers por pose o renders del pipeline sdf3d).
+- Nunca huecos tipo "[FOTO]": siempre el Zúko real (stickers por pose o renders del pipeline sdf3d, los dos en `@/marca`).
 
 ### Movimiento
 - Todo interactivo: transición de entrada al hover **+ un loop infinito mientras el mouse sigue encima**, que se corta al salir.
@@ -92,7 +93,7 @@ Fondo `linear-gradient(90deg,#EC802B 50%,#66BCB4 50%)`. TIENDA arriba-izquierda 
 - **Pedido a medida** (plano): teal con cuadrícula `linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px)` + la misma a 90°, `22px 22px`; contorno de figura punteado blanco `stroke-dasharray:8 6` + cota amarilla; "Tu mascota en 3D" / "Mandanos 3 fotos y te pasamos un boceto en 48 h" / botón naranja "Pedir boceto".
 
 ### Patrones (solo fondos de baja jerarquía, NUNCA detrás de un producto)
-SVG `<pattern patternUnits="userSpaceOnUse">` cubriendo el fondo; animados con `animateTransform` sobre `patternTransform` moviendo exactamente una baldosa por ciclo. Siempre lentos, un solo sentido, quietos con reduced-motion.
+SVG `<pattern patternUnits="userSpaceOnUse">` cubriendo el fondo; animados con `animateTransform` sobre `patternTransform` moviendo exactamente una baldosa por ciclo. Siempre lentos, un solo sentido, quietos con reduced-motion. Los cuatro ya están hechos en `@/marca` (`patrones`: quieto, animado y baldosa): no se rehacen. Huellas, colas tejidas y ondas animan con SMIL y **no** se frenan solos con reduced-motion: ahí va el quieto.
 
 | Patrón | Baldosa | Colores | Animación | Dónde |
 |---|---|---|---|---|
@@ -113,7 +114,7 @@ SVG `<pattern patternUnits="userSpaceOnUse">` cubriendo el fondo; animados con `
 - **Zúko asoma** detrás de un borde: `animation:asoma 3.6s var(--rebote) infinite` con `0%,10%,90%,100%{translateY(105%)} 30%,70%{translateY(0)}` y `overflow:hidden` en el contenedor.
 - **Título con rebote** (solo títulos cortos tipo "¡NUEVO!"): SplitText por letras, suben 34 px y giran -6°, stagger 0,08 s; una vez al entrar (ScrollTrigger) y en loop solo con hover.
 - **Card que se voltea** (celular): tap → rotateY 180°, `perspective:900px`, `backface-visibility:hidden` en ambas caras. Frente: figura sobre color de pose. Dorso blanco: nombre, tamaño, precio, Agregar.
-- **Órbita de cámara** (inicio y ficha): `<video autoplay muted loop playsinline preload="none" poster="foto.jpg">` MP4 (~120 KB a 320 px, mejor para iPhone) o WebM con alfa; sombra de contacto en el piso.
+- **Órbita de cámara** (inicio y ficha): `<video autoplay muted loop playsinline preload="none" poster>` con las rutas de `orbita` (`@/marca`): MP4 de 320 px (88 KB, el de por defecto, anda en iPhone) o WebM con alfa; sombra de contacto en el piso. Con reduced-motion, sin autoplay.
 - **Mandanos tu dibujo** (sección A pedido): dibujo a mano en hoja rayada ("mi castor :)") → flecha punteada animada (`stroke-dashoffset`) → figura 3D flotando suave.
 
 ## 3. Lista negra (no proponer nunca)
@@ -151,7 +152,7 @@ La maqueta v2 del canvas usa piezas descartadas (card con mordida, footer dique,
 2. **Hero primero y a solas.** El hero de la home lo diseña Agus: si no te lo pasó, usá la pantalla partida como hero provisorio y avisalo. En otras páginas, armá la primera pantalla sola, revisala (entra en 100vh en 375 y 1440 px, tiene la acción principal visible) y recién después seguí.
 3. **Secciones.** Cada sección: un color de fondo plano de la paleta, un título (veta si va sobre naranja), contenido con piezas aprobadas, ≤1 recurso grande + ≤1 mediano anclados. Filas horizontales llevan la cola.
 4. **Movimiento.** Hover con entrada + loop en todo lo interactivo; ScrollTrigger solo para entradas puntuales; Lenis global; reduced-motion apaga todo.
-5. **Cierre.** La página termina en la acción del visitante. El footer lleva a Zúko asomado.
+5. **Cierre.** La página termina en la acción del visitante. El footer lleva a Zúko asomado (⚠️ roto hoy: preguntá antes de armar el footer).
 6. **Chequeo en navegador.** Si podés correr el proyecto, miralo en 375, 414, 768, 1024, 1280, 1440 y 1920 px: nada se desborda, el hero entra, textos legibles, contraste AA (ojo con blanco sobre amarillo o teal).
 7. **Revisión en frío.** Lanzá un subagente sin el contexto de la construcción, pasale esta skill y el código, y pedile que marque cada violación de: paleta, recursos (cantidad y significado), loop de hover, reduced-motion, patrones detrás de productos, lista negra, datos inventados. Corregí todo lo que marque antes de entregar.
 

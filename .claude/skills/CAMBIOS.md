@@ -37,6 +37,30 @@ En la skill, el enlace es `../zuco-excepciones.md`, relativo a su carpeta.
 **b) Las excepciones, al principio del cuerpo.** La misma línea, abajo del
 título, con el mismo enlace.
 
+## 2026-12-09 — las dos: los assets de marca existen
+
+Entró el kit de marca a `apps/tienda/marca/` (importable como `@/marca`, con su
+`LEEME.md`). Las skills pedían "material real" y describían piezas que ahora
+son archivos, así que una sesión nueva podía redibujarlas o pedirlas otra vez.
+
+**zuco-paginas:**
+- Pre-vuelo: un paso 3 nuevo, "los assets ya existen: leé el LEEME e importalos
+  de `@/marca`", con lo marcado (asomado roto, íconos de interfaz en prueba,
+  `parado` sin rol). El viejo 3 pasa a 4 y ya no pide stickers ni renders.
+- "Zúko asomado" (recursos y cierre del proceso): está roto, no se usa hasta
+  rehacerlo desde la imagen original (Agus, 2026-12-09).
+- "Nunca huecos" y "Órbita de cámara": dicen de dónde sale cada cosa. La órbita
+  cambió el peso (decía ~120 KB; el MP4 de 320 px pesa 88 KB) y suma "sin
+  autoplay con reduced-motion", que ya pedía zuco-refinar.
+- Patrones: ya están hechos, y tres de los cuatro (SMIL) no se frenan solos con
+  reduced-motion.
+
+**zuco-refinar:**
+- Referencia rápida: los assets salen de `@/marca`; uno copiado a mano,
+  redibujado o fuera de `poseSegun` se marca en la pasada de Marca.
+- Piso, reduced-motion: qué patrones de `@/marca` no se frenan solos, y que los
+  Zúko animados sí.
+
 ## Lo que no se tocó
 
 - **Las `description` siguen sin comillas, aunque tienen `: ` en el medio.** Un

@@ -19,12 +19,14 @@ compila, se testea ni se lintea en esta máquina** (decisión de Agus): todo eso
 vive en CI, que el 2026-12-09 compiló y testeó las tres apps con los cuatro
 jobs en `success` (corrida `48403584129`, después de migrar la gestión a
 `material_ui`; [ADR 008](architecture/decisions/008-esqueleto.md)). No hay
-proyecto de Firebase, así que no hay nada para desplegar.
+proyecto de Firebase, así que no hay nada para desplegar. Desde el mismo día, la
+tienda también tiene los assets de marca (logo, Zúko, patrones, favicons), todavía
+sin build ni renderizado ([ADR 010](architecture/decisions/010-assets-de-marca.md)).
 
 Zuco (o Zuco 3D) es una tienda propia de figuras impresas en 3D, con diseño a
 pedido. Las decisiones que tomó Agus están en los ADR, desde el
 [001](architecture/decisions/001-forma-del-monorepo.md) hasta el
-[008](architecture/decisions/008-esqueleto.md); el lenguaje del negocio, en
+[010](architecture/decisions/010-assets-de-marca.md); el lenguaje del negocio, en
 el [glosario](domain/glossary.md); los carriles de trabajo, en
 [workflows](workflows.md). El contexto de negocio está en `docs/privado/` (no
 versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
@@ -48,7 +50,11 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Quién confirma una transferencia — TODO(dato) ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) | arranca la primera tarea de confirmación de transferencias |
 | 2026-12-09 | `packages/`, los contratos compartidos ([ADR 001](architecture/decisions/001-forma-del-monorepo.md)) | dos territorios necesitan el mismo contrato, como el pedido entre `functions/` y `apps/tienda` |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
-| 2026-12-09 | Material de marca más completo | Agus lo pasa |
+| 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
+| 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
+| 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
+| 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
+| 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). Se miró una réplica en HTML suelto con los mismos archivos y el mismo CSS, no la página de Next | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
 
 ### Piezas del sistema de IA que todavía no entraron
 
@@ -71,6 +77,45 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### Los assets de marca entran a la tienda (2026-12-09)
+
+**Qué cambió.** Agus pasó el kit de marca (un zip de 207 MB) y lo que va a la web
+entró a `apps/tienda`: los assets como imports estáticos con un índice tipado
+(`@/marca`) y su guía, [`LEEME.md`](../../apps/tienda/marca/LEEME.md); la órbita
+de cámara en `public/`; los favicons; y la página provisoria, que ahora muestra
+el logo horizontal y a Zúko sentado animado en vez del texto "Zuco". Los modelos
+3D y otros archivos pesados quedaron afuera: se explica en el
+[ADR 010](architecture/decisions/010-assets-de-marca.md), con lo descartado. Las
+vistas 3D son 16 recortes provisorios (no se abrió ningún modelo). **Zúko asomado
+está roto** y una regla de guardia nueva, `asomado-roto`, impide usarlo. Se sumó
+`scripts/verificar_marca.sh`, que revisa que el índice y los archivos coincidan,
+y corre en el CI (job `hooks`). Las skills `zuco-paginas` y `zuco-refinar` y
+`CLAUDE.md` ya mandan a importar de `@/marca`.
+
+**Cómo se verificó (2026-12-09):**
+- `bash scripts/verificar_marca.sh`: 0 fallos. Control negativo, en una copia: un
+  import mal escrito, un video borrado y un asset sin nombrar, los tres
+  detectados. Además encontró un favicon copiado dos veces.
+- Arnés de hooks (`--estricto`, como en CI): 0 fallos y 0 avisos, con los cuatro
+  controles nuevos de `asomado-roto` (dos bloquean, dos pasan) en ok.
+- Los 16 recortes: ninguno toca el borde, revisado por píxeles y con una hoja de
+  contacto.
+- La paleta del kit y los tokens de `globals.css`: los 10 hex iguales (con un hex
+  cambiado a propósito, el `diff` lo marca).
+- **Renderizado, en una réplica:** un HTML suelto con los mismos archivos y el
+  mismo CSS, en el navegador integrado. Se ven el logo, Zúko sentado, stickers,
+  animados y vistas sobre fondos de la paleta, y el patrón de huellas. El
+  sentado tiene 14 animaciones corriendo; el logo, que es quieto, 0.
+- `cazador-de-puertas`: la única puerta de `@/marca` es la página provisoria
+  (`logo`, `animados`, `poseSegun`); el resto es catálogo sin consumidor, como se
+  esperaba. `asomadoRoto` no se usa en ningún lado.
+- **No se verificó:** el build (corre en CI, después del push), la página de
+  Next renderizada, reducir movimiento en vivo (el navegador integrado no lo
+  emula), ni el deploy (no hay proyecto de Firebase).
+
+**Qué sigue:** el push, para ver si el CI resuelve los imports; y los pendientes
+de marca de arriba (el asomado, las fotos, la órbita final).
 
 ### El esqueleto del monorepo (2026-12-09)
 

@@ -32,13 +32,14 @@ La estética está decidida. No propongas estilos nuevos: si algo no encaja en l
 - Recursos del castor con significado: Zúko = voz (saluda bienvenida, contento recomienda, se ríe festeja, sentado espera/vacío); asomado = algo termina; huella = avanzar; dientes = sorpresa; cola = deslizá; mordida = comprar, SOLO en el botón de agregar. Máx. 1 grande + 1 mediano por sección, anclados.
 - Patrones solo en fondos de baja jerarquía, nunca detrás de un producto.
 - `background-clip:text` siempre DESPUÉS de `background` en las letras con veta.
+- **Los assets salen de `@/marca`** (`apps/tienda/marca/LEEME.md`): logo, Zúko por pose, recursos, patrones, figuras y video. Un asset copiado a mano, redibujado o elegido fuera de `poseSegun` se marca en la pasada de Marca. Zúko asomado está roto (`asomadoRoto`, bloqueado por `guardia`); los íconos de interfaz están en prueba.
 
 ## Pasadas (en este orden)
 
 ### 1. Piso (no se entrega si falla)
 - Contraste AA en todo texto (ojo blanco sobre amarillo/teal; usar tinta o teal oscuro).
 - Foco visible con teclado en todo lo interactivo (`:focus-visible` con anillo `--tinta` o `--teal-oscuro`, 3 px, offset 3 px). Todo lo que tiene `:hover` también reacciona a `:focus-visible`.
-- `prefers-reduced-motion: reduce` deja TODO quieto: keyframes, `animateTransform` de patrones (pausar con JS o no renderizarlos), ScrollTrigger, Lenis (desactivar smooth), videos sin autoplay.
+- `prefers-reduced-motion: reduce` deja TODO quieto: keyframes, `animateTransform` de patrones (pausar con JS o no renderizarlos; de `@/marca`, huellas, colas tejidas y ondas no se frenan solos: va su versión `quieto`), ScrollTrigger, Lenis (desactivar smooth), videos sin autoplay. Los Zúko animados de `@/marca` sí se frenan solos.
 - Nada desborda en 375 px; objetivos táctiles ≥ 44 px.
 - Imágenes con `alt` real; decorativos (huellas, patrones, sello) con `aria-hidden="true"`.
 - Sin datos inventados (reseñas, stock, cantidades).
