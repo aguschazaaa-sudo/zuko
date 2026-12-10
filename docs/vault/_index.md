@@ -55,6 +55,9 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
 | 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
 | 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/` | Agus elige el lugar |
+| 2026-12-10 | **Las tareas 2 a 6 del [ADR 012](architecture/decisions/012-recorrido-del-taller.md)** (la llegada ajustada, el contenido de las estaciones, los easter eggs, el pase a `/a-pedido` y la revisión del lote), en serie, un subagente por tarea. En el celular, la llegada está llena abajo y casi tapa la hoja que asoma y las primeras huellas: se ajusta en `components/recorrido/camino.ts` en la tarea 2 | Agus pide la próxima tarea |
+| 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): anotar en `.claude/skills/zuco-excepciones.md` que el recorrido del taller usa ScrollTrigger con pin y scrub, aunque `zuco-paginas` diga "sólo entradas puntuales" ([ADR 012](architecture/decisions/012-recorrido-del-taller.md)) | Agus edita las excepciones |
+| 2026-12-10 | Datos para las estaciones del recorrido: qué materiales ofrecen (la P1S puede PLA, PETG, TPU y ABS/ASA), si sólo imprimen archivos de internet con licencia que permite venderlos, y si hay boceto o aprobación antes de imprimir — TODO(dato) | Agus contesta, antes de la tarea 3 del ADR 012 |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, la pastilla "Pedir un diseño" de la hoja no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
 | 2026-12-10 | **La tienda es una base naranja provisoria** (`/tienda`: logo, Zúko sentado y "Estamos armando la tienda."). Agus la explora después; ahí van los productos que la home promociona (hoy, las dos polaroids de la vitrina, provisorias: TODO(dato)) | Agus arranca la exploración de la tienda |
 | 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato | Agus lo mira en su teléfono |
@@ -81,6 +84,46 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El taller como recorrido: la mesa usada y el motor (2026-12-10)
+
+**Qué cambió.** Dos cosas, las dos en laboratorio (`/exploracion/`, 404 en
+producción); `/a-pedido` se ve igual que antes.
+- **La mesa usada** (`/exploracion/mesa-usada`): la mesa del taller con rastros
+  de uso: cortes de cúter y grafito en la plancha, migas de goma, un soporte
+  arrancado y hilos de filamento (`components/taller/Rastros.tsx`). Agus pidió
+  ajustarla (tarea 2 del ADR).
+- **El recorrido** (`/exploracion/recorrido`, tarea 1 del
+  [ADR 012](architecture/decisions/012-recorrido-del-taller.md)): la página
+  pasa a ser una mesa grande que la cámara recorre con el scroll. Baja derecho
+  como una página normal y desde la tercera estación vuela de costado. La
+  llegada es la mesa usada; las estaciones 2 a 6 tienen sólo un cartel con su
+  nombre. Huellas de Zúko entre estaciones, una hoja que asoma cortada por
+  abajo, y un tirón de la mesa si nadie scrollea. Motor: GSAP + ScrollTrigger,
+  sin dependencias nuevas (`components/recorrido/`). Los objetos de la mesa
+  pasaron a `ObjetosDeLaMesa`, que usan `HeroMesa` y el recorrido. Carril A.
+
+**Cómo se verificó (2026-12-10), en `next dev` local y el navegador integrado:**
+- **Renderizado** a 1440 × 900 y 375 × 812 (celular emulado): la llegada, el
+  tramo recto, un vuelo a mitad de camino y cada estación, que llega derecha.
+- **Cuadros por segundo** mientras se scrollea la página entera: 59,5 en la
+  compu y 59,8 en el celular, ya en la primera pasada tras recargar (tabla en
+  el ADR). Sacar la máscara de la plancha o los desenfoques no cambió nada.
+- **El tirón:** aparece a los 2,6 s, sube 28 px y se repite dos veces. Control
+  negativo: si se scrollea antes, no aparece.
+- `/a-pedido` y `/exploracion/mesa-usada` devuelven el mismo `<main>` que antes
+  de sacar `ObjetosDeLaMesa`, byte a byte (lo comparó el subagente que lo
+  escribió); `/a-pedido` sigue con 9 objetos y 0 rastros. Sin desborde
+  horizontal en 375 px; consola sin errores en una carga limpia.
+- Arnés de hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos.
+- `cazador-de-puertas`: todo tiene quien lo abra (sólo desde el laboratorio);
+  marcó este ADR sin enlace en el índice y tres tipos exportados sin uso, los
+  dos corregidos.
+- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo
+  (el navegador integrado no lo emula), el build (lo hace el CI) y nada
+  desplegado (no hay proyecto de Firebase).
+
+**Qué sigue:** las tareas 2 a 6 del ADR 012, cuando Agus las pida.
 
 ### El hero elegido llega a la home, con el taller y la tienda (2026-12-10)
 
@@ -232,36 +275,4 @@ y corre en el CI (job `hooks`). Las skills `zuco-paginas` y `zuco-refinar` y
 **Qué sigue:** los pendientes de marca de arriba (el asomado, las fotos, la
 órbita final) y mirar la página renderizada.
 
-### El esqueleto del monorepo (2026-12-09)
-
-**Qué cambió.** Hay repo armado: `apps/tienda` (Next.js, con
-`gsap` y `lenis` enganchados en `ScrollSuave` y los tokens de `zuco-paginas` en
-`globals.css`; la página es provisoria: "Estamos armando la tienda."),
-`apps/gestion` (Flutter web, con una pantalla de inicio: "Todavía no hay
-pantallas."), `functions/` (la plantilla oficial, sin ninguna function) y en la
-raíz `firebase.json` con las reglas de Firestore y Storage **cerradas del
-todo**. Además, `.github/workflows/ci.yml` (no despliega) y reglas de guardia
-nuevas para Flutter. Agus decidió que la gestión entra ahora y que acá no se
-compila ni se testea nada: todo va en CI. Detalle y descartes en el
-[ADR 008](architecture/decisions/008-esqueleto.md).
-
-**Cómo se verificó (2026-12-09):**
-- **Gate de contexto, en vivo (sesión nueva):** un `Write` a código sin haber
-  leído este índice quedó bloqueado; después de leerlo, el mismo `Write` pasó.
-  Se cierra el pendiente.
-- Arnés de hooks: 74 ok · 0 fallos · 5 avisos (reglas sin archivos en git,
-  porque todavía no hay commit). Sin el `pasa` de la regla nueva, el arnés falla.
-- `auditar_arranque.sh`: 124 revisadas · 0 fallos · 0 avisos en local; en un
-  checkout simulado de CI, 0 fallos y un aviso. Una ruta inventada sigue dando
-  FALLO.
-- Comandos de "Cómo se verifica" de los ADR [001](architecture/decisions/001-forma-del-monorepo.md)
-  y [003](architecture/decisions/003-stack-de-la-tienda.md): dieron bien.
-- **CI, después del push:** la primera corrida falló en el análisis de la
-  gestión (Flutter 3.50.2 marcó como obsoleto `material.dart`). Con la migración
-  a `material_ui` y Flutter fijo, la segunda (`48403584129`) dio los cuatro
-  jobs en `success`: las tres apps compilan, y el test de la gestión pasa.
-- **No se verificó:** nada renderizado en un navegador, y nada desplegado (no
-  hay proyecto de Firebase).
-
-**Qué sigue:** que Agus aplique los pendientes de `deny` y `CLAUDE.md`, y el
-primer push para ver el CI.
+Más viejas: [`changelog/_log.md`](changelog/_log.md).

@@ -96,3 +96,41 @@ aparecieron se arreglaron y quedaron en `scripts/hooks/CAMBIOS-AL-KIT.md`.
 Firebase, en una sesión nueva (y ahí, la prueba del gate).
 
 - **Salió de `_index.md` por el tope:** esta entrada ("Arranque del sistema de IA").
+
+## 2026-12-10 — Sale del índice: el esqueleto del monorepo
+
+Entró la tarea 1 del recorrido del taller ([ADR 012](../architecture/decisions/012-recorrido-del-taller.md))
+y esta entrada salió de `_index.md` por el tope de 5. Va tal como estaba (sus
+enlaces, corregidos a esta carpeta):
+
+**Qué cambió.** Hay repo armado: `apps/tienda` (Next.js, con
+`gsap` y `lenis` enganchados en `ScrollSuave` y los tokens de `zuco-paginas` en
+`globals.css`; la página es provisoria: "Estamos armando la tienda."),
+`apps/gestion` (Flutter web, con una pantalla de inicio: "Todavía no hay
+pantallas."), `functions/` (la plantilla oficial, sin ninguna function) y en la
+raíz `firebase.json` con las reglas de Firestore y Storage **cerradas del
+todo**. Además, `.github/workflows/ci.yml` (no despliega) y reglas de guardia
+nuevas para Flutter. Agus decidió que la gestión entra ahora y que acá no se
+compila ni se testea nada: todo va en CI. Detalle y descartes en el
+[ADR 008](../architecture/decisions/008-esqueleto.md).
+
+**Cómo se verificó (2026-12-09):**
+- **Gate de contexto, en vivo (sesión nueva):** un `Write` a código sin haber
+  leído este índice quedó bloqueado; después de leerlo, el mismo `Write` pasó.
+  Se cierra el pendiente.
+- Arnés de hooks: 74 ok · 0 fallos · 5 avisos (reglas sin archivos en git,
+  porque todavía no hay commit). Sin el `pasa` de la regla nueva, el arnés falla.
+- `auditar_arranque.sh`: 124 revisadas · 0 fallos · 0 avisos en local; en un
+  checkout simulado de CI, 0 fallos y un aviso. Una ruta inventada sigue dando
+  FALLO.
+- Comandos de "Cómo se verifica" de los ADR [001](../architecture/decisions/001-forma-del-monorepo.md)
+  y [003](../architecture/decisions/003-stack-de-la-tienda.md): dieron bien.
+- **CI, después del push:** la primera corrida falló en el análisis de la
+  gestión (Flutter 3.50.2 marcó como obsoleto `material.dart`). Con la migración
+  a `material_ui` y Flutter fijo, la segunda (`48403584129`) dio los cuatro
+  jobs en `success`: las tres apps compilan, y el test de la gestión pasa.
+- **No se verificó:** nada renderizado en un navegador, y nada desplegado (no
+  hay proyecto de Firebase).
+
+**Qué sigue:** que Agus aplique los pendientes de `deny` y `CLAUDE.md`, y el
+primer push para ver el CI.
