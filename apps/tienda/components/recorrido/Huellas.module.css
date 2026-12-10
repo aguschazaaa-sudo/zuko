@@ -1,0 +1,58 @@
+/* Las huellas entre estaciones (ADR 012). Coordenadas del mundo: % del mundo
+   (una pantalla) para el punto de salida, y `cqw`/`cqh` (el mundo es un
+   contenedor de tamaño, ver Recorrido.module.css) para el ángulo, que depende
+   de cuánto mide la pantalla. El rastro es tinta: sobre la plancha va tenue,
+   como pisadas, no como un ícono. */
+.huellas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rastro {
+  --alto-huella: 46px;
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100% - var(--alto-huella) / 2);
+  display: flex;
+  /* El rastro trae 5 huellas cada 80 de sus 394: con 6 de aire entre copias,
+     la sexta cae a 80 de la quinta. */
+  gap: calc(var(--alto-huella) * 6 / 118);
+  height: var(--alto-huella);
+  transform-origin: 0 50%;
+  rotate: atan2(calc(var(--dy) * 100cqh), calc(var(--dx) * 100cqw));
+  opacity: 0.38;
+}
+
+.copia {
+  flex: none;
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+
+.copia:nth-child(even) {
+  scale: 1 -1;
+}
+
+.celu {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .compu {
+    display: none;
+  }
+
+  .celu {
+    --alto-huella: 36px;
+    display: flex;
+  }
+}
+
+/* Sin cámara no hay camino: las estaciones se apilan y las huellas no van. */
+@media (prefers-reduced-motion: reduce) {
+  .huellas {
+    display: none;
+  }
+}

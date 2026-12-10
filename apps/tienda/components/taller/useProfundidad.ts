@@ -16,8 +16,12 @@ import gsap from 'gsap';
  * saca los listeners.
  * Se llama `use…` (no `usar…`) porque React y su lint reconocen los hooks por
  * ese prefijo: es infraestructura, va en inglés.
+ *
+ * `activa` (el recorrido, ADR 012): mientras valga `false`, el mouse no mueve
+ * nada y la luz queda congelada donde estaba (la cámara se fue de la llegada o
+ * se está scrolleando). Sin `activa`, como siempre (/a-pedido).
  */
-export function useProfundidad(ref: RefObject<HTMLElement | null>) {
+export function useProfundidad(ref: RefObject<HTMLElement | null>, activa?: RefObject<boolean>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -26,6 +30,7 @@ export function useProfundidad(ref: RefObject<HTMLElement | null>) {
     mm.add('(prefers-reduced-motion: no-preference) and (hover: hover)', () => {
       const punto = { x: 0, y: 0 };
       const pintar = () => {
+        if (activa?.current === false) return; // congelada: ni el último tramo del suavizado
         el.style.setProperty('--mx', punto.x.toFixed(4));
         el.style.setProperty('--my', punto.y.toFixed(4));
       };
@@ -34,12 +39,13 @@ export function useProfundidad(ref: RefObject<HTMLElement | null>) {
 
       // Relativo a la ventana: la mesa mide una pantalla.
       const mover = (e: PointerEvent) => {
-        if (e.pointerType !== 'mouse') return;
+        if (e.pointerType !== 'mouse' || activa?.current === false) return;
         aX(gsap.utils.clamp(-1, 1, (e.clientX / window.innerWidth) * 2 - 1));
         aY(gsap.utils.clamp(-1, 1, (e.clientY / window.innerHeight) * 2 - 1));
       };
       // El mouse que sale de la ventana devuelve la escena al centro, despacio.
       const salir = () => {
+        if (activa?.current === false) return;
         aX(0);
         aY(0);
       };
@@ -54,5 +60,5 @@ export function useProfundidad(ref: RefObject<HTMLElement | null>) {
     });
 
     return () => mm.revert();
-  }, [ref]);
+  }, [ref, activa]);
 }

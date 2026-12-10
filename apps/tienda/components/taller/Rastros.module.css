@@ -1,0 +1,157 @@
+/* Lo marcado en la plancha (variante "mesa usada"): cortes de cúter y grafito.
+   Va adentro de lo impreso de la Plancha (entra barriendo con ella, debajo de la
+   penumbra y de los objetos). Posiciones en % de la mesa, con 1440 × 900 de
+   referencia, como en HeroMesa.module.css.
+   - Un corte en una plancha autorregenerable es una rayita fina más clara que
+     la plancha, con un filo oscuro de un lado, que se afina en las puntas.
+   - El grafito sobre teal es teal más oscuro y difuso (nada de gris).
+   Pocos y en los márgenes: nada pasa por detrás de un texto. */
+.marcas {
+  position: absolute;
+  inset: 0;
+}
+
+.corte {
+  position: absolute;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(to bottom, rgba(255, 250, 242, 0.3) 50%, rgba(23, 59, 55, 0.22) 50%);
+  -webkit-mask: linear-gradient(to right, #0000, #000 12%, #000 80%, #0000);
+  mask: linear-gradient(to right, #0000, #000 12%, #000 80%, #0000);
+}
+
+/* Al lado de la regla, paralelos a su borde (la regla está girada 9°). */
+.c1 {
+  left: 58%;
+  top: 17%;
+  width: min(24vw, 340px);
+  rotate: 9deg;
+}
+
+.c2 {
+  left: 60.5%;
+  top: 19.2%;
+  width: min(15vw, 210px);
+  rotate: 9.6deg;
+  opacity: 0.7;
+}
+
+/* Sobre una línea de la cuadrícula, entre la ficha y la hoja. */
+.c3 {
+  left: 1.5%;
+  top: 45%;
+  width: min(20vw, 280px);
+  rotate: -0.6deg;
+}
+
+/* Cortos que se cruzan, abajo al centro. */
+.c4 {
+  left: 57%;
+  top: 92%;
+  width: 70px;
+  rotate: -28deg;
+}
+
+.c5 {
+  left: 58.6%;
+  top: 89%;
+  width: 58px;
+  rotate: 62deg;
+  opacity: 0.8;
+}
+
+.c6 {
+  left: 56%;
+  top: 95%;
+  width: 46px;
+  rotate: -31deg;
+  opacity: 0.6;
+}
+
+/* Casi vertical, contra el borde derecho. */
+.c7 {
+  left: 95%;
+  top: 40%;
+  width: min(18vh, 170px);
+  rotate: 92deg;
+}
+
+.grafito {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(23, 59, 55, 0.3), rgba(23, 59, 55, 0));
+  filter: blur(3px);
+}
+
+/* Donde apoya la mano, abajo a la derecha de la hoja. */
+.g1 {
+  left: 28%;
+  top: 74%;
+  width: 150px;
+  height: 56px;
+  rotate: -18deg;
+}
+
+/* Uno más tenue, un frotón corto. */
+.g2 {
+  left: 33%;
+  top: 66%;
+  width: 70px;
+  height: 22px;
+  rotate: -24deg;
+  opacity: 0.7;
+}
+
+/* ---- Los objetos sueltos (Objeto les da sombra y entrada) ---- */
+.migas {
+  left: 32%;
+  top: 60%;
+  width: clamp(70px, 7vw, 110px);
+  aspect-ratio: 120 / 80;
+}
+
+.soporte {
+  left: 63%;
+  top: 78%;
+  width: clamp(80px, 7.5vw, 120px);
+  aspect-ratio: 140 / 100;
+}
+
+.filamento {
+  left: 69%;
+  top: 70%;
+  width: clamp(90px, 9vw, 140px);
+  aspect-ratio: 160 / 100;
+}
+
+/* En el celular la mesa ya está llena: queda sólo lo marcado en los bordes. */
+@media (max-width: 760px) {
+  .c1,
+  .c2,
+  .c4,
+  .c5,
+  .c6,
+  .g2,
+  .migas,
+  .soporte,
+  .filamento {
+    display: none;
+  }
+
+  .c3 {
+    top: 27%;
+    width: 46%;
+  }
+
+  .c7 {
+    left: 96%;
+    top: 30%;
+  }
+
+  .g1 {
+    left: 50%;
+    top: 84%;
+    width: 110px;
+    height: 40px;
+  }
+}

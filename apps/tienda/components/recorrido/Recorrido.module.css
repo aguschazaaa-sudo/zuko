@@ -1,0 +1,107 @@
+/* El recorrido del taller (ADR 012). Trabajo del visitante: entender qué se
+   puede pedir y cómo, bajando; termina en "Pedí tu diseño".
+   - El marco: una pantalla fija (la cámara lo clava con pin), del teal de A
+     PEDIDO, como la mesa de /a-pedido. La penumbra del borde es del marco: no
+     se mueve con el mundo. Va debajo del mundo, así los objetos quedan encima
+     de la penumbra, como en la mesa (allá también está debajo de todo).
+   - El mundo: mide una pantalla (sus % y sus `cq` son unidades de pantalla) y
+     es lo único que se mueve. No tiene fondo: el teal es del marco.
+   - La plancha arranca en la esquina de la llegada y cubre todo lo que la
+     cámara llega a ver (camino.ts).
+   Recursos del castor: Zúko saluda en la llegada y las huellas, entre
+   estaciones. Nada de madera ni grano (lista negra). */
+.recorrido {
+  position: relative;
+}
+
+.marco {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--teal);
+}
+
+.penumbra {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mundo {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  container-type: size;
+}
+
+.plancha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--ancho) * 100%);
+  height: calc(var(--alto) * 100%);
+}
+
+/* La llegada recorta lo que se le sale, como la mesa de /a-pedido. */
+.llegada {
+  overflow: clip;
+}
+
+/* El tirón (useTiron): la mesa sube un poco con rebote y vuelve. Va en
+   `translate`, que se suma al `transform` de la cámara. */
+.mundo[data-tiron] {
+  animation: tiron 0.9s both;
+}
+
+@keyframes tiron {
+  0% {
+    translate: 0 0;
+    animation-timing-function: var(--rebote);
+  }
+  45% {
+    translate: 0 -28px;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .marco {
+    min-height: 640px;
+  }
+
+  .plancha {
+    width: calc(var(--ancho-celu) * 100%);
+    height: calc(var(--alto-celu) * 100%);
+  }
+}
+
+/* ---- Reducir movimiento: una página que baja ---- */
+/* Sin cámara (useCamara no crea nada): el marco crece con las estaciones
+   apiladas (Estacion.module.css), la plancha cubre la pila y la penumbra queda
+   fija en el borde de la pantalla, debajo de todo. */
+@media (prefers-reduced-motion: reduce) {
+  .marco {
+    height: auto;
+    min-height: 0;
+  }
+
+  .penumbra {
+    position: fixed;
+  }
+
+  .mundo {
+    position: relative;
+    inset: auto;
+    container-type: normal;
+  }
+
+  .plancha {
+    width: 100%;
+    height: 100%;
+  }
+}
