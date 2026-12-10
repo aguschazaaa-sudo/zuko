@@ -96,10 +96,48 @@ Lo que la tienda muestra para comprar: unos 15 productos al lanzar.
 
 Una compra en la tienda: qué se lleva, el total —calculado **en el servidor**,
 nunca en el navegador— y cómo se cobra
-([ADR 004](../architecture/decisions/004-contrato-de-cobros.md)). Los estados del
-pedido y sus nombres se escriben en el ADR de la primera tarea de checkout.
+([ADR 004](../architecture/decisions/004-contrato-de-cobros.md)). Se compra
+como invitado, con mail y WhatsApp obligatorios. Lo crea siempre una function.
+Sus estados y transiciones están en el
+[ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md):
+`esperando_pago`, `comprobante_recibido`, `pagado`, `en_produccion`, `listo`,
+`enviado`, `entregado`, `vencido` y `cancelado`.
 
-- Envío: TODO(dato).
+- Envío: Andreani, Correo Argentino o a convenir, con un cotizador propio
+  (ADR 011, sección 7).
+
+### Variante — `variante`
+
+Lo que de verdad se vende: un producto en un color o un tamaño. **El precio y
+el stock son de la variante.** Un producto sin opciones tiene una sola.
+
+### Stock — `stock`
+
+Las unidades **ya impresas y sin dueño** de una variante. Es chico: hay una
+sola impresora. Sin stock se puede seguir comprando (se imprime), salvo en una
+**edición limitada**. Lo tocan sólo las functions.
+
+### Edición limitada — `limitada`
+
+Un producto que nunca se reimprime: sin stock, se agota.
+
+### Reserva y pre-reserva
+
+Las unidades de stock que un pedido tiene apartadas mientras espera el pago. En
+una transferencia dura 72 horas, o hasta que un admin decida si se subió el
+comprobante. En Mercado Pago es una **pre-reserva** de unos minutos, y la
+reserva de verdad se toma cuando entra el pago. Si se vence, vuelve al stock.
+
+### Arrepentimiento
+
+El botón de la página de seguimiento con el que quien compró **pide** cancelar
+el pedido. No cancela solo: lo cancela un admin, que también registra la
+devolución.
+
+### Seguimiento
+
+La página `/seguimiento/{token}` donde quien compró ve cómo va su pedido, sin
+cuenta y sin ningún dato personal a la vista.
 
 ### Cobro
 
@@ -114,13 +152,14 @@ un admin**. Subirlo no confirma el pago
 
 ### Admin
 
-Quien puede leer los comprobantes y confirmar transferencias.
-
-- Quién es: TODO(dato).
+Quien puede leer los comprobantes y confirmar transferencias. Son las dos
+personas de Zuco, con los mismos permisos: una cuenta de Firebase Auth con su
+documento `admins/{uid}` creado a mano en la consola. Tener cuenta sola no da
+acceso a nada ([ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md),
+sección 9).
 
 ## Palabras que todavía no son términos
 
 | Palabra | Por qué no |
 |---|---|
 | drop | No figura en lo que se sabe del negocio. Entra si Agus lo confirma. |
-| stock | No se sabe si hay stock armado o se imprime a pedido — TODO(dato). Hasta saberlo, ningún documento da por hecho uno ni otro. |

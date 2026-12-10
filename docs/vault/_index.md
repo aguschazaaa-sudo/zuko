@@ -20,8 +20,9 @@ vive en CI, que el 2026-12-09 compiló y testeó las tres apps con los cuatro
 jobs en `success` (corrida `48403584129`, después de migrar la gestión a
 `material_ui`; [ADR 008](architecture/decisions/008-esqueleto.md)). No hay
 proyecto de Firebase, así que no hay nada para desplegar. Desde el mismo día, la
-tienda también tiene los assets de marca (logo, Zúko, patrones, favicons), todavía
-sin build ni renderizado ([ADR 010](architecture/decisions/010-assets-de-marca.md)).
+tienda también tiene los assets de marca (logo, Zúko, patrones, favicons), con el
+build en verde en CI (corrida `48440344919`) y sin mirar renderizada la página de
+Next ([ADR 010](architecture/decisions/010-assets-de-marca.md)).
 
 Zuco (o Zuco 3D) es una tienda propia de figuras impresas en 3D, con diseño a
 pedido. Las decisiones que tomó Agus están en los ADR, desde el
@@ -43,12 +44,11 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Actualizar el Flutter local (3.41.4) a 3.47 o más: hasta entonces el editor marca errores en `apps/gestion`, porque no puede resolver `material_ui`. No afecta a nada que corra acá | Agus decide bajar el SDK nuevo (es una descarga grande) |
 | 2026-12-09 | **El CD.** `firebase.json` publica `apps/gestion/build/web`, que hoy no produce nadie: el CI la compila pero no la guarda ni la despliega, y acá no se compila. Lo mismo para functions y las reglas: no hay workflow que despliegue | se crea el proyecto de Firebase: un workflow de deploy con el orden de [workflows](workflows.md) impuesto por `needs:` |
 | 2026-12-09 | `apps/tienda/next.config.ts` trae `cacheComponents: true` y `partialPrefetching: true`: los activa `create-next-app` 16.5.1 con `--yes`. Nadie los eligió, y cómo cachea la tienda se decide con el número de cuota ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | la tienda escribe su primera lectura de Firestore |
-| 2026-12-09 | Los tests de cobros contra el emulador ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) y los emuladores "medidos antes de correrlos al lado de `next dev`" ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) suponen correr acá, y desde el ADR 008 no se corre nada: hay que decidir si el emulador corre en CI | arranca la primera tarea de cobros |
+| 2026-12-09 | **Las tareas 1 a 8 del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)** (contratos en `packages/`, emulador en CI, reglas, dominio y las functions de pedidos), en serie, un subagente por tarea. El emulador corre **en CI** (decidido en el ADR 011; cierra el pendiente de dónde corren los tests de cobros) | arranca la próxima sesión de código: empieza por la tarea 1 |
+| 2026-12-09 | Lo que el [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) dejó abierto: minutos de pre-reserva y plazo de un pedido de Mercado Pago (hasta entonces Mercado Pago queda rechazado), hasta qué estado se pide el arrepentimiento, devolución a mano o por API, descuentos y cupones — TODO(dato) | Agus lo decide; ninguno frena el backend |
 | 2026-12-09 | Nombre e ID del proyecto de Firebase — TODO(dato). El ID no se cambia después ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto |
 | 2026-12-09 | Verificar que App Hosting pida plan Blaze y que construya desde una rama de GitHub ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto, antes del primer deploy |
 | 2026-12-09 | Plan y cuota de Firebase (Spark o Blaze), sin medir — TODO(dato) | se crea el proyecto o se pasa a Blaze |
-| 2026-12-09 | Quién confirma una transferencia — TODO(dato) ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) | arranca la primera tarea de confirmación de transferencias |
-| 2026-12-09 | `packages/`, los contratos compartidos ([ADR 001](architecture/decisions/001-forma-del-monorepo.md)) | dos territorios necesitan el mismo contrato, como el pedido entre `functions/` y `apps/tienda` |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
@@ -77,6 +77,36 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### Las reglas del negocio y el modelo de pedidos (2026-12-09)
+
+**Qué cambió.** Antes de escribir código, Agus contestó dos rondas de preguntas
+sobre el negocio (quedaron en `docs/privado/`, parte 1) y aprobó el
+[ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md): productos
+con variantes, stock chico que se reserva y se libera, los estados del pedido,
+el seguimiento sin cuenta con el botón de arrepentimiento, el cotizador de envío
+intercambiable y los admins habilitados a mano. Trae la lista de tareas 0 a 8
+del backend. La tarea 0 se hizo acá: enmiendas al
+[ADR 004](architecture/decisions/004-contrato-de-cobros.md) (quién confirma
+transferencias, el stock sí se descuenta), al [glosario](domain/glossary.md)
+(variante, stock, reserva, arrepentimiento, seguimiento) y al carril D de
+[workflows](workflows.md). Con esto, `packages/` cumplió su disparador: entra en
+la tarea 1.
+
+**Cómo se verificó (2026-12-09):**
+- Un verificador sin permisos de escritura revisó el borrador contra los ADR
+  001, 002 y 004, el glosario y el carril D: 12 hallazgos (5 graves), todos
+  incorporados. La segunda versión, con las respuestas nuevas de Agus, **no**
+  pasó por otro verificador: la revisa `revisor-de-riesgo` al cerrar el lote de
+  tareas.
+- `auditar_arranque.sh`: 153 referencias revisadas · 0 fallos · 0 avisos.
+- Un grep sobre el vault: ningún documento dice ya "no se sabe si hay stock" ni
+  deja abierto quién confirma una transferencia.
+- Tripwire del carril E: no devolvió nada (no se empaqueta). Control positivo:
+  una ruta de `apps/tienda/` sí sale. `docs/privado/` no aparece en git.
+- **No hay nada desplegable:** es documentación (carril E).
+
+**Qué sigue:** la tarea 1 del ADR 011, en una sesión de código.
 
 ### Los assets de marca entran a la tienda (2026-12-09)
 
@@ -110,12 +140,18 @@ y corre en el CI (job `hooks`). Las skills `zuco-paginas` y `zuco-refinar` y
 - `cazador-de-puertas`: la única puerta de `@/marca` es la página provisoria
   (`logo`, `animados`, `poseSegun`); el resto es catálogo sin consumidor, como se
   esperaba. `asomadoRoto` no se usa en ningún lado.
-- **No se verificó:** el build (corre en CI, después del push), la página de
-  Next renderizada, reducir movimiento en vivo (el navegador integrado no lo
-  emula), ni el deploy (no hay proyecto de Firebase).
+- **CI, después del push** (corrida `48440344919`, commit `48900a7`): los
+  cuatro jobs en `success`, ninguno salteado. En el log: `verificar_marca` con 0
+  fallos; `next build` dice "Compiled successfully" y genera `/`, `/icon.svg` y
+  `/apple-icon.png` (la tabla de Next no lista `/favicon.ico`: lo filtra
+  `next/dist/build/utils.js`). Los 6 avisos del auditor en CI son los de siempre:
+  `docs/privado/` no viaja al checkout.
+- **No se verificó:** la página de Next renderizada, reducir movimiento en vivo
+  (el navegador integrado no lo emula), ni el deploy (no hay proyecto de
+  Firebase).
 
-**Qué sigue:** el push, para ver si el CI resuelve los imports; y los pendientes
-de marca de arriba (el asomado, las fotos, la órbita final).
+**Qué sigue:** los pendientes de marca de arriba (el asomado, las fotos, la
+órbita final) y mirar la página renderizada.
 
 ### El esqueleto del monorepo (2026-12-09)
 

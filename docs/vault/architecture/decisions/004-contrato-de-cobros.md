@@ -77,6 +77,16 @@ confirmación.
 - **TODO(dato): quién confirma, y desde dónde.** La gestión todavía no existe
   ([ADR 001](001-forma-del-monorepo.md)). Se pregunta antes de la primera tarea
   de confirmación de transferencias ([índice](../../_index.md)).
+
+> **Enmienda 2026-12-09 ([ADR 011](011-productos-stock-y-pedidos.md)).**
+> - **Quién confirma: cualquiera de los dos admins**, desde la gestión (web o
+>   APK), con los mismos permisos. Un admin es una cuenta de Firebase Auth con
+>   su documento `admins/{uid}` creado a mano en la consola. El TODO de arriba
+>   queda cerrado.
+> - **Con el comprobante subido, el pedido queda firme**: no vence solo. Sale
+>   de ese estado sólo si un admin lo confirma, lo rechaza o lo cancela.
+> - Al confirmar, el admin carga el **monto recibido**; si no coincide con el
+>   total, el pedido queda pagado pero marcado para revisar.
 - Lo que sí queda decidido: confirmar es una acción **explícita** y separada de
   la subida, sólo la puede hacer un admin (es quien puede leer el comprobante,
   regla 7), y es idempotente (regla 1): confirmar dos veces tiene un solo
@@ -117,14 +127,18 @@ antes del arreglo.
 Se destraba con la primera tarea de checkout o de confirmación de
 transferencias:
 
-- Quién confirma una transferencia — TODO(dato).
+- ~~Quién confirma una transferencia~~: los dos admins (enmienda de la regla 6).
 - Qué producto de Mercado Pago se usa: se decide en esa tarea (carril C, y
   después D).
-- Los estados del pedido, sus nombres y su tabla de transiciones: en el ADR de
-  esa tarea.
-- Si un pedido descuenta stock: depende de si hay stock armado o se imprime a
-  pedido — TODO(dato).
-- Cómo se envía — TODO(dato).
+- ~~Los estados del pedido y su tabla de transiciones~~: fijados en el
+  [ADR 011](011-productos-stock-y-pedidos.md).
+- ~~Si un pedido descuenta stock~~: **sí**. Hay stock chico; el pedido lo
+  reserva (en Mercado Pago, al entrar el pago) y lo libera si se cae
+  ([ADR 011](011-productos-stock-y-pedidos.md)). Liberar dos veces la misma
+  reserva es un doble efecto en el sentido de la regla 1.
+- Cómo se envía: Andreani, Correo Argentino o a convenir, con un cotizador
+  propio reemplazable por la API ([ADR 011](011-productos-stock-y-pedidos.md),
+  sección 7).
 
 ## Lo que se descartó, y por qué
 

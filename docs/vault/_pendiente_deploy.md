@@ -46,8 +46,10 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
 2026-12-09 · (el commit que sigue a 82725aa) · E · docs/vault: el CI en verde, cerrado en el índice y el ADR 008
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-09 · (el commit que sigue a 79bfd76) · B · apps/tienda: marca/ (assets importados), public/marca/video/ (la órbita), favicons en app/ (favicon.ico, icon.svg, apple-icon.png) y la página provisoria con el logo y Zúko (app/page.tsx y page.module.css)
-  → viaja en el próximo deploy de: la tienda, App Hosting (paso 3a). Sin build ni renderizado verificados (ADR 010)
+  → viaja en el próximo deploy de: la tienda, App Hosting (paso 3a). Build en verde en CI (corrida 48440344919); sin mirar renderizada (ADR 010)
 2026-12-09 · (el commit que sigue a 79bfd76) · E · .github/workflows/ci.yml (el paso de verificar_marca), scripts/verificar_marca.sh, la regla asomado-roto en scripts/hooks/guardia.reglas.sh, las skills zuco-paginas y zuco-refinar (y .claude/skills/CAMBIOS.md), CLAUDE.md, docs/vault: ADR 010 y el índice
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-09 · (el commit que sigue a 48900a7) · E · docs/vault: ADR 011 (productos, stock y pedidos, aceptado), enmiendas al ADR 004, glosario, workflows (carril D) e índice
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 

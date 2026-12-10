@@ -114,8 +114,10 @@ Hecho el 2026-12-09, acá:
 
 **Lo que NO se verificó, y quién lo cierra:**
 
-- **El build:** corre en CI, después del push. Hasta entonces, "los imports
-  resuelven" lo dice sólo el script, no Next.
+- **El build: cerrado el 2026-12-09** con la corrida `48440344919`
+  (commit `48900a7`): los cuatro jobs en `success`; en el log, `next build`
+  compila y genera `/`, `/icon.svg` y `/apple-icon.png`, y el paso
+  `verificar_marca` da 0 fallos. Los imports de `@/marca` resuelven en Next.
 - **La página de Next renderizada:** acá no se corre `next dev`. Se miró la
   réplica de arriba, no la página.
 - **Reducir movimiento en vivo:** el navegador integrado no lo emula. Que los

@@ -48,8 +48,9 @@ todo lo que toque:
 - **precio y total:** cómo se calcula el total de un pedido, y el precio que el
   catálogo le pasa;
 - **el estado de cobro de un pedido** y todo efecto que reaccione a él (avisos,
-  mails y, si existe, el descuento de stock: TODO(dato), no se sabe si hay
-  stock armado o se imprime a pedido);
+  mails y **la reserva y liberación de stock**, que existe:
+  [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md));
+- **el stock**: reservarlo, liberarlo y cargarlo desde la gestión;
 - **las reglas que protegen pedidos y comprobantes**, en `firestore.rules` y
   `storage.rules`;
 - **los secretos del cobro**: dónde vive el token de Mercado Pago.
