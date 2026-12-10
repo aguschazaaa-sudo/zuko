@@ -54,7 +54,9 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
 | 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
 | 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
-| 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). Se miró una réplica en HTML suelto con los mismos archivos y el mismo CSS, no la página de Next | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
+| 2026-12-10 | **Elegir el hero de la home** entre los 8 de `/exploracion/hero` (P0 a P3 con `zuco-paginas`, R0 a R3 con `zuco-refinar`). La revisión en frío propuso P3, R3 y P1 para la ronda final, y dejó violaciones a corregir en los elegidos: el foco crema y el logo de 37 px en las P, el rebote del título en títulos largos en las R (encima las letras de dos renglones), el cuadro del video en P1, la tarjeta de R2 que se lee como carta coleccionable | Agus elige (puede ser una mezcla); se corrige sólo lo elegido y pasa a `app/page.tsx` |
+| 2026-12-10 | Borrar `app/exploracion/` y `components/exploracion-hero/` (dan 404 en producción, pero son código muerto) | el hero elegido está en `app/page.tsx` |
+| 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
 
 ### Piezas del sistema de IA que todavía no entraron
 
@@ -77,6 +79,34 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### Exploración del hero de la home: 8 propuestas (2026-12-10)
+
+**Qué cambió.** Agus pidió explorar el hero con las dos skills de diseño, cada
+una en su agente: una versión base y tres ramas por skill. Están en
+`/exploracion/hero` (un índice con las 8 en miniatura), con P0 a P3 de
+`zuco-paginas` (la pantalla partida y sus ramas) y R0 a R3 de `zuco-refinar`
+("del dibujo a la figura": Zúko dibujado junto a la órbita 3D). Todo lo que
+está bajo `/exploracion` da 404 en producción y lleva `noindex`. Carril B: sin
+ADR, la decisión está en los commits. La home (`app/page.tsx`) no cambió.
+
+**Cómo se verificó (2026-12-10):**
+- **Renderizado de verdad, por primera vez:** `next dev` corrió en un contenedor
+  de la nube (`npm ci` tardó segundos, no los 720 s de la máquina de Agus).
+  Cada hero se capturó con Chromium a 1440 y 375 px, a 0,4, 1,5 y 4 s, con
+  reducir movimiento y con el mouse sobre el botón: sin errores de consola ni
+  desborde horizontal.
+- El índice y `/` dan 200; una ruta inventada bajo `/exploracion/hero` da 404.
+- Arnés de hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos. Ningún uso
+  de `asomadoRoto`, `interfazEnPrueba` ni `parado`, y ningún precio, plazo ni
+  ciudad en pantalla.
+- **Revisión en frío** (un agente que no escribió ninguno, sobre el código y las
+  capturas): sus hallazgos están en el pendiente de elegir el hero, arriba.
+- **No se verificó:** el 404 en un build de producción (lo cubre el CI), Safari
+  y el MP4 de la órbita (Chromium de Playwright usa el WebM), los anchos
+  intermedios y nada desplegado (no hay proyecto de Firebase).
+
+**Qué sigue:** que Agus elija; corregir lo elegido y llevarlo a la home.
 
 ### Las reglas del negocio y el modelo de pedidos (2026-12-09)
 
