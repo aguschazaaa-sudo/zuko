@@ -1,0 +1,95 @@
+/* E2 · El taller. Camino: cómo se hace, y el "a pedido".
+   - Arriba a la derecha (a pedido): "Mandanos tu dibujo", el dibujo a mano que se
+     vuelve figura. Es el mediano de esa puerta.
+   - Abajo a la izquierda (tienda): la figura de verdad girando sobre su plato (la
+     órbita), y un rastro de huellas (avanzar) que baja del botón hasta ella.
+   Recursos por puerta: tienda, el rastro (mediano) y la huella del botón; a pedido,
+   el dibujo (mediano) y la huella del botón. Zúko saluda es el grande. */
+.plato {
+  position: absolute;
+  z-index: 1;
+  left: var(--margen);
+  bottom: var(--piso);
+  --piso: clamp(20px, 5vh, 56px);
+  --ancho-plato: min(calc(50vw - var(--ancho-zuko) / 2 - var(--margen) - 60px), 42vh, 380px);
+}
+
+/* El rastro baja del botón al plato: largo L, girado 90° sobre su centro. */
+.rastro {
+  position: absolute;
+  z-index: 1;
+  --L: clamp(80px, 12vh, 130px);
+  --piso: clamp(20px, 5vh, 56px);
+  --ancho-plato: min(calc(50vw - var(--ancho-zuko) / 2 - var(--margen) - 60px), 42vh, 380px);
+  width: var(--L);
+  left: calc(var(--margen) + var(--ancho-plato) / 2 - var(--L) / 2);
+  bottom: calc(var(--piso) + var(--ancho-plato) + 6px + var(--L) * 0.35);
+  transform: rotate(90deg);
+  opacity: 0.85;
+}
+
+.rastro img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Al pasar por la puerta, las huellas aparecen de a una, en loop (máscara). La
+   primera nunca se borra: el rastro arranca siempre en el botón. */
+@keyframes andar {
+  from {
+    -webkit-mask-position: 49% 0;
+    mask-position: 49% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* Sólo con movimiento: quieto, la máscara dejaría el rastro a medias. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-puerta]:focus-within .rastro img {
+    -webkit-mask: linear-gradient(90deg, #000 40%, #0000 60%) 49% 0 / 260% 100% no-repeat;
+    mask: linear-gradient(90deg, #000 40%, #0000 60%) 49% 0 / 260% 100% no-repeat;
+    animation: andar 1.8s ease-in-out infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-puerta]:hover .rastro img {
+    -webkit-mask: linear-gradient(90deg, #000 40%, #0000 60%) 49% 0 / 260% 100% no-repeat;
+    mask: linear-gradient(90deg, #000 40%, #0000 60%) 49% 0 / 260% 100% no-repeat;
+    animation: andar 1.8s ease-in-out infinite;
+  }
+}
+
+.dibujo {
+  position: absolute;
+  z-index: 1;
+  right: var(--margen);
+  top: clamp(24px, 5vh, 56px);
+  --ancho-dibujo: min(28vw, 48vh, 420px);
+}
+
+@media (max-width: 760px) {
+  .plato {
+    left: auto;
+    bottom: auto;
+    right: var(--margen);
+    top: clamp(60px, 9vh, 84px);
+    --ancho-plato: min(27vw, 15vh, 130px);
+  }
+
+  .rastro {
+    display: none;
+  }
+
+  .dibujo {
+    top: auto;
+    right: auto;
+    left: var(--margen);
+    bottom: clamp(20px, 5vh, 56px);
+    --ancho-dibujo: min(26vw, 12vh, 100px);
+  }
+}

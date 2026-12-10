@@ -1,0 +1,19 @@
+/* El patrón "Ondas en el dique" de @/marca (aprobado: espera, secciones tranquilas),
+   en una esquina de la mitad teal, apagándose hacia el centro con una máscara.
+   Es fondo de baja jerarquía: nunca detrás de un producto.
+   El animado anima con SMIL y no respeta "reducir movimiento": ahí va el quieto. */
+.estanque {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: url('../../../../marca/patrones/ondas-animado.svg') 0 0 / 640px 640px repeat;
+  -webkit-mask: radial-gradient(ellipse at var(--esquina, 100% 0%), #000 18%, #0000 68%);
+  mask: radial-gradient(ellipse at var(--esquina, 100% 0%), #000 18%, #0000 68%);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estanque {
+    background-image: url('../../../../marca/patrones/ondas.svg');
+  }
+}

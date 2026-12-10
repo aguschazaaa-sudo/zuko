@@ -1,0 +1,106 @@
+/* ORNAMENTO NUEVO (experimento): el barquito de boceto. Una hoja rayada de las que
+   se usan para dibujar un pedido, doblada como barquito, flotando en el agua del
+   dique. Junta dos cosas del mundo de Zuco: el boceto a mano (a pedido empieza con
+   un dibujo) y el agua del castor. Blanco cálido con renglones marrón claro y
+   contorno tinta; sin texto.
+   Se mece siempre, despacio, y deja un anillo en el agua; al pasar por la puerta,
+   navega de un lado a otro en loop. Con "reducir movimiento", quieto y completo. */
+.barquito {
+  width: var(--ancho-barquito, 220px);
+}
+
+.lienzo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 160 / 110;
+  transition: transform 0.6s var(--rebote);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.casco {
+  transform-box: view-box;
+  transform-origin: 80px 92px;
+  animation: mecer 3.4s ease-in-out infinite;
+}
+
+.papel {
+  fill: var(--blanco);
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.renglon {
+  stroke: var(--marron-claro);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pliegue {
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.agua {
+  fill: none;
+  stroke: var(--marron-claro);
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: anillo 3s ease-out infinite;
+}
+
+.agua + .agua {
+  stroke: var(--crema);
+  animation-delay: 1.5s;
+}
+
+@keyframes mecer {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-3px);
+  }
+}
+
+@keyframes anillo {
+  0% {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes navegar {
+  0%,
+  100% {
+    transform: translateX(-10%);
+  }
+  50% {
+    transform: translateX(10%);
+  }
+}
+
+[data-puerta]:focus-within .lienzo {
+  animation: navegar 3.2s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  [data-puerta]:hover .lienzo {
+    animation: navegar 3.2s ease-in-out infinite;
+  }
+}

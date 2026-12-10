@@ -1,0 +1,57 @@
+/* Una figura de la serie (`vistas`, provisorias: TODO(dato) fotos) que gira según
+   dónde esté el puntero en la puerta: de un lado te da el frente, del otro la
+   espalda. Es lo que se descubre al mover el mouse; con el dedo, cada toque la
+   gira un cuarto. Sin puntero, queda de tres cuartos.
+   La imagen ocupa la baldosa entera (el fondo de las vistas no deja cuadrado).
+   Hover de la puerta (o foco adentro): la baldosa sube y se mece, en loop. */
+.figura {
+  width: var(--ancho-figura, 280px);
+}
+
+.baldosa {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--blanco);
+  box-shadow: 0 14px 24px rgba(90, 46, 14, 0.22);
+  transform: rotate(-3deg);
+  transition: transform 0.5s var(--rebote);
+}
+
+.cuadro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.baldosa[data-angulo='0'] .cuadro:nth-child(1),
+.baldosa[data-angulo='1'] .cuadro:nth-child(2),
+.baldosa[data-angulo='2'] .cuadro:nth-child(3),
+.baldosa[data-angulo='3'] .cuadro:nth-child(4) {
+  opacity: 1;
+}
+
+@keyframes mecer {
+  0%,
+  100% {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.5deg);
+  }
+}
+
+[data-puerta]:focus-within .baldosa {
+  animation: mecer 1.6s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  [data-puerta]:hover .baldosa {
+    animation: mecer 1.6s ease-in-out infinite;
+  }
+}

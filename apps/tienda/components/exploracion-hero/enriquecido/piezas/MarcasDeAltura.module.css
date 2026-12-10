@@ -1,0 +1,91 @@
+/* ORNAMENTO NUEVO (experimento): las marcas de altura en el marco de la puerta.
+   El corte entre las dos puertas se vuelve el marco donde en una casa se mide a
+   los chicos: una regla de taller (rayitas crema) y, justo arriba de la cabeza de
+   Zúko, su rayita en tinta con su nombre. Junta las dos puertas con algo de casa
+   (cariño) y del taller (medir antes de imprimir). Sin números: no afirma medidas.
+   Entra bajando la regla y después se dibuja la marca. Va detrás de Zúko. Sólo
+   en pantallas anchas: en el celular el corte es horizontal y no hay marco. */
+.marcas {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 36px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.regla {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, var(--crema) 0 2px, transparent 2px 48px) 50% 12px / 26px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--crema) 0 2px, transparent 2px 12px) 50% 12px / 10px 100% no-repeat;
+  opacity: 0.6;
+  transform-origin: 50% 0;
+  animation: bajar 1.2s cubic-bezier(0.6, 0, 0.3, 1) 0.2s both;
+}
+
+/* La rayita de Zúko, apenas arriba de su cabeza. */
+.marca {
+  position: absolute;
+  left: -22px;
+  width: 80px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--tinta);
+  top: calc(var(--centro-zuko, 52%) - var(--ancho-zuko) * 0.47);
+  transform-origin: 0 50%;
+  animation: rayar 0.5s ease-out 1.5s both;
+}
+
+.vieja {
+  opacity: 0.35;
+  width: 56px;
+  left: -10px;
+  animation-delay: 1.2s;
+}
+
+.nombre {
+  position: absolute;
+  left: 66px;
+  bottom: 4px;
+  font: italic 700 15px / 1 var(--font-texto);
+  color: var(--teal-oscuro);
+  white-space: nowrap;
+  animation: aparecer 0.4s ease-out 1.9s both;
+}
+
+@keyframes bajar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rayar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .marcas {
+    display: none;
+  }
+}

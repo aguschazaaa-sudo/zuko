@@ -1,0 +1,22 @@
+/* El enlace del logo (arreglo de piso, ronda 2): el logo horizontal mide unos 37 px
+   de alto, y un objetivo táctil tiene que tener 44 px o más. El enlace crece
+   hasta 44 px sin agrandar el logo, y su foco se ve: tinta, 3 px con 3 px de
+   separación, igual que los botones del hero. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+}
+
+.enlace:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.logo {
+  display: block;
+  width: clamp(120px, 10vw, 156px);
+  height: auto;
+}

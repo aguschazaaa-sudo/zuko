@@ -30,14 +30,25 @@
   transition: transform 0.45s var(--rebote);
 }
 
+/* Foco del teclado (arreglo de piso, ronda 2): el anillo era crema y sobre naranja
+   casi no se veía. Ahora es tinta (4,2:1 sobre naranja) y, en el botón teal,
+   teal oscuro; 3 px con 3 px de separación. Y hace lo mismo que el hover: sube y
+   la huella da pasos en loop (zuco-excepciones: todo :hover reacciona también a
+   :focus-visible). El loop del foco va fuera de (hover: hover): el teclado
+   también existe en pantallas táctiles. */
 .boton:focus-visible {
-  outline: 3px solid var(--crema);
+  outline: 3px solid var(--tinta);
   outline-offset: 3px;
   transform: translateY(-3px);
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.28);
+}
+
+.teal:focus-visible {
+  outline-color: var(--teal-oscuro);
 }
 
 .boton:focus-visible .huella {
-  transform: rotate(90deg) translateY(-4px);
+  animation: paso 0.9s var(--rebote) 0.25s infinite;
 }
 
 @media (hover: hover) {

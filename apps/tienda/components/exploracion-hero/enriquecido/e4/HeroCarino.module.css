@@ -1,0 +1,67 @@
+/* E4 · Con todo el cariño. Camino: todo junto, cuidando que el ojo siga sabiendo
+   adónde ir (los títulos y los botones siguen siendo lo más fuerte; lo demás va
+   en las esquinas que P0 dejaba muertas).
+   - Abajo a la izquierda: la vitrina, figuras que giran, sostenidas con la cinta
+     amarilla de la polaroid.
+   - Arriba a la derecha: "Mandanos tu dibujo".
+   - El corte: las marcas de altura del marco de la puerta (ORNAMENTO NUEVO).
+   - Las cotas de boceto arriba de los títulos y los rastros del puntero (pisadas
+     en la tienda, ondas en a pedido), de E3 (ORNAMENTOS NUEVOS).
+   Recursos por puerta: tienda, las pisadas (mediano) y la huella del botón; a
+   pedido, el dibujo (mediano) y la huella del botón. Zúko saluda es el grande.
+   Este es el que se pasa del tope si se cuentan los ornamentos nuevos: es a
+   propósito, para que Agus vea el máximo y elija qué sacar. */
+.vitrina {
+  position: absolute;
+  z-index: 1;
+  left: var(--margen);
+  bottom: clamp(20px, 5vh, 56px);
+  width: calc(var(--baldosa) * 2 + var(--hueco));
+  --hueco: 20px;
+  --baldosa: min(calc((50vw - var(--ancho-zuko) / 2 - var(--margen) - 80px) / 2), 20vh, 190px);
+}
+
+/* La cinta de la polaroid, arriba de cada baldosa. */
+.cinta {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 46%;
+  height: 20px;
+  background: rgba(237, 197, 91, 0.75);
+  transform: translateX(-50%) rotate(-5deg);
+}
+
+.dibujo {
+  position: absolute;
+  z-index: 1;
+  right: var(--margen);
+  top: clamp(24px, 5vh, 56px);
+  --ancho-dibujo: min(27vw, 46vh, 400px);
+}
+
+@media (max-width: 760px) {
+  .vitrina {
+    left: auto;
+    right: var(--margen);
+    bottom: auto;
+    top: clamp(64px, 9vh, 84px);
+    width: auto;
+    --direccion: column;
+    --hueco: 12px;
+    --baldosa: min(25vw, 11.5vh, 110px);
+  }
+
+  .cinta {
+    height: 12px;
+    top: -4px;
+  }
+
+  .dibujo {
+    top: auto;
+    right: auto;
+    left: var(--margen);
+    bottom: clamp(20px, 5vh, 56px);
+    --ancho-dibujo: min(26vw, 12vh, 100px);
+  }
+}

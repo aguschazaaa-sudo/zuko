@@ -1,0 +1,46 @@
+/* E1 · La vidriera. Camino: el producto.
+   Los dos cuadrantes muertos de P0 se llenan con lo que se vende:
+   - abajo a la izquierda (tienda): la vitrina, cuatro figuras de la serie que dan
+     la vuelta al pasar por la puerta;
+   - arriba a la derecha (a pedido): el plano de una figura que todavía no existe.
+   Así la pantalla se lee en diagonal doble: TIENDA → figuras, plano → A PEDIDO.
+   Recursos por puerta: tienda, la huella del botón (chica); a pedido, la huella del
+   botón y el plano (card mediana). Zúko saluda es el grande, anclado al corte. */
+.vitrina {
+  position: absolute;
+  z-index: 1;
+  left: var(--margen);
+  bottom: clamp(20px, 5vh, 56px);
+  width: calc(var(--baldosa) * 2 + var(--hueco));
+  --hueco: 18px;
+  --baldosa: min(calc((50vw - var(--ancho-zuko) / 2 - var(--margen) - 72px) / 2), 21vh, 200px);
+}
+
+.plano {
+  position: absolute;
+  z-index: 1;
+  right: var(--margen);
+  top: clamp(28px, 6vh, 64px);
+  --ancho-plano: min(26vw, 44vh, 380px);
+}
+
+@media (max-width: 760px) {
+  .vitrina {
+    left: auto;
+    right: var(--margen);
+    bottom: auto;
+    top: clamp(64px, 9vh, 84px);
+    width: auto;
+    --direccion: column;
+    --hueco: 12px;
+    --baldosa: min(25vw, 11.5vh, 110px);
+  }
+
+  .plano {
+    top: auto;
+    right: auto;
+    left: var(--margen);
+    bottom: clamp(20px, 5vh, 56px);
+    --ancho-plano: min(30vw, 15vh, 130px);
+  }
+}

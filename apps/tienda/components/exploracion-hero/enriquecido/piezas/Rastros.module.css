@@ -1,0 +1,68 @@
+/* Lo que deja el puntero al pasar por una puerta. Capa sin eventos, detrás del
+   texto y de los botones: nunca tapa nada.
+   - huellas (mitad naranja): las pisadas de Zúko siguen tu camino y se borran.
+     Es la huella de @/marca (avanzar), tinta translúcida, como la del patrón.
+   - ondas (mitad teal): ORNAMENTO NUEVO (experimento): anillos en el agua donde
+     pasás o tocás, como cuando el castor golpea el agua del dique con la cola.
+     Marrón claro y crema, los colores de la paleta que ya viven en el teal (el
+     teal claro queda sólo para el patrón de ondas).
+   Con "reducir movimiento" no se engancha nada (seguirPuntero). */
+.capa {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pisada {
+  position: absolute;
+  width: 26px;
+  height: auto;
+  opacity: 0;
+  animation: pisada 1.8s ease-out forwards;
+}
+
+@keyframes pisada {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  12% {
+    opacity: 0.4;
+    scale: 1;
+  }
+  60% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+.onda {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 50%;
+  border: 3px solid var(--marron-claro);
+  opacity: 0;
+  animation: onda 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.onda:nth-child(even) {
+  border-color: var(--crema);
+}
+
+@keyframes onda {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
