@@ -1,0 +1,150 @@
+/* Escenario de la ronda 2: la pantalla partida de P0 ("Dos puertas"), con lugar
+   para enriquecer cada puerta.
+   Trabajo del visitante en la home: elegir por dónde entrar, la tienda (figuras
+   impresas en 3D) o a pedido (diseño a pedido). El hero termina en esas dos acciones.
+   - Cada mitad es una puerta y cuenta como su propia sección (tope: un recurso
+     grande y uno mediano por puerta). Zúko saluda es el grande, anclado al corte.
+   - A PEDIDO se lee en orden: título, línea y acción (P0 lo daba vuelta con
+     column-reverse y el teclado no coincidía con lo que se veía).
+   - Los cuadrantes que en P0 quedaban muertos (abajo a la izquierda y arriba a la
+     derecha) los llena cada versión con su `relleno`: ahí va el producto.
+   - Al pasar por una puerta (o al enfocarla con el teclado) Zúko se inclina hacia
+     ella y da saltitos mientras sigas ahí.
+   - Modo celular: sin hover, las puertas se llaman solas por turnos y Zúko va de
+     una a la otra (SeccionQueLlama + llamarSolo, `data-llamada`). */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--naranja) 50%, var(--teal) 50%);
+  --margen: clamp(20px, 4.4vw, 64px);
+  --tam-titulo: clamp(52px, min(7.8vw, 13vh), 124px);
+  --ancho-zuko: clamp(190px, min(30vw, 50vh), 450px);
+  /* Zúko no tapa la "A" de A PEDIDO (revisión de la ronda 2), en ningún ancho.
+     A PEDIDO está abajo a la derecha y la caja de Zúko la cruza en horizontal, así
+     que se separan en vertical: `--reserva-pedido` es lo que ocupa la puerta de a
+     pedido desde el piso hasta arriba de su cota, con las mismas medidas que usan
+     Escenario, Puerta, BotonHuella y Cota. El centro de Zúko baja hasta 47 % como
+     mucho, y nunca tanto como para que su caja (alto = 0,896 del ancho: el SVG es
+     461 × 413) entre en esa franja. Al inclinarse, `--alzar` lo levanta lo que la
+     rotación le baja a la esquina (6° × medio ancho ≈ 0,052 del ancho). */
+  --alto-boton: calc(clamp(16px, 1.25vw, 19px) * 3.6);
+  --reserva-pedido: calc(
+    clamp(20px, 5vh, 56px) + var(--alto-boton) + 2 * clamp(10px, 1.6vh, 18px) +
+      2.5 * clamp(19px, 1.5vw, 23px) + 1.1 * var(--tam-titulo)
+  );
+  --centro-zuko: min(47%, calc(100% - var(--reserva-pedido) - var(--ancho-zuko) * 0.448 - 16px));
+  --alzar: calc(var(--ancho-zuko) * -0.06);
+}
+
+.lado {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(10px, 2.4vh, 26px) var(--margen) clamp(20px, 5vh, 56px);
+}
+
+.ladoTienda {
+  gap: clamp(14px, 4vh, 44px);
+}
+
+.ladoPedido {
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+/* La caja de la puerta mide lo que su título: así un adorno puede medirlo. */
+.caja {
+  position: relative;
+  z-index: 2;
+  width: fit-content;
+}
+
+.cabecera {
+  position: relative;
+  z-index: 2;
+}
+
+/* El lugar de Zúko: centrado sobre el corte. */
+.lugarZuko {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: var(--centro-zuko);
+  width: var(--ancho-zuko);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.inclina {
+  transform-origin: 50% 100%;
+  transition: transform 0.6s var(--rebote);
+}
+
+/* Zúko mira la puerta que mirás vos: se inclina hacia ella y se levanta lo justo
+   para que ninguna esquina baje (ver `--alzar`). Con el teclado, también; y en el
+   celular, con la puerta que llama sola (`data-llamada`, llamarSolo). */
+.hero:has(.ladoTienda:focus-within) .inclina,
+.hero:has(.ladoTienda[data-llamada]) .inclina {
+  transform: translateY(var(--alzar)) rotate(-6deg);
+}
+
+.hero:has(.ladoPedido:focus-within) .inclina,
+.hero:has(.ladoPedido[data-llamada]) .inclina {
+  transform: translateY(var(--alzar)) rotate(6deg);
+}
+
+.hero:has(.lado:focus-within) .saltito,
+.hero:has(.lado[data-llamada]) .saltito {
+  animation: saltito 1.3s var(--rebote) infinite;
+}
+
+@media (hover: hover) {
+  .hero:has(.ladoTienda:hover) .inclina {
+    transform: translateY(var(--alzar)) rotate(-6deg);
+  }
+
+  .hero:has(.ladoPedido:hover) .inclina {
+    transform: translateY(var(--alzar)) rotate(6deg);
+  }
+
+  .hero:has(.lado:hover) .saltito {
+    animation: saltito 1.3s var(--rebote) infinite;
+  }
+}
+
+@keyframes saltito {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-14px);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    background: linear-gradient(180deg, var(--naranja) 50%, var(--teal) 50%);
+    --tam-titulo: clamp(44px, 14vw, 60px);
+    --ancho-zuko: clamp(160px, min(50vw, 26vh), 230px);
+  }
+
+  .ladoTienda {
+    gap: clamp(8px, 1.6vh, 16px);
+  }
+
+  /* En el celular A PEDIDO también va abajo a la derecha, bajo la mitad de abajo
+     de Zúko: la misma reserva, con el centro en 50 % como mucho. */
+  .hero {
+    --centro-zuko: min(50%, calc(100% - var(--reserva-pedido) - var(--ancho-zuko) * 0.448 - 16px));
+  }
+}

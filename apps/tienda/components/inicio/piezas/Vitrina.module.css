@@ -1,0 +1,80 @@
+/* Vitrina: las figuras de la serie (`vistas` de @/marca, provisorias hasta que haya
+   fotos: TODO(dato)). Es producto, no adorno: por eso nunca lleva patrón detrás.
+   La imagen ocupa la baldosa entera: así el fondo #FFF7EE de las vistas no deja
+   ver un cuadrado (es todo el fondo). Sombra tinta, como la polaroid.
+   Hover de la puerta (o foco del teclado adentro): cada figura sube y da la vuelta
+   en la mano, cuadro por cuadro (tres cuartos, costado, espalda, frente), en loop
+   mientras sigas ahí; al salir, vuelve a tres cuartos. */
+.vitrina {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: var(--direccion, row);
+  gap: var(--hueco, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.baldosa {
+  position: relative;
+  width: var(--baldosa, 160px);
+  aspect-ratio: 1;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--blanco);
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.2);
+  transform: rotate(var(--giro, 0deg));
+  transition: transform 0.5s var(--rebote);
+}
+
+.cuadro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.cuadro[data-base] {
+  opacity: 1;
+}
+
+/* Un cuadro de los cuatro a la vez: se ve un 25 % del ciclo, después se apaga. */
+@keyframes cuadro {
+  0%,
+  24.9% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* `[data-llamada]`: el modo celular (llamarSolo) llama a la puerta sin hover. */
+[data-puerta]:focus-within .baldosa,
+[data-puerta][data-llamada] .baldosa {
+  transform: translateY(-8px) rotate(0deg);
+}
+
+[data-puerta]:focus-within .cuadro,
+[data-puerta][data-llamada] .cuadro {
+  animation: cuadro 2.4s linear calc(var(--d) + var(--i) * 0.2s) infinite;
+}
+
+@media (hover: hover) {
+  [data-puerta]:hover .baldosa {
+    transform: translateY(-8px) rotate(0deg);
+  }
+
+  [data-puerta]:hover .cuadro {
+    animation: cuadro 2.4s linear calc(var(--d) + var(--i) * 0.2s) infinite;
+  }
+}
+
+@media (max-width: 760px) {
+  .baldosa:nth-child(n + 3) {
+    display: none;
+  }
+}

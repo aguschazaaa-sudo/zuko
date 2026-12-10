@@ -1,0 +1,99 @@
+/* Hero de la home: la mezcla de Agus (2026-12-10) sobre E4.
+   Trabajo del visitante: elegir por dónde entrar (tienda o a pedido); el hero
+   termina en esas dos acciones.
+   - Tienda (abajo a la izquierda): la vitrina con la cinta amarilla de la
+     polaroid, con dos figuras (contento = recomienda, se ríe = festeja).
+   - A pedido (arriba a la derecha): el plano punteado de E1, la card aprobada
+     "Pedido a medida (plano)".
+   - El corte: las marcas de altura; arriba de los títulos, las cotas; y los rastros
+     del puntero (pisadas en la tienda, ondas en a pedido).
+   Recursos por puerta: tienda, las pisadas (mediano) y la huella del botón; a
+   pedido, el plano (mediano) y la huella del botón. Zúko saluda es el grande. */
+
+/* La vitrina de dos, en diagonal: una arriba a la derecha y otra abajo a la
+   izquierda, como dos polaroids pegadas a distinta altura. Ocupa todo lo que queda
+   debajo de la puerta (flex 1) y hasta 56 px antes de Zúko, y cada baldosa se mide
+   contra esa caja (unidades cq): con dos figuras no queda el hueco de las dos que
+   faltan, en ningún alto. */
+.vitrina {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  align-self: flex-start;
+  width: calc(50vw - var(--ancho-zuko) / 2 - var(--margen) - 56px);
+  justify-content: flex-end;
+  container-type: size;
+  --direccion: column;
+  --hueco: clamp(14px, 2vh, 24px);
+  /* -2px: que el redondeo nunca la haga pasar a otra columna. */
+  --baldosa: min(60cqw, calc((100cqh - var(--hueco)) / 2 - 2px), 250px);
+}
+
+.vitrina > :first-child {
+  align-self: flex-end;
+}
+
+.vitrina > :last-child {
+  align-self: flex-start;
+}
+
+@supports not (container-type: size) {
+  .vitrina {
+    --baldosa: min(calc((50vw - var(--ancho-zuko) / 2 - var(--margen) - 56px) * 0.6), 20vh, 230px);
+  }
+}
+
+/* La cinta de la polaroid, arriba de cada baldosa. */
+.cinta {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 46%;
+  height: 20px;
+  background: rgba(237, 197, 91, 0.75);
+  transform: translateX(-50%) rotate(-5deg);
+}
+
+/* El plano, como en E1: arriba a la derecha, lejos de A PEDIDO. */
+.plano {
+  position: absolute;
+  z-index: 1;
+  right: var(--margen);
+  top: clamp(28px, 6vh, 64px);
+  --ancho-plano: min(26vw, 44vh, 380px);
+}
+
+@media (max-width: 760px) {
+  /* En el celular, las dos en columna arriba a la derecha, al lado del texto. */
+  .vitrina {
+    position: absolute;
+    flex: none;
+    container-type: normal;
+    align-self: auto;
+    left: auto;
+    right: var(--margen);
+    top: clamp(64px, 9vh, 84px);
+    width: auto;
+    --hueco: 12px;
+    --baldosa: min(25vw, 11.5vh, 110px);
+  }
+
+  .vitrina > :first-child,
+  .vitrina > :last-child {
+    align-self: auto;
+  }
+
+  .cinta {
+    height: 12px;
+    top: -4px;
+  }
+
+  .plano {
+    top: auto;
+    right: auto;
+    left: var(--margen);
+    bottom: clamp(20px, 5vh, 56px);
+    --ancho-plano: min(30vw, 15vh, 130px);
+  }
+}

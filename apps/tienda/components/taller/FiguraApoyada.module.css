@@ -1,0 +1,52 @@
+/* La figura parada sobre la mesa del taller, y sus dos sombras.
+   En F2 flotaba: la sombra del pie estaba lejos de las patas y el Objeto (alto
+   1,4) la corría todavía más. Ahora:
+   - `.pie` es una caja cuadrada como la imagen (640 × 640), así las sombras se
+     ubican contra las patas de verdad: en la imagen van de x 22 % a 78 % y
+     apoyan en y ~79 %.
+   - `.contacto` va en el cuerpo, debajo de la imagen: oscura, chica y casi
+     nítida, se mueve con la figura. Es lo que la apoya.
+   - `.sombraLarga` va en la sombra del Objeto: la de la lámpara, más grande y
+     difusa; arranca en las patas, así que aunque se corra sigue tocándolas. */
+.pie {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 66%;
+  aspect-ratio: 1;
+}
+
+.figura {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contacto {
+  position: absolute;
+  left: 17%;
+  top: 73%;
+  width: 66%;
+  height: 10%;
+  border-radius: 50%;
+  background: var(--teal-oscuro);
+  opacity: 0.55;
+  filter: blur(3px);
+}
+
+.sombraLarga {
+  position: absolute;
+  left: 18%;
+  top: 68%;
+  width: 72%;
+  height: 20%;
+  border-radius: 50%;
+  background: var(--teal-oscuro);
+}
+
+@media (max-width: 760px) {
+  .pie {
+    width: 60%;
+  }
+}

@@ -1,0 +1,167 @@
+/* La figura y su etiqueta, en el taller. Todo en % de la caja del Objeto. La
+   figura y sus sombras están en FiguraApoyada.module.css.
+   La etiqueta: receta "Etiqueta con hilo" de zuco-paginas. Amarillo con tinta
+   (~7:1); la pastilla, crema sobre tinta (~10:1). */
+.conjunto {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* El hilo va atado a la patita que saluda (en la imagen, x 76 %, y 47 %) y
+   llega al agujero de la etiqueta. */
+.hilo {
+  position: absolute;
+  left: 48%;
+  top: 8%;
+  width: 32%;
+  height: 60%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hilo path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.etiqueta,
+.sombraEtiqueta {
+  position: absolute;
+  left: 58%;
+  top: 6%;
+  width: 40%;
+  rotate: 7deg;
+}
+
+.etiqueta {
+  display: block;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.carton,
+.sombraEtiqueta {
+  clip-path: polygon(25% 0, 75% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
+}
+
+.carton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 34% 10% 12%;
+  background: linear-gradient(180deg, var(--amarillo) 0 92%, rgba(184, 87, 26, 0.3) 92%), var(--amarillo);
+  transform-origin: 50% 6%;
+}
+
+.sombraEtiqueta {
+  aspect-ratio: 0.9;
+  background: var(--teal-oscuro);
+}
+
+.agujero {
+  position: absolute;
+  left: calc(50% - 8px);
+  top: 7%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--crema);
+  box-shadow: inset 0 0 0 3px rgba(184, 87, 26, 0.35);
+}
+
+.nombre {
+  font: 400 clamp(22px, 2vw, 32px) / 1 var(--font-titulo);
+}
+
+.linea {
+  font: 600 clamp(13px, 0.95vw, 15px) / 1.3 var(--font-texto);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0.65em 1em 0.65em 1.2em;
+  border-radius: 999px;
+  font: 700 clamp(14px, 1.05vw, 17px) / 1 var(--font-texto);
+  color: var(--crema);
+  background: var(--tinta);
+  white-space: nowrap;
+}
+
+.huella {
+  width: 1.2em;
+  height: auto;
+  rotate: 90deg;
+}
+
+/* Foco: tinta, 3 px con 3 px de separación. Y hace lo mismo que el hover. */
+.etiqueta:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.etiqueta:focus-visible .carton {
+  animation: hamaca 1.3s ease-in-out infinite;
+}
+
+.etiqueta:focus-visible .huella {
+  animation: paso 0.9s var(--rebote) 0.25s infinite;
+}
+
+@media (hover: hover) {
+  .etiqueta:hover .carton {
+    animation: hamaca 1.3s ease-in-out infinite;
+  }
+
+  .etiqueta:hover .huella {
+    animation: paso 0.9s var(--rebote) 0.25s infinite;
+  }
+}
+
+@media (max-width: 760px) {
+  .etiqueta,
+  .sombraEtiqueta {
+    left: 51%;
+    width: 45%;
+  }
+
+  .hilo {
+    left: 44%;
+    width: 34%;
+    height: 44%;
+  }
+
+  .carton {
+    gap: 5px;
+    padding: 30% 8% 10%;
+  }
+}
+
+/* Se hamaca colgada del hilo (receta de la polaroid y la etiqueta). */
+@keyframes hamaca {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes paso {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45%,
+  60% {
+    transform: translateY(-6px);
+  }
+}

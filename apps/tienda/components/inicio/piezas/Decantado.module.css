@@ -1,0 +1,173 @@
+/* El decantado de la home (2026-12-10): al tocar "Pedir un diseño" la pantalla se
+   decanta hacia la mitad teal, y al tocar "Ver la tienda", hacia la naranja.
+   Lo dispara compartido/EnlaceQueDecanta poniendo `data-decanta` en el escenario;
+   al terminar (--dura, igual a DURA_DECANTADO) navega, y la página que viene
+   arranca del mismo color: un solo movimiento.
+
+   Cómo se mueve (todo transform, opacity y clip-path):
+   1. La capa (`.capa`) es la mitad elegida, del mismo color: arranca tapando
+      justo su mitad, el borde del corte se inclina (arriba primero) y barre la
+      otra mitad hasta cubrir todo.
+   2. Lo de la mitad elegida queda encima de la capa y se despeja rápido.
+   3. Lo de la otra mitad resbala hacia afuera mientras la capa lo tapa.
+   4. Zúko salta hacia la mitad elegida y se va (en el taller llega otra vez,
+      desde abajo a la derecha).
+   En el celular el corte es horizontal (tienda arriba, a pedido abajo): el mismo
+   movimiento, de abajo hacia arriba o de arriba hacia abajo.
+   Con "reducir movimiento" no hay decantado: EnlaceQueDecanta navega directo. */
+.escenario {
+  --dura: 620ms;
+  /* Arranca lento (se ve la inclinación), barre rápido y apoya suave. */
+  --curva: cubic-bezier(0.65, 0, 0.25, 1);
+  --cae: cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.escenario[data-decanta] {
+  pointer-events: none;
+}
+
+.capa {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.escenario[data-decanta='pedido'] .capa {
+  visibility: visible;
+  background: var(--teal);
+  animation: aLaDerecha var(--dura) var(--curva) both;
+}
+
+.escenario[data-decanta='tienda'] .capa {
+  visibility: visible;
+  background: var(--naranja);
+  animation: aLaIzquierda var(--dura) var(--curva) both;
+}
+
+/* La mitad elegida, encima de la capa: su contenido se despeja. */
+.escenario[data-decanta='pedido'] .pedido,
+.escenario[data-decanta='tienda'] .tienda {
+  z-index: 5;
+}
+
+.escenario[data-decanta='pedido'] .pedido > *,
+.escenario[data-decanta='tienda'] .tienda > * {
+  opacity: 0;
+  translate: var(--despeja);
+  transition:
+    opacity 0.24s ease-in,
+    translate 0.4s ease-in;
+}
+
+/* La otra mitad resbala, empujada por el borde que avanza. */
+.escenario[data-decanta='pedido'] .tienda > *,
+.escenario[data-decanta='tienda'] .pedido > * {
+  translate: var(--resbala);
+  transition: translate var(--dura) var(--cae);
+}
+
+.escenario[data-decanta] .zuko {
+  z-index: 6;
+  opacity: 0;
+  translate: var(--salto);
+  rotate: var(--giro-salto);
+  scale: 0.7;
+  transition:
+    translate 0.52s var(--cae),
+    rotate 0.52s var(--cae),
+    scale 0.52s var(--cae),
+    opacity 0.2s ease-in 0.32s;
+}
+
+.escenario[data-decanta='pedido'] {
+  --despeja: 4vw 0;
+  --resbala: -10vw 0;
+  --salto: 26vw 46vh;
+  --giro-salto: 18deg;
+}
+
+.escenario[data-decanta='tienda'] {
+  --despeja: -4vw 0;
+  --resbala: 10vw 0;
+  --salto: -26vw 46vh;
+  --giro-salto: -18deg;
+}
+
+@media (max-width: 760px) {
+  .escenario[data-decanta='pedido'] {
+    --despeja: 0 4vh;
+    --resbala: 0 -10vh;
+    --salto: 22vw 42vh;
+  }
+
+  .escenario[data-decanta='tienda'] {
+    --despeja: 0 -4vh;
+    --resbala: 0 10vh;
+    --salto: -22vw -42vh;
+  }
+
+  .escenario[data-decanta='pedido'] .capa {
+    animation-name: haciaArriba;
+  }
+
+  .escenario[data-decanta='tienda'] .capa {
+    animation-name: haciaAbajo;
+  }
+}
+
+/* Teal desde la derecha: el corte se inclina (arriba primero) y barre a la izquierda.
+   Arranca 44 px a la derecha del corte: ahí están las marcas de altura (y la
+   rayita de Zúko), que si no se cortarían por la mitad de golpe; debajo es el
+   mismo teal, así que no se nota. */
+@keyframes aLaDerecha {
+  0% {
+    clip-path: polygon(calc(50% + 44px) 0, 100% 0, 100% 100%, calc(50% + 44px) 100%);
+  }
+  30% {
+    clip-path: polygon(43% 0, 100% 0, 100% 100%, 52% 100%);
+  }
+  100% {
+    clip-path: polygon(-30% 0, 100% 0, 100% 100%, -4% 100%);
+  }
+}
+
+/* Naranja desde la izquierda: el espejo. */
+@keyframes aLaIzquierda {
+  0% {
+    clip-path: polygon(0 0, calc(50% - 44px) 0, calc(50% - 44px) 100%, 0 100%);
+  }
+  30% {
+    clip-path: polygon(0 0, 57% 0, 48% 100%, 0 100%);
+  }
+  100% {
+    clip-path: polygon(0 0, 130% 0, 104% 100%, 0 100%);
+  }
+}
+
+/* Celular, a pedido (abajo): el teal sube, primero del lado derecho. */
+@keyframes haciaArriba {
+  0% {
+    clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+  }
+  30% {
+    clip-path: polygon(0 52%, 100% 43%, 100% 100%, 0 100%);
+  }
+  100% {
+    clip-path: polygon(0 -4%, 100% -30%, 100% 100%, 0 100%);
+  }
+}
+
+/* Celular, tienda (arriba): el naranja baja, primero del lado izquierdo. */
+@keyframes haciaAbajo {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+  }
+  30% {
+    clip-path: polygon(0 0, 100% 0, 100% 48%, 0 57%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 104%, 0 130%);
+  }
+}

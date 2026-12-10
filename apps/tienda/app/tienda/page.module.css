@@ -1,0 +1,128 @@
+/* /tienda, base provisoria (2026-12-10): se explora después.
+   Trabajo del visitante: enterarse de que la tienda se está armando y volver.
+   - Fondo naranja entero: es el color con el que termina el decantado de la
+     home, así que la llegada es un solo movimiento.
+   - El logo marrón (tinta) arriba, como enlace al inicio; Zúko sentado = espera
+     (el SVG trae su borde crema de troquel: no queda naranja sobre naranja).
+   - Título con veta oscura (títulos grandes sobre naranja). Sobre naranja sólo
+     va texto grande (zuco-excepciones, "Contraste").
+   - "Volver al inicio": pastilla crema sobre tinta (10,4:1); al hover sube y
+     respira en loop mientras sigas encima.
+   Con "reducir movimiento", globals.css apaga todo: queda cada cosa en su lugar. */
+.base {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.6vh, 28px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(24px, 5vh, 56px) clamp(20px, 4.4vw, 64px);
+  text-align: center;
+  background: var(--naranja);
+}
+
+/* Zona de respeto del logo: media letra alrededor. */
+.marca {
+  padding: 12px;
+  animation: asoma 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.1s both;
+}
+
+.zuko {
+  width: clamp(150px, min(28vw, 30vh), 260px);
+  height: auto;
+  filter: drop-shadow(0 14px 16px rgba(90, 46, 14, 0.22));
+  animation: salta 0.9s var(--rebote) 0.2s both;
+}
+
+/* background-clip SIEMPRE después del background: el shorthand lo resetea. */
+.titulo {
+  margin: 0;
+  max-width: 14ch;
+  font: 400 clamp(38px, min(6.4vw, 9vh), 84px) / 0.9 var(--font-titulo);
+  text-wrap: balance;
+  color: transparent;
+  background: repeating-radial-gradient(
+    ellipse 150% 28% at 60% 140%,
+    #5a2e0e 0 8px,
+    #7a4219 8px 11px,
+    #4a250b 11px 18px,
+    #7a4219 18px 20px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: sube 0.75s var(--rebote) 0.35s both;
+}
+
+/* La entrada va en una caja aparte: si fuera en el botón, al salir el mouse el
+   hover le devolvería la animación de entrada y volvería a aparecer. */
+.llegaVolver {
+  margin-top: clamp(4px, 1vh, 12px);
+  animation: asoma 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.5s both;
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.95em 1.6em;
+  border-radius: 999px;
+  font: 700 clamp(16px, 1.25vw, 19px) / 1 var(--font-texto);
+  text-decoration: none;
+  color: var(--crema);
+  background: var(--tinta);
+  transition:
+    translate 0.45s var(--rebote),
+    box-shadow 0.45s ease;
+}
+
+.volver:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  translate: 0 -3px;
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.28);
+  animation: respira 1.4s ease-in-out 0.3s infinite;
+}
+
+@media (hover: hover) {
+  .volver:hover {
+    translate: 0 -3px;
+    box-shadow: 0 12px 20px rgba(90, 46, 14, 0.28);
+    animation: respira 1.4s ease-in-out 0.3s infinite;
+  }
+}
+
+/* El hover levanta el botón (entrada, con translate) y lo deja respirando (loop). */
+@keyframes respira {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.04;
+  }
+}
+
+@keyframes asoma {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes salta {
+  from {
+    opacity: 0;
+    transform: translateY(35%) scale(0.55) rotate(-14deg);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(50px) rotate(-4deg);
+  }
+}

@@ -1,0 +1,149 @@
+/* La plancha de corte del taller: la superficie de la mesa en /a-pedido.
+   Inspirada en las planchas de corte de la gente de diseño, pero sutil: la mesa
+   sigue siendo el teal de A PEDIDO y todo lo impreso es el mismo teal más claro.
+   - Lo impreso (cuadrícula, reglas, números y guías) es blanco cálido con poca
+     opacidad: sobre teal da tonos de teal más claro, como las líneas impresas de
+     una plancha. Las sombras de los objetos son teal oscuro: así lo impreso y
+     las sombras no se confunden.
+   - Cuadrícula de 20 px, con una línea más marcada cada 100 px (5 cuadritos).
+   - Reglas numeradas arriba y a la izquierda, alineadas con la cuadrícula.
+   - Dos guías a 45° abajo a la izquierda (una entera y una punteada).
+   - La penumbra del borde (luz de lámpara) va encima de todo lo impreso.
+   Al entrar, lo impreso aparece barriendo de derecha a izquierda (la plancha
+   llega desde la mitad teal de la home); la penumbra prende al final. Con
+   "reducir movimiento" ya está todo impreso (el estado final es el de base). */
+.plancha {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --origen: 28px;
+  --linea: rgba(255, 250, 242, 0.09);
+  --linea-fuerte: rgba(255, 250, 242, 0.2);
+  --impreso: rgba(255, 250, 242, 0.42);
+}
+
+.impreso {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: linear-gradient(to right, #0000 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
+  mask: linear-gradient(to right, #0000 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
+  animation: barre 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+
+.cuadricula {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--linea-fuerte) 1px, transparent 1px) var(--origen) var(--origen) / 100px 100px,
+    linear-gradient(to bottom, var(--linea-fuerte) 1px, transparent 1px) var(--origen) var(--origen) / 100px 100px,
+    linear-gradient(to right, var(--linea) 1px, transparent 1px) var(--origen) var(--origen) / 20px 20px,
+    linear-gradient(to bottom, var(--linea) 1px, transparent 1px) var(--origen) var(--origen) / 20px 20px;
+}
+
+/* Las reglas: rayitas cortas cada 20 px y largas cada 100 px, desde el borde. */
+.reglaX,
+.reglaY {
+  position: absolute;
+  overflow: hidden;
+  font: 600 10px / 1 var(--font-texto);
+  color: var(--impreso);
+}
+
+.reglaX {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--origen);
+  background:
+    linear-gradient(to right, var(--impreso) 1px, transparent 1px) var(--origen) 0 / 100px 12px repeat-x,
+    linear-gradient(to right, var(--linea-fuerte) 1px, transparent 1px) var(--origen) 0 / 20px 6px repeat-x;
+}
+
+.reglaY {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--origen);
+  background:
+    linear-gradient(to bottom, var(--impreso) 1px, transparent 1px) 0 var(--origen) / 12px 100px repeat-y,
+    linear-gradient(to bottom, var(--linea-fuerte) 1px, transparent 1px) 0 var(--origen) / 6px 20px repeat-y;
+}
+
+.reglaX span,
+.reglaY span {
+  position: absolute;
+}
+
+.reglaX span {
+  top: 14px;
+  left: calc(var(--origen) + var(--i) * 100px + 4px);
+}
+
+.reglaY span {
+  left: 14px;
+  top: calc(var(--origen) + var(--i) * 100px + 4px);
+}
+
+/* Las guías a 45°, desde el borde de abajo, sobre líneas de la cuadrícula. */
+.guia {
+  position: absolute;
+  bottom: 0;
+  width: 160vmax;
+  height: 1px;
+  transform-origin: 0 50%;
+  rotate: -45deg;
+}
+
+.guiaEntera {
+  left: calc(var(--origen) + 200px);
+  background: var(--linea-fuerte);
+}
+
+.guiaPunteada {
+  left: calc(var(--origen) + 500px);
+  background: repeating-linear-gradient(to right, var(--linea-fuerte) 0 10px, transparent 10px 18px);
+}
+
+/* El borde de la mesa en penumbra (estaba en HeroMesa: ahora prende después). */
+.penumbra {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 110% at 40% 35%, rgba(23, 59, 55, 0) 45%, rgba(23, 59, 55, 0.42) 100%);
+  animation: prende 0.8s ease-out 0.3s backwards;
+}
+
+@media (max-width: 760px) {
+  .plancha {
+    --origen: 20px;
+  }
+
+  .reglaX span {
+    top: 10px;
+  }
+
+  .reglaY span {
+    left: 10px;
+  }
+
+  .guiaEntera {
+    left: calc(var(--origen) + 100px);
+  }
+
+  .guiaPunteada {
+    left: calc(var(--origen) + 300px);
+  }
+}
+
+/* De derecha a izquierda: el borde opaco de la máscara entra por la derecha. */
+@keyframes barre {
+  from {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+@keyframes prende {
+  from {
+    opacity: 0;
+  }
+}
