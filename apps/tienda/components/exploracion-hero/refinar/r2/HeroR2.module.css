@@ -1,0 +1,64 @@
+/* R2 · La tarjeta que se da vuelta (exploración zuco-refinar, rama de R0: movimiento).
+   Marrón claro de fondo: la tarjeta blanca se despega sin sombra gris, y la tinta da 7:1. */
+.hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 0 clamp(20px, 5vw, 88px) clamp(20px, 4vh, 48px);
+  background: var(--marron-claro);
+  color: var(--tinta);
+  overflow: hidden;
+}
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(42px, 6.2vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.bajada {
+  max-width: 32ch;
+  margin: clamp(16px, 2.6vh, 28px) 0 clamp(24px, 4vh, 40px);
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.45;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.escena {
+  display: flex;
+  justify-content: center;
+}
+
+/* Celular: la tarjeta arriba, chica; el texto y la acción abajo. */
+@media (max-width: 760px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 20px;
+  }
+
+  .escena {
+    order: -1;
+    --ancho-carta: min(62vw, 31svh);
+  }
+
+  .acciones > * {
+    flex: 1 1 auto;
+  }
+}
