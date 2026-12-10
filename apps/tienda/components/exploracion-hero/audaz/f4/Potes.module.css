@@ -1,0 +1,95 @@
+/* Los potes de pintura de F4. Cada uno pinta con su --c (un color de la paleta).
+   Lata blanco cálido, etiqueta y pintura del color, sombra tinta suave. */
+.potes {
+  display: flex;
+  gap: clamp(8px, 1.2vw, 16px);
+  align-items: flex-end;
+}
+
+.pote {
+  width: clamp(64px, 5.6vw, 82px);
+  padding: 4px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.4s var(--rebote);
+}
+
+.naranja {
+  --c: var(--naranja);
+}
+
+.amarillo {
+  --c: var(--amarillo);
+}
+
+.teal {
+  --c: var(--teal);
+}
+
+.marronclaro {
+  --c: var(--marron-claro);
+}
+
+.dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sombra {
+  fill: rgba(90, 46, 14, 0.22);
+}
+
+.lata {
+  fill: var(--blanco);
+}
+
+.etiqueta {
+  fill: var(--c);
+}
+
+.borde {
+  fill: var(--tinta);
+}
+
+.pintura {
+  fill: var(--c);
+}
+
+/* El elegido queda levantado, como el pote que uno tiene en la mano. */
+.pote[aria-pressed='true'] {
+  transform: translateY(-12px) rotate(-6deg);
+}
+
+.pote:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* Hover y foco: se levanta (entrada) y se balancea mientras sigue encima (loop). */
+.pote:focus-visible:not([aria-pressed='true']) {
+  transform: translateY(-6px);
+  animation: balanceo 1s ease-in-out 0.4s infinite;
+}
+
+@media (hover: hover) {
+  .pote:hover:not([aria-pressed='true']) {
+    transform: translateY(-6px);
+    animation: balanceo 1s ease-in-out 0.4s infinite;
+  }
+}
+
+@keyframes balanceo {
+  0%,
+  100% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}

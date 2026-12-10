@@ -1,0 +1,46 @@
+/* El rastro de F4. --giro (lo da quien lo ubica) apunta los dedos hacia las
+   teclas: -90deg es a la izquierda (escritorio ancho), 180deg es hacia abajo
+   (celular). Las huellas alternan de lado, como pie izquierdo y derecho. */
+.rastro {
+  display: flex;
+  flex-direction: var(--sentido, row-reverse);
+  align-items: center;
+  gap: clamp(6px, 1vw, 14px);
+}
+
+.paso {
+  display: block;
+  width: clamp(22px, 2vw, 30px);
+  opacity: 0.18;
+  transition: opacity 0.3s ease;
+}
+
+.paso:nth-child(2n) {
+  transform: translateY(var(--alterna, 9px));
+}
+
+.paso:nth-child(2n + 1) {
+  transform: translateY(calc(var(--alterna, 9px) * -1));
+}
+
+.huella {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: rotate(var(--giro, -90deg));
+}
+
+/* Una huella marcada aparece con un pisotón. */
+.marcada {
+  opacity: 1;
+}
+
+.marcada .huella {
+  animation: pisar 0.45s var(--rebote) both;
+}
+
+@keyframes pisar {
+  from {
+    transform: rotate(var(--giro, -90deg)) scale(1.6);
+  }
+}

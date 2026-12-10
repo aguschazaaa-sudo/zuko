@@ -1,0 +1,83 @@
+/* La figura de F3 y lo que la rodea. El tamaño lo da quien la ubica (HeroCine)
+   con --tam; todo lo de adentro se mide en porcentajes de ese cuadrado.
+   En la foto de 640 px, los pies de Zúko pisan al 80 % del alto: ahí cae la tapa
+   del pedestal. */
+.escena {
+  position: relative;
+  width: var(--tam);
+  aspect-ratio: 1;
+  transform-origin: 50% 80%;
+}
+
+/* Un resplandor amarillo detrás de la figura: la luz que rebota en el telón. */
+.halo {
+  position: absolute;
+  inset: 4% 8% 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(237, 197, 91, 0.42), rgba(237, 197, 91, 0.12) 60%, rgba(237, 197, 91, 0));
+  animation: latir 6s ease-in-out infinite;
+}
+
+.pedestal {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  top: 73%;
+  height: auto;
+}
+
+.figura {
+  position: absolute;
+  inset: 0;
+}
+
+/* Al entrar, la figura se asienta en el pedestal con un rebote corto. Sin opacidad:
+   el primer cuadro ya la muestra entera. */
+.entra {
+  position: absolute;
+  inset: 0;
+  animation: asentarse 0.9s var(--rebote) both;
+  transform-origin: 50% 80%;
+}
+
+.foto,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.35s ease;
+}
+
+/* El video arranca invisible y aparece recién cuando de verdad está andando:
+   mientras tanto se ve la foto, que es su primer cuadro. */
+.video {
+  opacity: 0;
+}
+
+.prendido {
+  opacity: 1;
+}
+
+.apagada {
+  opacity: 0;
+}
+
+@keyframes asentarse {
+  from {
+    transform: scale(0.96) translateY(1.5%);
+  }
+}
+
+@keyframes latir {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.04);
+  }
+}

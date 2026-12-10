@@ -1,0 +1,59 @@
+/* El taller de F4. --x-zuko y --alto-escritorio los da HeroJuguete.
+   Pared: teal, más clara donde pega la lámpara. Escritorio: marrón claro hacia
+   crema en la tapa, canto naranja sombra. */
+.taller {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pared {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 55% at var(--x-zuko) 45%, rgba(251, 243, 232, 0.28), rgba(251, 243, 232, 0) 70%),
+    linear-gradient(180deg, var(--teal) 30%, color-mix(in srgb, var(--teal) 82%, var(--teal-oscuro)) 100%);
+}
+
+/* Con la lámpara apagada, la pared se apaga un poco (no tanto: el texto sigue en
+   tinta sobre teal y no puede perder contraste, así que la sombra va lejos del texto). */
+.sombraPared {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(50% 70% at var(--x-zuko) 45%, rgba(23, 59, 55, 0.35), rgba(23, 59, 55, 0) 75%);
+  transition: opacity 0.4s ease;
+}
+
+.sinLuz .sombraPared {
+  opacity: 1;
+}
+
+.escritorio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--alto-escritorio, 30%);
+}
+
+/* La tapa del escritorio, vista desde arriba en perspectiva: más clara al fondo. */
+.tapa {
+  position: absolute;
+  inset: 0 0 18px;
+  background:
+    radial-gradient(35% 60% at var(--x-zuko) 10%, rgba(251, 243, 232, 0.7), rgba(251, 243, 232, 0) 70%),
+    linear-gradient(180deg, var(--marron-claro) 0%, color-mix(in srgb, var(--marron-claro) 70%, var(--crema)) 100%);
+  box-shadow: inset 0 3px 0 rgba(251, 243, 232, 0.8);
+}
+
+/* El canto del escritorio, abajo de todo. */
+.canto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  background: linear-gradient(180deg, var(--naranja-sombra), color-mix(in srgb, var(--naranja-sombra) 75%, var(--tinta)));
+}

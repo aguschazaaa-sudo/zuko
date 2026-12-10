@@ -1,0 +1,26 @@
+/* Nota de papel amarillo (tinta sobre amarillo, 7,7:1), un poco torcida. */
+.nota {
+  position: relative;
+  max-width: 15em;
+  margin: 0;
+  padding: 14px 18px 16px;
+  background: var(--amarillo);
+  color: var(--tinta);
+  font: 600 15px / 1.35 var(--font-texto);
+  box-shadow: 0 10px 18px rgba(23, 59, 55, 0.22);
+  transform: rotate(3deg);
+}
+
+/* La cinta que la sostiene (receta de la polaroid). */
+.nota::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  width: 64px;
+  height: 20px;
+  margin-left: -32px;
+  background: rgba(251, 243, 232, 0.75);
+  box-shadow: 0 1px 3px rgba(90, 46, 14, 0.15);
+  transform: rotate(-6deg);
+}

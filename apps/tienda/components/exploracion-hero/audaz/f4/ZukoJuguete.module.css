@@ -1,0 +1,182 @@
+/* Zúko de juguete. El tamaño lo da quien lo ubica (HeroJuguete) con --tam-zuko.
+   Capas: disco (pared) · globo · botón > inclina (mira al mouse, GSAP) > meneo
+   (loop de hover, CSS) > imagen (rebote al cambiar). */
+.juguete {
+  position: relative;
+  width: var(--tam-zuko);
+  aspect-ratio: 1;
+}
+
+/* La sombra de Zúko sobre el escritorio. */
+.juguete::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  width: 72%;
+  bottom: -3%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(90, 46, 14, 0.3), rgba(90, 46, 14, 0));
+}
+
+/* El disco de atrás: cambia de color con la pintura, con una onda que se abre. */
+.disco {
+  position: absolute;
+  left: 2%;
+  top: -6%;
+  width: 96%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disco);
+  box-shadow: 0 24px 40px rgba(23, 59, 55, 0.25);
+  overflow: hidden;
+  transition: background-color 0.5s ease;
+}
+
+.disco::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--teal-oscuro);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.sinLuz .disco::after {
+  opacity: 0.4;
+}
+
+.onda {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 18px solid var(--disco);
+  animation: onda 0.8s ease-out both;
+}
+
+/* El globo de lo que dice Zúko: aparece con un rebote cada vez que cambia. */
+.globo {
+  position: absolute;
+  z-index: 2;
+  left: -14%;
+  top: -2%;
+  max-width: 15em;
+  margin: 0;
+  padding: 0.8em 1.1em;
+  border-radius: 22px 22px 22px 6px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: 700 clamp(15px, 1.2vw, 18px) / 1.3 var(--font-texto);
+  box-shadow: 0 12px 22px rgba(23, 59, 55, 0.22);
+  transform-origin: 20% 100%;
+  animation: globo 0.5s var(--rebote) both;
+}
+
+.zuko {
+  position: absolute;
+  inset: 4% 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 40%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zuko:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.inclina,
+.meneo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 95%;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+}
+
+/* Al tocarlo: se aplasta y estira, como un juguete de goma. */
+.rebota {
+  animation: rebota 0.55s var(--rebote) both;
+}
+
+/* Hover y foco: se agranda un poco (entrada) y tiembla de cosquillas (loop). */
+.meneo {
+  transition: transform 0.35s var(--rebote);
+}
+
+.zuko:focus-visible .meneo {
+  transform: scale(1.04);
+  animation: cosquillas 0.9s ease-in-out 0.35s infinite;
+}
+
+@media (hover: hover) {
+  .zuko:hover .meneo {
+    transform: scale(1.04);
+    animation: cosquillas 0.9s ease-in-out 0.35s infinite;
+  }
+}
+
+@keyframes rebota {
+  0% {
+    transform: scale(1.12, 0.84);
+  }
+  45% {
+    transform: scale(0.94, 1.08);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes cosquillas {
+  0%,
+  100% {
+    transform: scale(1.04) rotate(0);
+  }
+  25% {
+    transform: scale(1.04) rotate(-2.5deg);
+  }
+  75% {
+    transform: scale(1.04) rotate(2.5deg);
+  }
+}
+
+@keyframes globo {
+  from {
+    transform: scale(0.6) translateY(10px);
+  }
+}
+
+@keyframes onda {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .globo {
+    left: -4%;
+    top: -16%;
+    width: max-content;
+    max-width: 13.5em;
+    font-size: 14px;
+  }
+}

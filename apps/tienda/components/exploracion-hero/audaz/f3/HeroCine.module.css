@@ -1,0 +1,141 @@
+/* F3 · La figura de cine. Un póster: la figura enorme a la derecha (en el celular,
+   al centro), el título al costado y nunca detrás de ella, las entradas abajo del
+   título y los créditos al pie. --x-figura le dice a la sala dónde poner la luz. */
+.hero {
+  --x-figura: 71%;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--teal-oscuro);
+  color: var(--crema);
+}
+
+.marco {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 45%) 1fr;
+  grid-template-rows: auto 1fr auto auto 1fr auto;
+  padding: 22px 5vw 30px;
+}
+
+.logo {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.cabeza {
+  grid-column: 1;
+  grid-row: 3;
+  /* Entrada: sube apenas al primer pintado. Sin opacidad: el primer cuadro ya lo muestra. */
+  animation: subir 0.8s var(--rebote) 0.1s both;
+}
+
+.titulo {
+  margin: 0;
+  font: 400 clamp(46px, 6vw, 98px) / 0.92 var(--font-titulo);
+  color: var(--crema);
+  text-shadow: 0 6px 24px rgba(23, 59, 55, 0.6);
+}
+
+.titulo span {
+  display: block;
+}
+
+.bajada {
+  margin: 20px 0 0;
+  max-width: 32ch;
+  text-wrap: balance;
+  font: 500 clamp(16px, 1.4vw, 21px) / 1.4 var(--font-texto);
+  color: var(--marron-claro);
+}
+
+.acciones {
+  grid-column: 1;
+  grid-row: 4;
+  margin-top: 34px;
+}
+
+/* Los créditos, centrados al pie de todo el póster, debajo del pedestal. */
+.creditos {
+  grid-column: 1 / -1;
+  grid-row: 6;
+  justify-self: center;
+}
+
+/* La figura: el cuadrado de 640 se para sobre el piso, centrado en --x-figura.
+   Enorme: casi toda la altura de la pantalla. */
+.lugarFigura {
+  --tam: min(88vh, 53vw);
+  position: absolute;
+  left: calc(var(--x-figura) - var(--tam) / 2);
+  bottom: 10vh;
+}
+
+/* Lo que sigue al soltar la página (sólo para que el scroll tenga adónde ir). */
+.despues {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, var(--teal-oscuro), var(--crema) 70%);
+  color: var(--tinta);
+  font: 500 16px / 1.4 var(--font-texto);
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(18px);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    --x-figura: 50%;
+    --alto-piso: 34%;
+    min-height: 640px;
+  }
+
+  .marco {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto auto;
+    padding: 10px 16px 16px;
+  }
+
+  .cabeza {
+    grid-row: 2;
+    margin-top: 6px;
+  }
+
+  .titulo {
+    font-size: clamp(40px, 12.4vw, 60px);
+  }
+
+  .bajada {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  .lugarFigura {
+    --tam: min(96vw, 42vh);
+    position: relative;
+    left: auto;
+    bottom: auto;
+    grid-row: 3;
+    justify-self: center;
+    align-self: end;
+  }
+
+  .acciones {
+    grid-row: 4;
+    margin-top: 12px;
+  }
+
+  .creditos {
+    grid-row: 5;
+    justify-self: center;
+    margin-top: 12px;
+  }
+}

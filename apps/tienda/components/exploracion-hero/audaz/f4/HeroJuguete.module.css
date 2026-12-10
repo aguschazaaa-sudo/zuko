@@ -1,0 +1,200 @@
+/* F4 · El juguete. Un escritorio del taller visto de frente: pared teal, tapa
+   marrón claro, Zúko de juguete parado en el medio bajo la lámpara, los potes a
+   la izquierda y las teclas a la derecha, con el rastro de huellas entre Zúko y
+   ellas. En el celular, todo en columna: Zúko arriba, potes, rastro y teclas.
+   --x-zuko y --alto-escritorio los leen el taller y la lámpara. */
+.hero {
+  --x-zuko: 55%;
+  --alto-escritorio: 30%;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--teal);
+  color: var(--tinta);
+}
+
+.lampara {
+  left: var(--x-zuko);
+  --cuerda: 4vh;
+  --ancho-lampara: 130px;
+  --ancho-cono: 40vw;
+  --alto-cono: 64vh;
+}
+
+/* El marco cubre todo el hero: deja pasar el toque hacia la lámpara, que está
+   detrás, y sólo lo toman sus piezas. */
+.marco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marco > * {
+  pointer-events: auto;
+}
+
+.logo {
+  position: absolute;
+  top: 22px;
+  left: 5vw;
+}
+
+.cabeza {
+  position: absolute;
+  left: 5vw;
+  top: 17vh;
+  animation: subir 0.7s var(--rebote) 0.1s both;
+}
+
+.titulo {
+  margin: 0;
+  font: 400 clamp(52px, 6.6vw, 112px) / 0.9 var(--font-titulo);
+}
+
+.titulo span {
+  display: block;
+}
+
+.bajada {
+  margin: 20px 0 0;
+  max-width: 24ch;
+  font: 500 clamp(16px, 1.4vw, 21px) / 1.4 var(--font-texto);
+  text-wrap: balance;
+}
+
+/* Zúko se para en el escritorio, debajo de la lámpara. */
+.lugarZuko {
+  --tam-zuko: min(52vh, 33vw);
+  position: absolute;
+  left: calc(var(--x-zuko) - var(--tam-zuko) / 2);
+  bottom: calc(var(--alto-escritorio) - 7vh);
+}
+
+/* A la izquierda, la nota en la pared y abajo los potes sobre el escritorio: se
+   lee de izquierda a derecha, título → nota → potes → Zúko → rastro → teclas. */
+.mesa {
+  position: absolute;
+  left: 5vw;
+  bottom: calc(var(--alto-escritorio) - 16vh);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11vh;
+}
+
+/* El estante con la figura de verdad, en la pared de la derecha. */
+.estante {
+  position: absolute;
+  right: 6vw;
+  top: 24vh;
+  --ancho-estante: clamp(180px, 15vw, 240px);
+}
+
+/* A la derecha, el rastro que sale de los pies de Zúko y las teclas donde llega. */
+.salida {
+  position: absolute;
+  right: 4vw;
+  bottom: 11vh;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 24px;
+}
+
+.rastro {
+  --sentido: row;
+  --giro: 90deg;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(16px);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    --x-zuko: 50%;
+    --alto-escritorio: 36%;
+    min-height: 660px;
+  }
+
+  .lampara {
+    left: 86%;
+    --cuerda: 56px;
+    --ancho-lampara: 74px;
+    --ancho-cono: 70vw;
+    --alto-cono: 40vh;
+    /* Colgada al costado, inclinada para que la luz caiga sobre Zúko. */
+    transform: rotate(16deg);
+  }
+
+  .marco {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto;
+    padding: 10px 16px 16px;
+  }
+
+  .logo,
+  .cabeza,
+  .lugarZuko,
+  .mesa,
+  .salida {
+    position: relative;
+    inset: auto;
+  }
+
+  .cabeza {
+    margin-top: 6px;
+  }
+
+  .titulo {
+    font-size: clamp(44px, 13vw, 62px);
+  }
+
+  .bajada {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .lugarZuko {
+    --tam-zuko: min(64vw, 30vh);
+    justify-self: center;
+    align-self: end;
+  }
+
+  .mesa {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .nota,
+  .estante {
+    display: none;
+  }
+
+  .salida {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .rastro {
+    --alterna: 5px;
+    justify-content: center;
+  }
+}

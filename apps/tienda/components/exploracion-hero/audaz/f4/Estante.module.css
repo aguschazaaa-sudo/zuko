@@ -1,0 +1,41 @@
+/* El estante de la pared de F4: tabla crema con canto marrón claro y dos ménsulas
+   tinta. La figura se apoya encima (su sombra de piso viene en la imagen). */
+.estante {
+  position: relative;
+  width: var(--ancho-estante, 240px);
+}
+
+.figura {
+  display: block;
+  width: 78%;
+  height: auto;
+  margin: 0 auto -9%;
+  position: relative;
+  z-index: 1;
+}
+
+.tabla {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--crema) 0 45%, var(--marron-claro) 45%);
+  box-shadow: 0 10px 16px rgba(23, 59, 55, 0.25);
+}
+
+.mensulas {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16%;
+}
+
+/* Cada ménsula: un triángulo redondeado que sostiene la tabla. */
+.mensulas span {
+  width: 18px;
+  height: 26px;
+  background: var(--tinta);
+  clip-path: polygon(0 0, 100% 0, 30% 100%, 0 100%);
+  border-radius: 0 0 4px 0;
+}
+
+.mensulas span:last-child {
+  transform: scaleX(-1);
+}

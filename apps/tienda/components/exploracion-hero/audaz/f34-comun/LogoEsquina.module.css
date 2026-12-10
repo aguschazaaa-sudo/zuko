@@ -1,0 +1,29 @@
+/* Logo de la esquina (F3 y F4). Zona de respeto: la da el padding de quien lo ubica. */
+.h1 {
+  margin: 0;
+  line-height: 0;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+}
+
+/* Foco: tinta sobre fondos claros; crema sobre teal oscuro (el tinta no se vería). */
+.enlace:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.claro:focus-visible {
+  outline-color: var(--crema);
+}
+
+.logo {
+  display: block;
+  width: clamp(120px, 10vw, 150px);
+  height: auto;
+}

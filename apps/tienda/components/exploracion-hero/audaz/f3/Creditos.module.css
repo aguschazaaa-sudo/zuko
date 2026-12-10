@@ -1,0 +1,32 @@
+/* Créditos del póster: chicos, apretados, en marrón claro sobre teal oscuro (7,9:1).
+   Sin mayúsculas con tracking (vicio de IA): la forma de créditos la dan los dos
+   tamaños y el renglón centrado. */
+.creditos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--marron-claro);
+  font: 500 13px / 1.35 var(--font-texto);
+  text-align: center;
+}
+
+.renglon {
+  display: block;
+}
+
+.nombre {
+  font: 400 17px / 1 var(--font-titulo);
+  color: var(--crema);
+}
+
+@media (max-width: 760px) {
+  .creditos {
+    font-size: 11px;
+    gap: 2px;
+  }
+
+  .nombre {
+    font-size: 14px;
+  }
+}

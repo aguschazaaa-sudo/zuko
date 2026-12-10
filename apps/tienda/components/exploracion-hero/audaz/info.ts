@@ -20,4 +20,18 @@ export const heros: HeroExplorado[] = [
       'Concepto: la mesa donde nacen las figuras, vista desde arriba. Bocetos a lápiz que se dibujan solos, la figura recién impresa con su etiqueta, regla, lápices y cinta; la luz sigue al mouse. La etiqueta lleva a la tienda y la hoja "Mandanos tu dibujo" a pedir un diseño.',
     rama: null,
   },
+  {
+    id: 'f3',
+    nombre: 'La figura de cine',
+    idea:
+      'Concepto: el producto como estrella. La figura enorme en un pedestal, bajo el haz de un proyector que sigue al mouse, con candilejas y créditos de película; las acciones son entradas de cine. Al bajar, la cámara se acerca y se apaga la sala.',
+    rama: null,
+  },
+  {
+    id: 'f4',
+    nombre: 'El juguete',
+    idea:
+      'Concepto: el hero se juega. Tocás a Zúko y cambia de pose y te habla, lo pintás con cuatro potes, prendés y apagás la lámpara; cada jugada deja una huella hacia los botones, y a la quinta Zúko te invita a la tienda. Se juega también con teclado y con el dedo.',
+    rama: null,
+  },
 ];

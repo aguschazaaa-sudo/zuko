@@ -1,0 +1,120 @@
+/* La lámpara colgante de F4. Cuelga del borde de arriba (--cuerda la da quien la
+   ubica) y tira un cono de luz amarilla hacia abajo, sobre Zúko. */
+.lampara {
+  position: absolute;
+  top: 0;
+  width: var(--ancho-lampara, 120px);
+  margin-left: calc(var(--ancho-lampara, 120px) / -2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+
+.cuerda {
+  display: block;
+  width: 3px;
+  height: var(--cuerda, 90px);
+  background: var(--tinta);
+  border-radius: 2px;
+}
+
+.boton {
+  display: block;
+  width: 100%;
+  margin-top: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 30px 30px 50% 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 0;
+  transition: transform 0.4s var(--rebote);
+}
+
+.dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tapa {
+  fill: var(--tinta);
+}
+
+.pantalla {
+  fill: var(--naranja-sombra);
+}
+
+.brillo {
+  fill: none;
+  stroke: var(--naranja);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.boca {
+  fill: var(--amarillo);
+  transition: fill 0.3s ease;
+}
+
+.foco {
+  fill: var(--crema);
+  transition: fill 0.3s ease;
+}
+
+.apagada .boca {
+  fill: var(--tinta);
+}
+
+.apagada .foco {
+  fill: var(--marron-claro);
+}
+
+/* El cono de luz: sale de la boca de la lámpara y se abre hacia abajo. */
+.cono {
+  position: absolute;
+  top: calc(var(--cuerda, 90px) + var(--ancho-lampara, 120px) * 0.7);
+  left: 50%;
+  width: var(--ancho-cono, 640px);
+  height: var(--alto-cono, 70vh);
+  transform: translateX(-50%);
+  clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%);
+  /* Crema y no amarillo: el amarillo sobre teal se ve verde. */
+  background: linear-gradient(180deg, rgba(251, 243, 232, 0.5), rgba(251, 243, 232, 0.14) 70%, rgba(251, 243, 232, 0));
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.apagada .cono {
+  opacity: 0;
+}
+
+.boton:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* Hover y foco: la lámpara entera (cuerda y cono incluidos) se hamaca colgada
+   del techo, mientras sigue encima (loop). */
+.lampara:has(.boton:focus-visible) {
+  animation: pendulo 1.6s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .lampara:has(.boton:hover) {
+    animation: pendulo 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pendulo {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}

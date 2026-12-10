@@ -1,0 +1,87 @@
+/* El haz del proyector. Mide lo que la figura (su contenedor es FiguraEnEscena) y
+   sube hasta pasar el borde de arriba de la pantalla: la fuente de luz no se ve.
+   Amarillo y crema con transparencia: la luz es de la paleta. */
+.haz {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  bottom: 18%;
+  height: 210%;
+  pointer-events: none;
+  /* Al entrar, la luz se prende (CSS: arranca en el primer pintado). */
+  animation: prender 0.9s ease-out 0.1s both;
+}
+
+.seguidor {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+}
+
+/* El cono: angosto arriba, ancho en el pedestal; los costados se esfuman con una
+   máscara (#000 en una máscara recorta, no pinta: zuco-excepciones). */
+.cono {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(45% 0, 55% 0, 82% 100%, 18% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(251, 243, 232, 0) 0%,
+    rgba(251, 243, 232, 0.26) 35%,
+    rgba(251, 243, 232, 0.3) 80%,
+    rgba(237, 197, 91, 0.36) 100%
+  );
+  -webkit-mask: linear-gradient(90deg, #0000 22%, #000 42%, #000 58%, #0000 78%);
+  mask: linear-gradient(90deg, #0000 22%, #000 42%, #000 58%, #0000 78%);
+}
+
+/* Polvo en la luz: sube despacio y se apaga, cada mota a su ritmo. */
+.mota {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--crema);
+  opacity: 0;
+  animation: flotar var(--t) linear var(--d) infinite;
+}
+
+/* Donde el haz pega en el piso: un charco de luz alrededor del pedestal. */
+.charco {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -5%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(251, 243, 232, 0.4), rgba(237, 197, 91, 0.16) 60%, rgba(237, 197, 91, 0));
+}
+
+@keyframes prender {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes flotar {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -90px);
+  }
+}
+
+/* Con reducir movimiento, globals.css apaga las animaciones: el polvo quedaría
+   invisible (arranca en opacity 0). Se deja quieto y a media luz. */
+@media (prefers-reduced-motion: reduce) {
+  .mota {
+    opacity: 0.45;
+  }
+}
