@@ -22,8 +22,10 @@ import {
  * quinta, Zúko invita a la tienda y la tecla se menea (`llamando`).
  * Con "reducir movimiento" anda igual: los cambios son instantáneos porque
  * globals.css apaga las animaciones y transiciones.
+ * Se llama `use…` (no `usar…`) porque React y su lint reconocen los hooks por
+ * ese prefijo: es infraestructura, va en inglés.
  */
-export function usarJuguete() {
+export function useJuguete() {
   const [pose, setPose] = useState<PoseJuego>('saluda');
   const [color, setColor] = useState<ColorAnimado>('naranja');
   const [jugadas, setJugadas] = useState(0);

@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Image from 'next/image';
 import { animados, poseSegun } from '@/marca';
-import { usarProfundidad } from './usarProfundidad';
+import { useProfundidad } from './useProfundidad';
 import Ficha, { SombraFicha } from './Ficha';
 import FiguraConEtiqueta, { SombraFigura } from './FiguraConEtiqueta';
 import HojaBoceto, { SombraHoja } from './HojaBoceto';
@@ -34,7 +34,7 @@ import styles from './HeroMesa.module.css';
  */
 export default function HeroMesa() {
   const mesa = useRef<HTMLElement>(null);
-  usarProfundidad(mesa);
+  useProfundidad(mesa);
 
   return (
     <section ref={mesa} className={styles.mesa} aria-label="La mesa del taller">

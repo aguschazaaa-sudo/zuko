@@ -14,8 +14,10 @@ import gsap from 'gsap';
  * no hay mouse. Con "reducir movimiento" no se engancha nada y las variables
  * quedan en 0: la escena está completa y quieta. Al desmontar, `mm.revert()`
  * saca los listeners.
+ * Se llama `use…` (no `usar…`) porque React y su lint reconocen los hooks por
+ * ese prefijo: es infraestructura, va en inglés.
  */
-export function usarProfundidad(ref: RefObject<HTMLElement | null>) {
+export function useProfundidad(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

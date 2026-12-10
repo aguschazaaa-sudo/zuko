@@ -10,7 +10,7 @@ import Potes from './Potes';
 import Rastro from './Rastro';
 import Taller from './Taller';
 import Teclas from './Teclas';
-import { usarJuguete } from './usarJuguete';
+import { useJuguete } from './useJuguete';
 import ZukoJuguete from './ZukoJuguete';
 import styles from './HeroJuguete.module.css';
 
@@ -28,7 +28,7 @@ import styles from './HeroJuguete.module.css';
  */
 export default function HeroJuguete() {
   const hero = useRef<HTMLElement>(null);
-  const juego = usarJuguete();
+  const juego = useJuguete();
   const { precargar } = juego;
 
   useEffect(() => {
