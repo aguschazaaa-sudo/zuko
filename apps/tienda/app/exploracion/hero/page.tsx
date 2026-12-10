@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { heros as herosPaginas } from '@/components/exploracion-hero/paginas/info';
 import { heros as herosRefinar } from '@/components/exploracion-hero/refinar/info';
 import { heros as herosEnriquecido } from '@/components/exploracion-hero/enriquecido/info';
+import { heros as herosAudaz } from '@/components/exploracion-hero/audaz/info';
 import type { HeroExplorado } from '@/components/exploracion-hero/tipos';
 import styles from './indice.module.css';
 
@@ -10,6 +11,7 @@ import styles from './indice.module.css';
 // Cada una se ve en miniatura (un iframe a escala de 1440 × 900) y se abre
 // entera con el enlace.
 const grupos: { titulo: string; heros: HeroExplorado[] }[] = [
+  { titulo: 'Ronda 3 · Cuatro conceptos que se atreven', heros: herosAudaz },
   { titulo: 'Ronda 2 · P0 enriquecido, con zuco-paginas', heros: herosEnriquecido },
   { titulo: 'Ronda 1 · Con zuco-paginas', heros: herosPaginas },
   { titulo: 'Ronda 1 · Con zuco-refinar', heros: herosRefinar },
