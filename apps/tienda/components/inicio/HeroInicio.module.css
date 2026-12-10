@@ -94,6 +94,8 @@
     right: auto;
     left: var(--margen);
     bottom: clamp(20px, 5vh, 56px);
-    --ancho-plano: min(30vw, 15vh, 130px);
+    /* Todo el ancho que deja el botón de A PEDIDO a su derecha (Agus: "no se ve
+       ese gato"); el trazo engrosa en PlanoMedida.module.css. */
+    --ancho-plano: min(33vw, 16vh, 140px);
   }
 }

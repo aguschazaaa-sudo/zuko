@@ -16,9 +16,8 @@ const TOPE = 28;
 const RITMO_PASO = 240;
 /** Modo celular: el descanso entre un paseo y otro, si la puerta sigue llamando. */
 const DESCANSO = 1600;
-/** Modo celular: cada cuánto cae una gota, y cuánto tarda en tocar el agua. */
-const RITMO_GOTA = 900;
-const CAIDA = 300;
+/** Modo celular: cada cuánto se abren ondas en el agua. */
+const RITMO_ONDAS = 900;
 
 /**
  * Una capa que se pone adentro de una puerta y escucha el puntero sobre la puerta
@@ -26,8 +25,8 @@ const CAIDA = 300;
  * decenas de nodos efímeros y no tienen por qué volver a pintar el hero.
  *
  * Sin puntero (modo celular, `llamarSolo`): cuando la puerta tiene
- * `data-llamada="auto"`, dibuja un recorrido programado (Zúko camina, o caen
- * gotas) hasta que la puerta deja de llamar. Con `data-llamada="dedo"` no dibuja
+ * `data-llamada="auto"`, dibuja un recorrido programado (Zúko camina, o se
+ * abren ondas en el agua) hasta que la puerta deja de llamar. Con `data-llamada="dedo"` no dibuja
  * solo: responde al dedo, como siempre.
  */
 export default function Rastros({ que }: Props) {
@@ -87,16 +86,6 @@ export default function Rastros({ que }: Props) {
       }
     };
 
-    // Una gota que cae y, al tocar el agua, abre las ondas (como un toque).
-    const gotear = (x: number, y: number) => {
-      const g = document.createElement('span');
-      g.className = styles.gota;
-      g.style.left = `${x}px`;
-      g.style.top = `${y}px`;
-      poner(g);
-      despues(CAIDA, () => pisar(x, y, -90, true));
-    };
-
     const angosto = () => window.matchMedia('(max-width: 760px)').matches;
 
     const pasear = () => {
@@ -107,8 +96,9 @@ export default function Rastros({ que }: Props) {
 
     const llover = () => {
       const { x, y } = lugarDeGota(gotas++, c.clientWidth, c.clientHeight, angosto());
-      gotear(x, y);
-      despues(RITMO_GOTA, llover);
+      // Sin gota que cae (Agus, 2026-12-10): las ondas abren solas, como un toque.
+      pisar(x, y, -90, true);
+      despues(RITMO_ONDAS, llover);
     };
 
     // La puerta llama sola: arranca el recorrido; deja de llamar: se corta (lo ya

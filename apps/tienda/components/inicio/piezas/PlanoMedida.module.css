@@ -103,9 +103,20 @@
 }
 
 @media (max-width: 760px) {
+  /* Chico, el punteado de 3 se perdía: margen menor y trazo más grueso. */
   .plano {
-    padding: 6%;
+    padding: 4%;
     border-radius: 18px;
+  }
+
+  .contorno {
+    stroke-width: 6;
+    /* Mismo período que el de compu (14): `caminar` corre 28, dos vueltas justas. */
+    stroke-dasharray: 9 5;
+  }
+
+  .cota {
+    stroke-width: 5;
   }
 
   .leyenda {
