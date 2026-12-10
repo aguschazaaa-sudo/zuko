@@ -54,9 +54,11 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
 | 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
 | 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
-| 2026-12-10 | **Elegir el hero de la home.** Ronda 1: 8 en `/exploracion/hero`; Agus eligió P0 (Dos puertas) y se guarda R3 para otro uso. Ronda 2: P0 enriquecido en E1 a E4 (E3 y E4 con ornamentos nuevos como experimento, autorizados por Agus). La revisión en frío de la ronda 2 propone E1 como base con injertos ("Mandanos tu dibujo" de E2, una rayita de altura de E4, ondas sólo al tocar), deja afuera el barquito, las pisadas que siguen al mouse, la cinta de la vitrina y el anillo del plato, y marca que en las cuatro **Zúko tapa la "A" de A PEDIDO** con el hover. Agus la rechazó: seguía siendo pantalla partida con colores planos, y las variaciones, muy parecidas. **Ronda 3:** cuatro conceptos asignados (F1 el lugar, F2 la mesa del taller, F3 la figura de cine, F4 el juguete), sin pantalla partida, sin fondo plano y sin tope de recursos; sigue lo que Agus descartó. La revisión en frío propone F2 con una dosis de F4 (tocar a Zúko), guardar F3 para cuando haya render final o foto, y marca a corregir: el texto "Mandanos tu dibujo" y el boceto de una perra (ejemplos de receta, no datos), la nota "es de juguete" oculta en el celular en F4, y la figura que flota en F2 | Agus elige concepto (o mezcla); confirma el texto de a pedido; decide si la sala teal oscuro de F3 y el foco crema sobre ella entran a las excepciones |
-| 2026-12-10 | Borrar `app/exploracion/` y `components/exploracion-hero/` (dan 404 en producción, pero son código muerto) | el hero elegido está en `app/page.tsx` |
-| 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
+| 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/` | Agus elige el lugar |
+| 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, la pastilla "Pedir un diseño" de la hoja no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
+| 2026-12-10 | **La tienda es una base naranja provisoria** (`/tienda`: logo, Zúko sentado y "Estamos armando la tienda."). Agus la explora después; ahí van los productos que la home promociona (hoy, las dos polaroids de la vitrina, provisorias: TODO(dato)) | Agus arranca la exploración de la tienda |
+| 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); la gotita que cae antes de las ondas es un adorno nuevo (se saca si no gusta); el boceto de una perra en la hoja del taller es un ejemplo, no un dato | Agus lo mira en su teléfono |
+| 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. El mismo día, la home con el hero nuevo se miró en `next dev` en la máquina de Agus (navegador integrado). Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
 
 ### Piezas del sistema de IA que todavía no entraron
 
@@ -80,6 +82,53 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 ## Últimas entradas (máximo 5)
 
+### El hero elegido llega a la home, con el taller y la tienda (2026-12-10)
+
+**Qué cambió.** Agus eligió una mezcla de la ronda 2: la base es E4, con el
+plano punteado de E1 en lugar del dibujo que se vuelve figura, y sólo dos
+polaroids en la vitrina (contento y se ríe; en el futuro, los productos que se
+promocionen). Está en `app/page.tsx` (`components/inicio/`), y arregla que Zúko
+tapaba la "A" de A PEDIDO. **En el celular** (sin hover) el hero se anima solo:
+llama a la tienda (las patitas caminan, las figuras giran) y a pedido (caen
+gotitas en el agua), alternando; se pausa al tocar, fuera de la vista y con
+"reducir movimiento". **Los botones decantan**: al tocar "Pedir un diseño", la
+mitad teal cubre la pantalla y se vuelve la mesa del taller (ex F2) en
+`/a-pedido`, ahora sobre una plancha de corte teal con cuadrícula suave, reglas
+y guías a 45°; "Ver la tienda" hace lo mismo en naranja hacia `/tienda`, una
+base provisoria. El texto de la hoja del taller es "Contanos qué figura querés y
+la diseñamos." (Agus). El resto de la exploración se borró, salvo el juguete
+(ex F4, `components/juguete/`), que queda como base de un footer. Carril B: sin
+ADR, la decisión está en el commit.
+
+**Cómo se verificó (2026-12-10), en `next dev` local y el navegador integrado:**
+- **Renderizado, con clics de verdad**, a 1440×900 y 375×812 (celular
+  emulado, `hover: none`): la home, el decantado a `/a-pedido` y a `/tienda`, y
+  el botón "atrás", que deja la home limpia. La primera entrada al taller tardó
+  en compilar; la segunda, ~1,5 s hasta la mesa completa.
+- **Celular:** un registro cada 0,7 s del estado de las puertas: tienda
+  llamada con pisadas, a los 5,6 s pedido con gotas, a los 9,1 s otra vez la
+  tienda. Control negativo: en 1440×900 (con mouse) ninguna puerta se llama sola.
+- **La "A":** con la puerta de pedido llamada, la caja de Zúko termina en
+  y=404 y el título empieza en y=445 (a 1142×682): no se tocan.
+- `/`, `/tienda` y `/a-pedido` dan 200; una ruta inventada, 404. Una carga
+  limpia: sin errores de consola ni 404 de red, sin desborde horizontal, un
+  solo `h1` (el segundo que aparece tras navegar es la home que Next guarda
+  oculta para el "atrás").
+- La luz del taller sigue al mouse (`--mx` −0,75 y `--my` 0,89 con el puntero
+  abajo a la izquierda) después de sacarle el scroll de F1.
+- Imports: 0 rotos en `app/` y `components/` (con control negativo). Arnés de
+  hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos.
+- `cazador-de-puertas`: todo archivo nuevo tiene quien lo abra; el juguete,
+  sólo por `/exploracion/juguete` (404 en producción). La única acción sin
+  destino es la pastilla del formulario (pendiente, arriba).
+- **No se verificó:** el decantado a mitad de camino (las capturas llegan
+  tarde: se ve el color entero y después la mesa), un teléfono real, Safari,
+  "reducir movimiento" en vivo, el build (lo hace el CI) y nada desplegado (no
+  hay proyecto de Firebase).
+
+**Qué sigue:** el formulario de pedido (carril A), explorar la tienda y ubicar
+el juguete.
+
 ### Exploración del hero de la home: 8 propuestas (2026-12-10)
 
 **Qué cambió.** Agus pidió explorar el hero con las dos skills de diseño, cada
@@ -101,7 +150,7 @@ ADR, la decisión está en los commits. La home (`app/page.tsx`) no cambió.
   de `asomadoRoto`, `interfazEnPrueba` ni `parado`, y ningún precio, plazo ni
   ciudad en pantalla.
 - **Revisión en frío** (un agente que no escribió ninguno, sobre el código y las
-  capturas): sus hallazgos están en el pendiente de elegir el hero, arriba.
+  capturas). Agus eligió con eso: ver la entrada de arriba.
 - **No se verificó:** el 404 en un build de producción (lo cubre el CI), Safari
   y el MP4 de la órbita (Chromium de Playwright usa el WebM), los anchos
   intermedios y nada desplegado (no hay proyecto de Firebase).
@@ -216,32 +265,3 @@ compila ni se testea nada: todo va en CI. Detalle y descartes en el
 
 **Qué sigue:** que Agus aplique los pendientes de `deny` y `CLAUDE.md`, y el
 primer push para ver el CI.
-
-### Arranque del sistema de IA (2026-12-09)
-
-**Qué cambió.** Claude quedó configurado para Zuco, sin código todavía:
-`CLAUDE.md`; este vault (ADR 001 a 007, glosario, workflows); permisos en
-`.claude/settings.json` (PowerShell y dos skills de diseño denegadas, secretos
-sin lectura, deploy y push preguntando); 5 hooks en `scripts/hooks/`; las
-skills `commit`, `post-task-doc`, `zuco-paginas` y `zuco-refinar` (con sus
-[excepciones](../../.claude/skills/zuco-excepciones.md)); los agentes
-`cazador-de-puertas` (sin `Bash`) y `vault`; OpenSpec instalado con freno
-(`scripts/openspec_freno.sh`: Claude no lo invoca solo). Los bugs del kit que
-aparecieron se arreglaron y quedaron en `scripts/hooks/CAMBIOS-AL-KIT.md`.
-
-**Cómo se verificó (2026-12-09):**
-- Arnés de hooks: **65 ok · 0 fallos** · 4 avisos de cobertura (las carpetas de
-  código todavía no existen). Mutaciones (una regla y el gate de subagentes):
-  rojo; restauradas: verde.
-- `auditar_arranque.sh`: **124 referencias · 0 fallos · 0 avisos**.
-- Vault: enlaces, rutas, marcadores y CRLF con control negativo de 5 sembrados.
-- **En vivo, adentro de un subagente:** `guardia` marcó un import de Firebase
-  en un componente y el aviso de `quien-lo-abre` le llegó al modelo, literal.
-- Gate con el transcript **real** de la sesión: pasa si leyó el hilo o el
-  subagente; bloquea si no leyó nadie. Falta verlo bloquear en vivo (pendiente
-  arriba).
-- Freno de OpenSpec: sin el flag, la skill apareció como invocable por Claude
-  en la sesión; con el flag, desapareció. `--check` dio 1 y 0.
-
-**Qué sigue:** el esqueleto de `apps/tienda`, `functions/` y los archivos de
-Firebase, en una sesión nueva (y ahí, la prueba del gate).

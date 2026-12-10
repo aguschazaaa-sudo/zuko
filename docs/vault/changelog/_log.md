@@ -62,3 +62,37 @@ Se cerraron estos pendientes del índice, que ya no figuran allá:
 
 - **Salió de `_index.md` por el tope:** nada.
 - **Sin commit todavía.**
+
+## 2026-12-10 — Sale del índice: el arranque del sistema de IA
+
+Entró el hero elegido a la home y esta entrada salió de `_index.md` por el
+tope de 5. Va tal como estaba (sus enlaces, corregidos a esta carpeta):
+
+**Qué cambió.** Claude quedó configurado para Zuco, sin código todavía:
+`CLAUDE.md`; este vault (ADR 001 a 007, glosario, workflows); permisos en
+`.claude/settings.json` (PowerShell y dos skills de diseño denegadas, secretos
+sin lectura, deploy y push preguntando); 5 hooks en `scripts/hooks/`; las
+skills `commit`, `post-task-doc`, `zuco-paginas` y `zuco-refinar` (con sus
+[excepciones](../../../.claude/skills/zuco-excepciones.md)); los agentes
+`cazador-de-puertas` (sin `Bash`) y `vault`; OpenSpec instalado con freno
+(`scripts/openspec_freno.sh`: Claude no lo invoca solo). Los bugs del kit que
+aparecieron se arreglaron y quedaron en `scripts/hooks/CAMBIOS-AL-KIT.md`.
+
+**Cómo se verificó (2026-12-09):**
+- Arnés de hooks: **65 ok · 0 fallos** · 4 avisos de cobertura (las carpetas de
+  código todavía no existen). Mutaciones (una regla y el gate de subagentes):
+  rojo; restauradas: verde.
+- `auditar_arranque.sh`: **124 referencias · 0 fallos · 0 avisos**.
+- Vault: enlaces, rutas, marcadores y CRLF con control negativo de 5 sembrados.
+- **En vivo, adentro de un subagente:** `guardia` marcó un import de Firebase
+  en un componente y el aviso de `quien-lo-abre` le llegó al modelo, literal.
+- Gate con el transcript **real** de la sesión: pasa si leyó el hilo o el
+  subagente; bloquea si no leyó nadie. Falta verlo bloquear en vivo (pendiente
+  arriba).
+- Freno de OpenSpec: sin el flag, la skill apareció como invocable por Claude
+  en la sesión; con el flag, desapareció. `--check` dio 1 y 0.
+
+**Qué sigue:** el esqueleto de `apps/tienda`, `functions/` y los archivos de
+Firebase, en una sesión nueva (y ahí, la prueba del gate).
+
+- **Salió de `_index.md` por el tope:** esta entrada ("Arranque del sistema de IA").
