@@ -1,9 +1,10 @@
 # ADR 012 — El taller como recorrido: la cámara que baja por la mesa
 
 - **Fecha:** 2026-12-10
-- **Estado:** **aceptada para la tarea 1** (el motor; Agus, 2026-12-10: "Sí,
-  arrancá"). Las tareas 2 a 6 están propuestas: cada una se arranca cuando Agus
-  la pide.
+- **Estado:** **aceptada y hecha** (Agus, 2026-12-10: "Sí, arrancá" para la
+  tarea 1, y después: encarar las tareas 2 a 5 de corrido y verificar todo junto
+  al final). `/a-pedido` ya es el recorrido. Sin desplegar: no hay proyecto de
+  Firebase.
 - **Carril:** A (capacidad nueva: la página que explica qué y cómo pedir;
   [workflows](../workflows.md)). No toca cobros, precios, stock ni datos de
   quien compra.
@@ -28,7 +29,8 @@ Lo que pidió Agus, en la charla del 2026-12-10:
 | R3 | **Arranca vertical**, como una página normal, y de repente los movimientos cambian. |
 | R4 | Contar **qué se puede imprimir**, que hay cosas **ya diseñadas (archivos de internet)** y cosas que se **diseñan a pedido**, **cómo pedir** y algunas **aclaraciones**, **materiales incluidos** (no sólo PLA). |
 | R5 | **Juegos baratos tipo easter egg**, por varios lados. |
-| R6 | La llegada es la "mesa usada" (`/exploracion/mesa-usada`), con tres ajustes: más marcada, el soporte redibujado y un intento borrado en la hoja del boceto. |
+| R6 | La llegada es la "mesa usada" (la mesa con rastros de uso), con tres ajustes: más marcada, el soporte redibujado y un intento borrado en la hoja del boceto. |
+| R7 | **El contenido se inventa** donde falte el dato ("vos inventá, después hay espacio de refinamiento"), marcado en el código con `TODO(dato): inventado`. |
 
 ## Decisión
 
@@ -48,21 +50,40 @@ visita, así se lee derecha cuando la cámara llega.
 | Celular | El mismo motor con otro camino (`gsap.matchMedia`): más angosto, zigzag vertical, zoom ≥ 0,9 |
 | Luz de la lámpara | Sólo en la estación donde está la cámara, y quieta mientras se scrollea |
 | Reducir movimiento | Sin pin ni cámara: las estaciones se apilan como una página que baja |
-| Dónde vive mientras se arma | `/exploracion/recorrido` (404 en producción). `/a-pedido` no cambia hasta la tarea 5 |
+| Dónde vive | `/a-pedido` (`components/recorrido/`, con la mesa en `components/taller/`). Se armó en `/exploracion/recorrido`, que ya no existe |
+| Foco de teclado | El marco recorta con `overflow: clip` (con `hidden`, el navegador lo desplazaba por dentro al enfocar un botón y la mesa quedaba corrida sin scrollear), y un foco en otra estación lleva la cámara hasta ella |
 
-**Excepción a una skill.** `zuco-paginas` dice "ScrollTrigger sólo para entradas
-puntuales". Este recorrido es una excepción aprobada por Agus y tiene que
-quedar en `.claude/skills/zuco-excepciones.md`. Una sesión no puede editar
-`.claude/`: **lo agrega Agus** (pendiente en el índice).
+**Excepciones a las skills.** El ADR toma cuatro decisiones que `zuco-paginas`
+o `zuco-refinar` no permiten tal cual, y tienen que quedar en
+`.claude/skills/zuco-excepciones.md`. Una sesión no puede editar `.claude/`:
+**las agrega Agus** (pendiente en el índice).
+1. ScrollTrigger con `pin` + `scrub` para el recorrido (la skill dice "sólo
+   entradas puntuales").
+2. Los rastros de uso como utilería del taller: migas de goma (y que se soplen),
+   filamento y soporte. La lista negra prohíbe "virutas".
+3. Los cortes de cúter, el grafito y la cuadrícula de la plancha, que pasan
+   por detrás de las figuras de ejemplo. La lista negra prohíbe texturas y
+   patrones detrás de un producto.
+4. Las sombras teal oscuro sobre la mesa teal. La skill pide sombras cálidas.
 
 ## Abierto — lo decide Agus
 
-- **Materiales que ofrecen.** La Bambu Lab P1S puede imprimir PLA, PETG, TPU y
-  ABS/ASA; cuáles ofrece Zuco es `TODO(dato)`.
-- **Archivos de internet:** ¿sólo se imprimen los que tienen una licencia que
-  permite venderlos impresos? `TODO(dato)`.
-- Si hay boceto o aprobación antes de imprimir un encargo, tamaños, colores,
-  plazos y precios: `TODO(dato)`.
+- **Todo lo marcado `TODO(dato): inventado`** en `components/recorrido/` y
+  `components/taller/` (R7): los ejemplos de impresos, los sitios de archivos,
+  la política de licencias, boceto y precio en la respuesta, la aprobación antes
+  de imprimir, los materiales, el tamaño (3 a 20 cm), los colores, los plazos,
+  que la respuesta llega por WhatsApp o mail y que los encargos se envían como
+  las compras. `grep -rn "TODO(dato): inventado" apps/tienda/components` los
+  lista.
+- **Recursos del castor:** la llegada tiene a Zúko saluda, a Zúko sentado bajo
+  la hoja, dos huellas en pastillas y el rastro de huellas; el cierre tiene a
+  Zúko contento y dos huellas. ¿Se aceptan, o se saca alguno? ¿La huella en los
+  botones de navegar es un uso aprobado? ¿Zúko sentado (espera) es la pose para
+  el escondido?
+- **Celular:** la hoja vieja y las migas no se muestran (la llegada está
+  llena), así que esos dos juegos no existen ahí.
+- **"Pedir un diseño" no lleva a ningún lado** hasta que exista el formulario
+  (`TODO(ruta)`; es el pendiente del formulario, carril A).
 
 ## Lo que se descartó, y por qué
 
@@ -121,7 +142,7 @@ el tiempo entre cuadros con `requestAnimationFrame`:
 |---|---|---|---|---|
 | 1 | **El motor** | `/exploracion/recorrido`: la llegada (la mesa usada) y las estaciones 2 a 6 vacías (un cartel con su nombre), la cámara en compu y celular, huellas entre estaciones, el tirón, la lámpara sólo en la llegada, reducir movimiento apilado | En el navegador: el recorrido de punta a punta a 1440 × 900 y 375 × 812, cuadros medidos mientras se scrollea, `/a-pedido` sin cambios (control negativo) | `/a-pedido`, `app/page.tsx`, `@/marca` |
 | 2 | La llegada ajustada | R6: cortes y grafito más marcados, el soporte redibujado, un intento borrado en la hoja | Capturas lado a lado con la versión anterior | El motor |
-| 3 | Contenido de las estaciones 2 a 6 | Lo que se imprime, existe o se diseña, cómo pedir, aclaraciones con materiales, cierre con los botones | Ningún dato inventado: lo que no está en lo que se sabe va `TODO(dato)` | El motor |
+| 3 | Contenido de las estaciones 2 a 6 | Lo que se imprime, existe o se diseña, cómo pedir, aclaraciones con materiales, cierre con los botones | Todo lo inventado, marcado `TODO(dato): inventado` (R7) | El motor |
 | 4 | Easter eggs | La hoja que se levanta (Zúko sentado), el lápiz que rueda, las migas que se soplan, la cinta, el boceto que se redibuja, la Z escondida, escribir "zuko" | Cada uno con mouse, con el dedo (celular emulado) y con teclado donde aplique; quietos con reducir movimiento | El motor |
 | 5 | El recorrido pasa a `/a-pedido` | `/a-pedido` usa el recorrido; se borran `/exploracion/mesa-usada` y `/exploracion/recorrido` | `/a-pedido` 200, las rutas de exploración 404, el decantado de la home sigue llegando bien | — |
 | 6 | Revisión del lote | `cazador-de-puertas` y revisión en frío con `zuco-paginas` y `zuco-refinar` | Sus reportes, con lo que marquen corregido | — |
@@ -131,3 +152,37 @@ el tiempo entre cuadros con `requestAnimationFrame`:
 Cada tarea cierra con su fila de arriba. El lote cierra con la tarea 6, la
 medición real escrita en "Costo" y, cuando haya proyecto de Firebase, mirándolo
 en producción.
+
+## Resultado del lote (2026-12-10)
+
+Las tareas 2 a 5 se hicieron de corrido, un subagente por tarea, y se
+verificaron juntas al final (pedido de Agus). En `next dev`, navegador
+integrado:
+- **Renderizado** a 1440 × 900 y 375 × 812: la llegada y las seis estaciones;
+  todo entra y se lee. Desde la home, un clic en "Pedir un diseño" decanta al
+  teal y arranca el recorrido en la llegada (un `h1`, consola limpia).
+- **Easter eggs con clics de verdad:** la hoja se levanta y aparece Zúko
+  sentado, el lápiz rueda, las migas vuelan, la cinta se estira; escribir
+  "zuko" hace saltar las cosas de la estación 2.
+- **Un error que apareció mirándolo:** al hacer clic en un juego medio fuera de
+  pantalla, el navegador desplazaba el marco por dentro (124 px) y la mesa
+  quedaba corrida sin scrollear. Arreglo: `overflow: clip` en el marco. Después,
+  el marco queda en 0.
+- **Foco de teclado:** con Tab, la cámara va hasta la Z escondida (estación 4) y
+  hasta "Ver la tienda" (estación 6); con Shift+Tab vuelve. El foco queda a la
+  vista y se ve el anillo (`:focus-visible`).
+- **Cuadros por segundo:** antes de los arreglos, 59,3 en el celular emulado
+  (primera y segunda pasada). Después, la medición dio 20–22, pero en ese
+  momento `/tienda` quieta (sin nada del recorrido) también daba 21 con cortes
+  de 1 s: el navegador estaba lento en general. **No concluyente**; se repite
+  con la máquina descansada.
+- **`cazador-de-puertas`:** todo lo nuevo tiene quién lo abra desde `/a-pedido`.
+- **Revisión en frío** (zuco-paginas y zuco-refinar): 20 puntos. Se arreglaron
+  el foco fuera de cámara, tres datos sin marcar, el loop de hover de los
+  juegos y de la Z, un hex suelto, textos de 13 px, Zúko suelto en el cierre
+  del celular, `aria-hidden` en las marcas y las aclaraciones del celular, que
+  eran "cards de info" (ahora una sola hoja). El resto quedó en "Abierto" y en
+  las excepciones.
+- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo
+  (el navegador integrado no lo emula), el build (lo hace el CI) y nada
+  desplegado (no hay proyecto de Firebase).
