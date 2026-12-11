@@ -1,4 +1,5 @@
-# CI de Zuco: compila, testea y lintea cada push a main y cada pull request.
+# CI de Zuco: compila, testea, lintea y analiza (SonarQube Cloud) cada push a
+# main y cada pull request.
 # NO despliega nada: el deploy se pregunta y va por otro camino (CLAUDE.md).
 #
 # Por qué existe: en la máquina de Agus no se compila ni se testea nada (ADR 008,
@@ -109,3 +110,31 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release
+
+  # SonarQube Cloud (ADR 014): calidad, seguridad y duplicados de las tres apps.
+  # Qué analiza, en sonar-project.properties. Corre en paralelo con los demás y
+  # no instala nada: lee el código tal cual.
+  #
+  # Por ahora AVISA y no frena: el resultado (la "quality gate", que mira sólo el
+  # código nuevo) se ve en SonarQube Cloud y como comentario en cada pull
+  # request, pero este job da success aunque la gate falle. Para que frene, se
+  # agrega `-Dsonar.qualitygate.wait=true` a `args`, con su decisión en el ADR.
+  #
+  # En un pull request desde un fork no hay secretos: el job queda `skipped` a
+  # propósito, y ése es el único caso en que skipped es lo esperado.
+  sonar:
+    name: SonarQube Cloud (análisis)
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # La historia entera: SonarQube la usa para saber qué código es nuevo
+          # y quién escribió cada línea.
+          fetch-depth: 0
+      # Fijada por commit, no por etiqueta: es código de terceros que recibe
+      # SONAR_TOKEN. v8.5.1 (2026-11-23). Se sube a propósito, con su tarea.
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

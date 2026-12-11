@@ -53,6 +53,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
 | 2026-12-11 | La ubicación de Firestore — TODO(dato), no se cambia después. Conviene `us-east4`, la misma región de App Hosting, o cada lectura cruza de región ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): verificar en la documentación que Firestore la ofrezca | antes de crear la base, en la tarea de reglas del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) |
 | 2026-12-11 | Al entrar directo a `/tienda` en producción, la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor | Agus lo mira en su teléfono; si molesta, se mide |
+| 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
@@ -90,6 +91,28 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### SonarQube Cloud analiza el código en el CI (2026-12-11)
+
+**Qué cambió.** Agus pidió conectar SonarQube Cloud (gratis) al CI, "con una
+linda configuración" ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md),
+carril E). Agus hizo la cuenta, importó el repo, apagó el análisis automático y
+guardó la clave como secreto `SONAR_TOKEN`; la clave no pasó por Claude.
+- **Un job `sonar` en el CI**, en cada push a `main` y en cada pull request, con
+  la acción de SonarSource fijada por commit (recibe el secreto).
+- **`sonar-project.properties`** en la raíz: la tienda, las functions, la UI de
+  la gestión (Dart) y los scripts; afuera, dependencias y lo que se genera solo.
+  Entró a la lista blanca del tripwire con su nombre.
+- **La regla de calidad avisa y no frena**, hasta que Agus vea el primer
+  resultado.
+
+**Cómo se verificó:** pendiente de la primera corrida del CI con este commit
+(qué se mira, en el ADR 014, "Cómo se verifica"). Antes del push: el YAML
+parsea con los cinco jobs; el secreto existe (`gh secret list`, sólo el
+nombre); el tripwire da vacío, con control positivo (`apps/tienda/…`,
+`firebase.json` y un `sonar-project.properties` en una subcarpeta salen).
+
+**Qué sigue:** mirar el primer resultado y decidir si la gate frena.
 
 ### El proyecto de Firebase existe y la tienda está publicada (2026-12-11)
 
@@ -267,33 +290,5 @@ ADR, la decisión está en el commit.
 
 **Qué sigue:** el formulario de pedido (carril A), explorar la tienda y ubicar
 el juguete.
-
-### Exploración del hero de la home: 8 propuestas (2026-12-10)
-
-**Qué cambió.** Agus pidió explorar el hero con las dos skills de diseño, cada
-una en su agente: una versión base y tres ramas por skill. Están en
-`/exploracion/hero` (un índice con las 8 en miniatura), con P0 a P3 de
-`zuco-paginas` (la pantalla partida y sus ramas) y R0 a R3 de `zuco-refinar`
-("del dibujo a la figura": Zúko dibujado junto a la órbita 3D). Todo lo que
-está bajo `/exploracion` da 404 en producción y lleva `noindex`. Carril B: sin
-ADR, la decisión está en los commits. La home (`app/page.tsx`) no cambió.
-
-**Cómo se verificó (2026-12-10):**
-- **Renderizado de verdad, por primera vez:** `next dev` corrió en un contenedor
-  de la nube (`npm ci` tardó segundos, no los 720 s de la máquina de Agus).
-  Cada hero se capturó con Chromium a 1440 y 375 px, a 0,4, 1,5 y 4 s, con
-  reducir movimiento y con el mouse sobre el botón: sin errores de consola ni
-  desborde horizontal.
-- El índice y `/` dan 200; una ruta inventada bajo `/exploracion/hero` da 404.
-- Arnés de hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos. Ningún uso
-  de `asomadoRoto`, `interfazEnPrueba` ni `parado`, y ningún precio, plazo ni
-  ciudad en pantalla.
-- **Revisión en frío** (un agente que no escribió ninguno, sobre el código y las
-  capturas). Agus eligió con eso: ver la entrada de arriba.
-- **No se verificó:** el 404 en un build de producción (lo cubre el CI), Safari
-  y el MP4 de la órbita (Chromium de Playwright usa el WebM), los anchos
-  intermedios y nada desplegado (no hay proyecto de Firebase).
-
-**Qué sigue:** que Agus elija; corregir lo elegido y llevarlo a la home.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

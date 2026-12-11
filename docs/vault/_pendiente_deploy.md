@@ -45,6 +45,8 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-09 · (el commit que sigue a 48900a7) · E · docs/vault: ADR 011 (productos, stock y pedidos, aceptado), enmiendas al ADR 004, glosario, workflows (carril D) e índice
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-11 · (el commit que sigue a ffd2526) · E · .github/workflows/ci.yml (job sonar), sonar-project.properties, docs/vault: ADR 014, workflows (lista blanca), índice y changelog
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
 **2026-12-11:** el proyecto `zuko-3d` existe y la tienda ya se desplegó (rollout

@@ -208,7 +208,7 @@ Tests, hooks, scripts, CI, documentación y refactors **sin** cambio observable.
 ### El tripwire (paso 4)
 
 ```bash
-LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.github/workflows/ci\.yml$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
+LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.github/workflows/ci\.yml$|sonar-project\.properties$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
 
 # Trabajando en una rama:
 git diff --name-only main... | grep -vE "$LISTA_BLANCA"
@@ -233,6 +233,7 @@ nunca no está midiendo.
 | `.gitignore`, `.gitattributes` | Configuración de git |
 | `openspec/` | Configuración y specs de OpenSpec: Firebase no las publica (entró el 2026-12-09, cuando el tripwire la marcó) |
 | `.github/workflows/ci.yml` | El CI que **no despliega**: compila, lintea y testea, y no publica nada. Entró el 2026-12-09, **con su ruta exacta**, cuando el archivo existió |
+| `sonar-project.properties` | Qué analiza SonarQube Cloud desde el CI ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md)). Está en la raíz y ningún deploy la sube: App Hosting lleva sólo `apps/tienda`, Hosting el build de la gestión y functions `functions/`. Entró el 2026-12-11, cuando el tripwire la marcó |
 | `[^/]*\.md$` | **Sólo** el markdown de la raíz (`README.md`, `CLAUDE.md`) |
 
 **El cambio:** el kit incluye `.github/` entero y acá **no entra**: sólo entra

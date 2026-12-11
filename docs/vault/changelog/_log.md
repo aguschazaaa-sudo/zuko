@@ -215,3 +215,33 @@ Rollout `build-2026-12-11-001` del backend `tienda` (App Hosting, `zuko-3d`,
 Viajaron también, sin línea propia, todos los commits de la tienda hasta
 `cd202f0`: el hero de la home, `/a-pedido` (ADR 012 y 013) y la base de
 `/tienda`.
+
+### Exploración del hero de la home: 8 propuestas (2026-12-10)
+
+*(Salió del índice el 2026-12-11 por el tope de 5.)*
+
+**Qué cambió.** Agus pidió explorar el hero con las dos skills de diseño, cada
+una en su agente: una versión base y tres ramas por skill. Están en
+`/exploracion/hero` (un índice con las 8 en miniatura), con P0 a P3 de
+`zuco-paginas` (la pantalla partida y sus ramas) y R0 a R3 de `zuco-refinar`
+("del dibujo a la figura": Zúko dibujado junto a la órbita 3D). Todo lo que
+está bajo `/exploracion` da 404 en producción y lleva `noindex`. Carril B: sin
+ADR, la decisión está en los commits. La home (`app/page.tsx`) no cambió.
+
+**Cómo se verificó (2026-12-10):**
+- **Renderizado de verdad, por primera vez:** `next dev` corrió en un contenedor
+  de la nube (`npm ci` tardó segundos, no los 720 s de la máquina de Agus).
+  Cada hero se capturó con Chromium a 1440 y 375 px, a 0,4, 1,5 y 4 s, con
+  reducir movimiento y con el mouse sobre el botón: sin errores de consola ni
+  desborde horizontal.
+- El índice y `/` dan 200; una ruta inventada bajo `/exploracion/hero` da 404.
+- Arnés de hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos. Ningún uso
+  de `asomadoRoto`, `interfazEnPrueba` ni `parado`, y ningún precio, plazo ni
+  ciudad en pantalla.
+- **Revisión en frío** (un agente que no escribió ninguno, sobre el código y las
+  capturas). Agus eligió con eso: ver la entrada de arriba.
+- **No se verificó:** el 404 en un build de producción (lo cubre el CI), Safari
+  y el MP4 de la órbita (Chromium de Playwright usa el WebM), los anchos
+  intermedios y nada desplegado (no hay proyecto de Firebase).
+
+**Qué sigue:** que Agus elija; corregir lo elegido y llevarlo a la home.
