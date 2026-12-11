@@ -12,6 +12,7 @@ import { estaciones } from './camino';
 import { tamanoDelMundo } from './tomas';
 import { useCamara } from './useCamara';
 import { useFocoALaVista } from './useFocoALaVista';
+import { useGestoEImanes } from './useGestoEImanes';
 import { useTiron } from './useTiron';
 import styles from './Recorrido.module.css';
 
@@ -59,6 +60,7 @@ export default function Recorrido() {
   const lampara = useRef(true);
   const camara = useCamara(marco, mundo, lampara);
   useFocoALaVista(mundo, camara);
+  useGestoEImanes(camara);
   useTiron(mundo);
   useProfundidad(llegada, lampara);
 

@@ -327,3 +327,54 @@ variantes, para que no se pierda (lo descartado y por qué está en el
   ADR 016.
 
 - **Salió de `_index.md` por el tope:** nada; la entrada se reescribió en su lugar.
+
+## 2026-12-11 — Sale del índice: el recorrido por la mesa del taller (2026-12-10)
+
+*(Salió del índice el 2026-12-11 por el tope de 5, al entrar el gesto en dos
+ejes y los imanes de `/a-pedido`.)*
+
+### `/a-pedido` es un recorrido por la mesa del taller (2026-12-10)
+
+**Qué cambió.** `/a-pedido` dejó de ser una sola pantalla: es una mesa grande
+que la cámara recorre con el scroll
+([ADR 012](../architecture/decisions/012-recorrido-del-taller.md), carril A). Baja
+derecho como una página normal y desde la tercera estación vuela de costado.
+- **Seis estaciones:** la llegada (la mesa con rastros de uso: cortes,
+  grafito, migas, un soporte, filamento y un intento borrado en el boceto),
+  qué se puede imprimir, ya existe o hay que diseñarlo, cómo pedir,
+  aclaraciones (materiales incluidos) y el cierre con "Pedí tu diseño" y "Ver la
+  tienda". El contenido que faltaba se **inventó** (Agus: "vos inventá, después
+  hay espacio de refinamiento") y está marcado `TODO(dato): inventado`.
+- **Pistas de scroll sin flecha:** huellas de Zúko entre estaciones, una hoja de
+  la estación siguiente que asoma cortada y un tirón de la mesa si nadie
+  scrollea.
+- **Siete easter eggs:** la hoja que se levanta (Zúko sentado abajo), el lápiz
+  que rueda, las migas que se soplan, la cinta, el boceto que se redibuja, una
+  Z escondida en unos cortes y escribir "zuko".
+- Motor: GSAP + ScrollTrigger, sin dependencias nuevas (`components/recorrido/`,
+  con la mesa en `components/taller/`). Se borraron `HeroMesa` y las rutas de
+  laboratorio donde se armó.
+
+**Cómo se verificó (2026-12-10), en `next dev` local y el navegador integrado**
+(detalle en el ADR, "Resultado del lote"):
+- **Renderizado** a 1440 × 900 y 375 × 812, estación por estación, y la llegada
+  desde la home con un clic de verdad (decanta al teal, un `h1`, consola
+  limpia).
+- **Easter eggs y teclado con clics y teclas de verdad.** Mirándolo apareció un
+  error: al enfocar un juego medio fuera de pantalla, la mesa quedaba corrida
+  124 px. Se arregló (`overflow: clip`) y Tab ahora lleva la cámara hasta el
+  foco.
+- **Cuadros por segundo:** 59,5 en la compu y 59,3 en el celular antes de los
+  últimos arreglos. Después, la medición no fue concluyente: el navegador
+  estaba lento en general (una página vacía también daba 21).
+- `cazador-de-puertas` y una revisión en frío con las skills de Zuco: 20 puntos;
+  los de piso y terminación, arreglados; los de marca, en "Abierto" del ADR.
+- El commit de la tarea 1 pasó el CI (corrida `48637785013`): los cuatro jobs en
+  `success`, lint y tipos sin errores, y el build listó las rutas nuevas.
+  Arnés de hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos.
+- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo,
+  el build de este lote (lo hace el CI al pushear) y nada desplegado (no hay
+  proyecto de Firebase).
+
+**Qué sigue:** que Agus lo recorra y refine el contenido inventado, decida lo
+de marca y escriba las cuatro excepciones (pendientes arriba).

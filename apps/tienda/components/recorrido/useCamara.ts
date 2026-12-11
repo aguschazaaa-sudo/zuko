@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { VERTICAL, type Formato } from './camino';
+import { scrollDelGesto, type Parada } from './gesto';
 import { scrollPorPaneo, scrollPorVuelo, tomasDelMundo, zoomMinimo, type TomaDelMundo } from './tomas';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,13 +14,20 @@ type Toma = { x: number; y: number; giro: number; zoom: number };
 /**
  * La cámara armada: las tomas del formato de ahora y dónde se queda quieta en
  * cada una, en px de scroll de la ventana (`irA`, por el orden de las tomas).
+ * `gesto` traduce un deslizamiento en scroll (gesto.ts), o null si no hay que
+ * tocarlo (el gesto es vertical o la cámara no está en el recorrido).
  */
-export type Camara = { tomas: TomaDelMundo[]; irA: (toma: number) => number };
+export type Camara = {
+  tomas: TomaDelMundo[];
+  irA: (toma: number) => number;
+  gesto: (dx: number, dy: number, scroll: number) => number | null;
+};
 
 /**
  * La cámara del recorrido (ADR 012 y 013): el marco queda fijo (pin) y el
  * scroll mueve el mundo entero, una sola capa con `transform`, de toma en
- * toma. Sin snap: si soltás a mitad de camino, queda ahí (R1).
+ * toma. Al soltar cerca de una toma, un imán la lleva ahí; lejos, queda donde
+ * soltaste (useGestoEImanes, enmienda del ADR 012).
  *
  * - El formato lo elige la forma de la pantalla (`VERTICAL`, camino.ts): la
  *   compu, la notebook y la tablet acostada hacen el camino `apaisada`; el
@@ -34,9 +42,11 @@ export type Camara = { tomas: TomaDelMundo[]; irA: (toma: number) => number };
  *   (`invalidateOnRefresh`).
  * - Mientras la cámara no está quieta en la llegada, `lampara` vale false y la
  *   luz del mouse se congela (useProfundidad).
- * - `will-change: transform` sólo mientras se scrollea: el navegador pinta el
- *   mundo en su capa a escala 1 (el zoom nunca pasa de 1, así no se ve borroso)
- *   y, al frenar, lo repinta nítido a la escala en que quedó.
+ * - `will-change: transform` todo el tiempo que el marco está clavado: el
+ *   navegador pinta el mundo en su capa a escala 1 una sola vez (el zoom nunca
+ *   pasa de 1, así no se ve borroso, y en cada toma vuelve a 1). Antes se
+ *   prendía al scrollear y se apagaba al frenar, y cada gesto repintaba la mesa
+ *   entera: en celulares de gama media, un tirón por gesto.
  * - Devuelve la cámara armada (`Camara`), o null mientras no hay: la usa
  *   useFocoALaVista.
  * Con "reducir movimiento" no se crea nada: el CSS apila las estaciones.
@@ -107,10 +117,8 @@ export function useCamara(
         tiempos.push(camara.duration());
       });
 
-      let moviendo = false;
-      const frenar = () => {
-        moviendo = false;
-        mundo.style.willChange = '';
+      const capa = (activo: boolean) => {
+        mundo.style.willChange = activo ? 'transform' : '';
       };
 
       const pin = ScrollTrigger.create({
@@ -130,19 +138,29 @@ export function useCamara(
         },
         onUpdate: (self) => {
           lampara.current = self.progress < 0.001;
-          if (!moviendo) {
-            moviendo = true;
-            mundo.style.willChange = 'transform';
-          }
         },
+        onToggle: (self) => capa(self.isActive),
       });
-      ScrollTrigger.addEventListener('scrollEnd', frenar);
+      capa(pin.isActive);
       // El scroll recorre la línea de tiempo de punta a punta, a ritmo parejo
       // (scrub): el tiempo de la parada, sobre el total, es su lugar en el pin.
       // Se lee en el momento: después de un refresh, start y end ya cambiaron.
+      const paradas: Parada[] = tomas.map((t, i) => ({ t: tiempos[i], x: t.x, y: t.y, giro: t.giro }));
       armada.current = {
         tomas,
         irA: (i) => pin.start + (tiempos[i] / camara.duration()) * (pin.end - pin.start),
+        gesto: (dx, dy, scroll) => {
+          const largo = pin.end - pin.start;
+          if (largo <= 0 || scroll < pin.start || scroll > pin.end) return null;
+          const total = camara.duration();
+          return scrollDelGesto(dx, dy, paradas, {
+            t: ((scroll - pin.start) / largo) * total,
+            giro: cam.giro,
+            W,
+            H,
+            scrollPorTiempo: largo / total,
+          });
+        },
       };
 
       medir();
@@ -150,7 +168,6 @@ export function useCamara(
 
       return () => {
         armada.current = null;
-        ScrollTrigger.removeEventListener('scrollEnd', frenar);
         mundo.style.transform = '';
         mundo.style.willChange = '';
         lampara.current = true;

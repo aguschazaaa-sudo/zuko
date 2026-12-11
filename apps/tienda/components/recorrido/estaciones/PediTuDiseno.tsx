@@ -60,6 +60,10 @@ export default function PediTuDiseno() {
             alt="Zúko, el castor de Zuco, contento al lado de la hoja de pedido"
             className={styles.zukoImg}
             sizes="(orientation: portrait) 40vw, 22vw"
+            // Eager con prioridad baja: perezosa, llegaba tarde a un vuelo de
+            // cámara y se veía el hueco en blanco.
+            loading="eager"
+            fetchPriority="low"
           />
         </div>
       </div>

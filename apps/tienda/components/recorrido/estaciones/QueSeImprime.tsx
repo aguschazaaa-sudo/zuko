@@ -63,6 +63,10 @@ export default function QueSeImprime() {
               alt="Una figura de Zúko sentado, impresa en 3D"
               className={styles.foto}
               sizes="(orientation: portrait) 60vw, 14vw"
+              // Eager con prioridad baja: perezosa, llegaba tarde a un vuelo
+              // de cámara y se veía el hueco en blanco.
+              loading="eager"
+              fetchPriority="low"
             />
           </span>
         </Objeto>

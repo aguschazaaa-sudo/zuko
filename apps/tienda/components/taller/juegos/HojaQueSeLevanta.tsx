@@ -26,6 +26,10 @@ export default function HojaQueSeLevanta(lugar: PropsDeObjeto) {
           alt="Zúko sentado debajo de la hoja: te estaba esperando"
           className={css.zuko}
           sizes="8vw"
+          // Eager con prioridad baja: la mesa se mueve con transform y una
+          // imagen perezosa llega tarde a un vuelo de cámara (Zúko en blanco).
+          loading="eager"
+          fetchPriority="low"
         />
       </div>
       <Objeto

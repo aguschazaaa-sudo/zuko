@@ -190,3 +190,78 @@ integrado:
 - **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo
   (el navegador integrado no lo emula), el build (lo hace el CI) y nada
   desplegado (no hay proyecto de Firebase).
+
+## Enmienda (2026-12-11): el gesto en dos ejes y los imanes
+
+**Estado:** aceptada. **Decide:** Agus (qué quiere y los imanes en cada toma);
+el diseño técnico lo propuso Claude y Agus lo aprobó ("ahora armá el sistema
+como quiero"). Carril B.
+
+**Contexto.** Agus, mirando gente usarlo en el celular: cuando la cámara se va
+de costado, la gente deja de deslizar para abajo y desliza de costado hasta
+entender que es para abajo. Además, en algunos celulares se siente trabado, y
+un Zúko apareció en blanco. (No dijo en cuáles: TODO(dato).)
+
+**Qué decide.**
+- **Funcionan los dos gestos:** deslizar para abajo, como siempre, y deslizar
+  hacia donde va la cámara en ese tramo (contando su giro). Al revés, vuelve.
+  En un tramo que baja derecho, un gesto horizontal no hace nada. Quieta en una
+  toma, el gesto se compara con el tramo que sigue y con el anterior. La cuenta
+  está en `components/recorrido/gesto.ts`; la aplica
+  `useGestoEImanes.ts` reescribiendo el delta de Lenis (`virtualScroll`).
+  También vale para el desplazamiento horizontal del trackpad.
+- **Imanes en cada toma, no en cada estación** (Agus). Esto **reemplaza el
+  "Sin snap" de la Decisión**: al soltar a menos del 25 % del alto de la
+  pantalla de una toma, la cámara llega a ella en 0,6 s; más lejos, queda donde
+  la soltaste. R1 sigue en pie: la cámara sigue sin libertad, sólo hay
+  paradas. `lenis/snap` en modo proximidad (viene con `lenis`, sin dependencia
+  nueva); los números están en `iman` (`tomas.ts`). Actúa también con la rueda
+  en la compu.
+- **Lo trabado:** con `syncTouch`, Lenis maneja el dedo con su inercia, en
+  lugar del navegador, mientras el recorrido está montado. Así el dedo y la
+  cámara marchan con el mismo reloj. `will-change` queda fijo mientras el marco
+  está clavado (antes se prendía y apagaba en cada gesto, y la mesa entera se
+  repintaba). `ScrollTrigger.config({ ignoreMobileResize: true })`: el marco
+  mide `100svh`, así que la barra del navegador no lo cambia.
+- **El Zúko en blanco:** las tres imágenes de Zúko que cargaban perezosas
+  (`QueSeImprime`, `PediTuDiseno`, `HojaQueSeLevanta`) pasan a `eager` con
+  `fetchPriority="low"`. La mesa se mueve con `transform`, y la carga perezosa
+  llegaba tarde a un vuelo de cámara.
+
+**Se descartó.**
+- **Imanes por estación** (6 paradas): Agus eligió por toma.
+- **Un manejo del dedo propio** (`touch-action: none` y una inercia escrita a
+  mano): Lenis ya trae la inercia y deja reescribir el gesto, porque lee los
+  deltas después del callback.
+- **`gestureOrientation: 'both'` de Lenis:** toma el eje más grande sin
+  importar hacia dónde va la cámara. En "Cómo pedir", donde la cámara va a la
+  izquierda, avanzaría al revés.
+- **`snap` de ScrollTrigger:** pelea con el suavizado de Lenis.
+- **Pedir las imágenes de la estación siguiente al llegar a la anterior** (lo
+  que se había planteado): pide cableado por estación para tres imágenes.
+  `eager` con prioridad baja lo garantiza sin cableado.
+
+**Costo en el recurso escaso.** Cuota de Firebase: **cero** (no lee ni escribe
+en Firestore). La única descarga nueva: las tres imágenes de Zúko se bajan al
+entrar a `/a-pedido` en lugar de cuando aparecen, con prioridad baja. RAM de la
+máquina: sólo `next dev`, que ya se corría.
+
+**Cómo se verificó (2026-12-11), en `next dev` y el navegador integrado**, con
+toques sintéticos (eventos `TouchEvent` armados a mano: el navegador integrado
+no desliza un dedo de verdad):
+- **Celular emulado, 375 × 812**, en la fila de impresos (scroll 1340, donde la
+  cámara va de costado): dedo a la izquierda +76 px, a la derecha −76 px, para
+  arriba +58 px. **Control negativo:** en un tramo que baja derecho (scroll
+  392), el gesto horizontal da 0 y el vertical, +59.
+- **Imanes:** al soltar a 110 px de la toma de 1340, desde abajo y desde
+  arriba, termina en 1340. A 157 px de la de 1827, termina en 1827.
+  **Control negativo:** soltar en el medio (1583, a 243 px de las dos, más que
+  el radio de 203) queda en 1588 (lo del empujón).
+- **Imágenes:** las tres de Zúko con `loading="eager"`, `fetchpriority="low"`,
+  cargadas. Las que siguen perezosas son dos SVG chicos de huellas, repetidos.
+- **Compu (792 × 682):** la rueda mueve la cámara, `will-change` queda fijo y
+  la consola no tiene errores nuevos.
+- **No se verificó:** un dedo de verdad en un teléfono (la inercia y la
+  sensación), Safari e iPhone (el gesto de volver desde el borde no se puede
+  bloquear del todo), si lo trabado se fue (sólo se ve en un teléfono), el build
+  (CI) y producción.

@@ -65,6 +65,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | **Refinar el contenido inventado del recorrido** de `/a-pedido` ([ADR 012](architecture/decisions/012-recorrido-del-taller.md), "Abierto"): ejemplos de impresos, sitios y licencias de archivos, boceto, precio y aprobación antes de imprimir, materiales, tamaño, colores, plazos, canal de respuesta y envío de encargos. Todo marcado `TODO(dato): inventado`; `grep -rn "TODO(dato): inventado" apps/tienda/components` lo lista | Agus lo revisa en la página |
 | 2026-12-10 | Decisiones de marca del recorrido (ADR 012, "Abierto"): cuántos recursos del castor van en la llegada y en el cierre, si la huella va en los botones de navegar, la pose de Zúko escondido bajo la hoja, y si en el celular se muestran la hoja vieja y las migas (hoy no: esos dos juegos no existen ahí) | Agus lo decide mirándolo |
 | 2026-12-11 | Lo abierto del [ADR 013](architecture/decisions/013-recorrido-adaptativo.md): la llegada del celular y la tablet parada sin "La tienda" (sólo queda en el cierre), y el largo del recorrido vertical (10,65 pantallas; se acorta en `components/recorrido/tomas.ts`) | Agus lo recorre en su teléfono |
+| 2026-12-11 | **El gesto en dos ejes y los imanes de `/a-pedido`, sin probar con un dedo** ([ADR 012](architecture/decisions/012-recorrido-del-taller.md), enmienda): falta sentir en un teléfono real la inercia, la fuerza de los imanes (`iman` en `components/recorrido/tomas.ts`: radio 25 %, 0,6 s) y si se fue lo trabado; en iPhone, si el gesto de volver desde el borde molesta. TODO(dato): en qué celulares se trababa | se publica y Agus lo recorre en su teléfono |
 | 2026-12-11 | Celular girado (844 × 390): entra todo salvo el final de la lista de materiales de "Aclaraciones", que se corta. Arreglarlo del todo pide composiciones propias para pantallas acostadas y bajas | Agus decide si vale la pena (pocos visitantes giran el teléfono) |
 | 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` las cuatro excepciones del [ADR 012](architecture/decisions/012-recorrido-del-taller.md): ScrollTrigger con pin + scrub; los rastros de uso (migas, filamento, soporte) aunque la lista negra diga "virutas"; los cortes, el grafito y la cuadrícula detrás de las figuras; las sombras teal oscuro sobre la mesa | Agus edita las excepciones |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
@@ -98,6 +99,38 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### `/a-pedido`: deslizar hacia donde va la cámara, e imanes en cada toma (2026-12-11)
+
+**Qué cambió.** Agus vio que en el celular, cuando la cámara se va de costado,
+la gente desliza de costado hasta entender que es para abajo. También, que en
+algunos celulares se traba y que un Zúko apareció en blanco. Carril B, con
+enmienda al [ADR 012](architecture/decisions/012-recorrido-del-taller.md) (el
+"sin snap" deja de valer).
+- **Los dos gestos funcionan:** para abajo, como siempre, y hacia donde va la
+  cámara en ese tramo. Al revés, vuelve. La cuenta está en
+  `components/recorrido/gesto.ts`.
+- **Imanes en cada toma** (elegido por Agus): soltar cerca de una toma lleva la
+  cámara ahí; lejos, queda donde la soltaste. También con la rueda en la compu.
+- **Lo trabado:** Lenis maneja el dedo en el recorrido (mismo reloj que la
+  cámara), la mesa no se repinta en cada gesto, la barra del navegador ya no
+  reacomoda todo.
+- **El Zúko en blanco:** las tres imágenes de Zúko que cargaban tarde se piden
+  al entrar a la página, con prioridad baja.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó (2026-12-11), en `next dev` y el navegador integrado, con
+toques sintéticos** (detalle en la enmienda del ADR 012): en la fila de
+impresos, el dedo a la izquierda avanza y a la derecha retrocede; en un tramo
+recto, el horizontal da 0 (control negativo). Los imanes atraen desde los dos
+lados; soltar a 243 px de las dos tomas vecinas no atrae (control negativo).
+Las tres imágenes, `eager` y cargadas. Compu sin errores nuevos.
+`cazador-de-puertas`: limpio.
+- **No se verificó:** un dedo de verdad, Safari e iPhone, si se fue lo trabado,
+  el build (CI) y producción.
+
+**Qué sigue:** commit, CI, deploy y que Agus lo pruebe en su teléfono
+(pendiente arriba).
 
 ### `/tienda` son estantes por colección, con un catálogo simulado (2026-12-11)
 
@@ -278,51 +311,5 @@ integrado** (detalle en el ADR, "Cómo se verificó"):
 
 **Qué sigue:** que Agus lo recorra en su teléfono y decida lo abierto del ADR
 013 (pendientes arriba).
-
-### `/a-pedido` es un recorrido por la mesa del taller (2026-12-10)
-
-**Qué cambió.** `/a-pedido` dejó de ser una sola pantalla: es una mesa grande
-que la cámara recorre con el scroll
-([ADR 012](architecture/decisions/012-recorrido-del-taller.md), carril A). Baja
-derecho como una página normal y desde la tercera estación vuela de costado.
-- **Seis estaciones:** la llegada (la mesa con rastros de uso: cortes,
-  grafito, migas, un soporte, filamento y un intento borrado en el boceto),
-  qué se puede imprimir, ya existe o hay que diseñarlo, cómo pedir,
-  aclaraciones (materiales incluidos) y el cierre con "Pedí tu diseño" y "Ver la
-  tienda". El contenido que faltaba se **inventó** (Agus: "vos inventá, después
-  hay espacio de refinamiento") y está marcado `TODO(dato): inventado`.
-- **Pistas de scroll sin flecha:** huellas de Zúko entre estaciones, una hoja de
-  la estación siguiente que asoma cortada y un tirón de la mesa si nadie
-  scrollea.
-- **Siete easter eggs:** la hoja que se levanta (Zúko sentado abajo), el lápiz
-  que rueda, las migas que se soplan, la cinta, el boceto que se redibuja, una
-  Z escondida en unos cortes y escribir "zuko".
-- Motor: GSAP + ScrollTrigger, sin dependencias nuevas (`components/recorrido/`,
-  con la mesa en `components/taller/`). Se borraron `HeroMesa` y las rutas de
-  laboratorio donde se armó.
-
-**Cómo se verificó (2026-12-10), en `next dev` local y el navegador integrado**
-(detalle en el ADR, "Resultado del lote"):
-- **Renderizado** a 1440 × 900 y 375 × 812, estación por estación, y la llegada
-  desde la home con un clic de verdad (decanta al teal, un `h1`, consola
-  limpia).
-- **Easter eggs y teclado con clics y teclas de verdad.** Mirándolo apareció un
-  error: al enfocar un juego medio fuera de pantalla, la mesa quedaba corrida
-  124 px. Se arregló (`overflow: clip`) y Tab ahora lleva la cámara hasta el
-  foco.
-- **Cuadros por segundo:** 59,5 en la compu y 59,3 en el celular antes de los
-  últimos arreglos. Después, la medición no fue concluyente: el navegador
-  estaba lento en general (una página vacía también daba 21).
-- `cazador-de-puertas` y una revisión en frío con las skills de Zuco: 20 puntos;
-  los de piso y terminación, arreglados; los de marca, en "Abierto" del ADR.
-- El commit de la tarea 1 pasó el CI (corrida `48637785013`): los cuatro jobs en
-  `success`, lint y tipos sin errores, y el build listó las rutas nuevas.
-  Arnés de hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos.
-- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo,
-  el build de este lote (lo hace el CI al pushear) y nada desplegado (no hay
-  proyecto de Firebase).
-
-**Qué sigue:** que Agus lo recorra y refine el contenido inventado, decida lo
-de marca y escriba las cuatro excepciones (pendientes arriba).
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

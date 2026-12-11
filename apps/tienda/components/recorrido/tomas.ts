@@ -31,6 +31,14 @@ export const scrollPorVuelo: Record<Formato, number> = { apaisada: 1, vertical: 
 export const scrollPorPaneo = 0.6;
 
 /**
+ * Los imanes (enmienda del ADR 012): uno en cada toma. Al soltar a menos de
+ * `radio` (del alto de la pantalla) de una toma, la cámara llega a ella en
+ * `duracion` segundos; más lejos, queda donde soltaste. `espera`: cuántos ms
+ * sin gestos antes de decidir (deja terminar la inercia del dedo).
+ */
+export const iman = { radio: '25%', duracion: 0.6, espera: 350 } as const;
+
+/**
  * Cuánto mide la plancha, en pantallas: arranca en la esquina de la llegada
  * (sus reglas empiezan ahí) y pasa la última caja por un margen que cubre lo
  * que la cámara ve cuando se aleja y gira (en vertical, más: la cámara llega a
