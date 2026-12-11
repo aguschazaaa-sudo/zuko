@@ -8,14 +8,15 @@ import { useProfundidad } from '@/components/taller/useProfundidad';
 import Estacion from './Estacion';
 import Huellas from './Huellas';
 import { contenidos } from './estaciones';
-import { estaciones, tamanoDelMundo } from './camino';
+import { estaciones } from './camino';
+import { tamanoDelMundo } from './tomas';
 import { useCamara } from './useCamara';
 import { useFocoALaVista } from './useFocoALaVista';
 import { useTiron } from './useTiron';
 import styles from './Recorrido.module.css';
 
-const mundoCompu = tamanoDelMundo('compu');
-const mundoCelu = tamanoDelMundo('celu');
+const mundoApaisado = tamanoDelMundo('apaisada');
+const mundoVertical = tamanoDelMundo('vertical');
 
 /**
  * El recorrido del taller (ADR 012): la página /a-pedido. Trabajo del
@@ -37,7 +38,9 @@ const mundoCelu = tamanoDelMundo('celu');
  *   llegada (`lampara`).
  * - Si nadie scrollea, la mesa da un tirón (useTiron).
  * - Si el teclado lleva el foco a otra estación, la cámara va a buscarla
- *   (useFocoALaVista, con las paradas de useCamara).
+ *   (useFocoALaVista, con las tomas de useCamara).
+ * - Compu y tablet acostada hacen el camino `apaisada`; celular y tablet
+ *   parada, el `vertical`, con varias tomas por estación (camino.ts, ADR 013).
  * - Las estaciones 2 a 6 (tarea 3): su contenido y su hoja que asoma están en
  *   estaciones/ (`contenidos`, por el id de camino.ts).
  * Recursos del castor: Zúko saluda en la llegada (bienvenida), Zúko contento
@@ -54,16 +57,16 @@ export default function Recorrido() {
   const mundo = useRef<HTMLDivElement>(null);
   const llegada = useRef<HTMLElement>(null);
   const lampara = useRef(true);
-  const parada = useCamara(marco, mundo, lampara);
-  useFocoALaVista(mundo, parada);
+  const camara = useCamara(marco, mundo, lampara);
+  useFocoALaVista(mundo, camara);
   useTiron(mundo);
   useProfundidad(llegada, lampara);
 
   const tamano = {
-    '--ancho': mundoCompu.ancho,
-    '--alto': mundoCompu.alto,
-    '--ancho-celu': mundoCelu.ancho,
-    '--alto-celu': mundoCelu.alto,
+    '--mundo-ancho': mundoApaisado.ancho,
+    '--mundo-alto': mundoApaisado.alto,
+    '--mundo-ancho-v': mundoVertical.ancho,
+    '--mundo-alto-v': mundoVertical.alto,
   } as CSSProperties;
 
   return (

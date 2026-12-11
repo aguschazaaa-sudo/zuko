@@ -59,7 +59,7 @@ export default function PediTuDiseno() {
             src={stickers.color[poseSegun.recomienda]}
             alt="Zúko, el castor de Zuco, contento al lado de la hoja de pedido"
             className={styles.zukoImg}
-            sizes="(max-width: 760px) 35vw, 22vw"
+            sizes="(orientation: portrait) 40vw, 22vw"
           />
         </div>
       </div>

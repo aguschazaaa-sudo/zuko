@@ -163,9 +163,9 @@
   aspect-ratio: 160 / 100;
 }
 
-/* En el celular la mesa ya está llena: queda sólo lo marcado en los bordes, y
+/* En vertical la mesa ya está llena: queda sólo lo marcado en los bordes, y
    nada en la franja de abajo (por ahí asoman la E2 y las huellas). */
-@media (max-width: 760px) {
+@media (orientation: portrait) {
   .c1, .c2, .c4, .c5, .c6, .c8, .c9, .c10,
   .g2, .g3, .migas, .soporte, .filamento {
     display: none;

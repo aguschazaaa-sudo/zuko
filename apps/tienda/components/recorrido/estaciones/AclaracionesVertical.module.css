@@ -1,0 +1,98 @@
+/* Estación 5 · Aclaraciones, en vertical (celular y tablet parada, ADR 013).
+   La estación mide 2,7 × 1,2 pantallas y tiene dos tomas (camino.ts): el
+   título y el plano, derechos; después la cámara da un cuarto de vuelta (−90°)
+   y se va a la hoja de especificaciones, que está acostada en la mesa a la
+   derecha del plano. Como la hoja está girada igual que la cámara, en pantalla
+   se lee derecha, y el plano queda arriba, visto de costado: caminaste
+   alrededor del dibujo.
+   - La hoja es la de las cuatro notas juntas (nada de cuatro cards de info,
+     lista negra): un papel con su cinta, como las hojas del recorrido
+     (Hoja.module.css), y adentro cada título en negrita y su texto a
+     continuación. Es la misma que la versión apilada de Aclaraciones.module.css.
+   - Antes de girar, la hoja mide 86 % del ancho de la pantalla: girada, ese
+     ancho es el de la pantalla. Se ubica por su centro, en `cq` (una
+     pantalla), desde la esquina de la estación.
+   - Selectores de más clases que los de la compu: les ganan sin depender del
+     orden del CSS.
+   - Con "reducir movimiento" no aplican: la estación es una pantalla apilada. */
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .titulo.titulo {
+    left: 6cqw;
+    top: 8cqh;
+    padding: clamp(14px, 4cqw, 30px) clamp(22px, 6cqw, 44px);
+  }
+
+  .plano.plano {
+    left: 50cqw;
+    right: auto;
+    top: 57cqh;
+    width: min(82cqw, 52cqh);
+    height: auto;
+    margin: 0;
+    translate: -50% -50%;
+  }
+
+  .notas.notas {
+    position: absolute;
+    left: 117cqw;
+    top: 60cqh;
+    width: 86cqw;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 3cqw, 20px);
+    padding: clamp(24px, 6cqw, 44px) clamp(18px, 5cqw, 38px) clamp(18px, 5cqw, 34px);
+    border-radius: 4px;
+    color: var(--tinta);
+    background: var(--blanco);
+    box-shadow: 3px 5px 4px rgba(23, 59, 55, 0.42);
+    translate: 0 -50%;
+    rotate: -90deg;
+  }
+
+  .notas.notas::before {
+    content: '';
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: clamp(56px, 26%, 150px);
+    height: 26px;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: rgba(237, 197, 91, 0.75);
+  }
+
+  .notas .nota.nota {
+    position: relative;
+    inset: auto;
+    width: auto;
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    rotate: none;
+  }
+
+  /* La cinta de cada nota (el span aria-hidden de Hoja) y su línea guía. */
+  .notas .nota > span[aria-hidden],
+  .notas .nota.nota::after {
+    display: none;
+  }
+
+  .notas .nota h3 {
+    display: inline;
+    font: 800 clamp(16px, 4.3cqw, 23px) / 1.35 var(--font-texto);
+  }
+
+  .notas .nota h3::after {
+    content: ': ';
+  }
+
+  .notas .nota > p {
+    display: inline;
+  }
+
+  .notas .lista {
+    margin-top: 4px;
+  }
+}

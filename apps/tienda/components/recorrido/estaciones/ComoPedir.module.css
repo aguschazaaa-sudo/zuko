@@ -123,8 +123,9 @@
   bottom: 4%;
 }
 
-/* ---- Celular: las tiras una abajo de la otra, corridas de a una ---- */
-@media (max-width: 760px) {
+/* ---- Vertical con "reducir movimiento": una pantalla, las tiras una abajo de la otra ---- */
+/* Con movimiento, vertical es un paso por toma: ComoPedirVertical.module.css. */
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) {
   /* Arriba a la derecha, al lado del título: abajo a la izquierda pasa por
      debajo la hoja que asoma de la estación 5 (camino.ts). */
   .z {

@@ -1,18 +1,19 @@
-/* Una estación del recorrido (ADR 012). Mide lo que el mundo: una pantalla
-   (W × H), así sus % son unidades de pantalla, como en camino.ts. Se ubica en
-   su (x, y) y se gira alrededor de su centro con el giro de su cámara. Lo que
-   hay adentro está en estaciones/ (o es la llegada).
+/* Una estación del recorrido (ADR 012 y 013). Su caja mide lo que dice su
+   `lugar` en camino.ts, en pantallas (el mundo mide una pantalla, así sus %
+   son unidades de pantalla): en la compu, una pantalla; en vertical, varias.
+   Se ubica en su (x, y) y se gira alrededor de su centro. Lo que hay adentro
+   está en estaciones/ (o es la llegada).
    La hoja que asoma es papel blanco cálido con su cinta amarilla, como las
    hojas de las estaciones (estaciones/Hoja.module.css). La sombra es teal
    oscuro, como la de los objetos del taller (sobre teal, la sombra es teal más
    oscuro). */
 .estacion {
   position: absolute;
-  left: calc(var(--x) * 100%);
-  top: calc(var(--y) * 100%);
-  width: 100%;
-  height: 100%;
-  rotate: var(--giro);
+  left: calc(var(--e-x) * 100%);
+  top: calc(var(--e-y) * 100%);
+  width: calc(var(--e-ancho) * 100%);
+  height: calc(var(--e-alto) * 100%);
+  rotate: var(--e-giro);
 }
 
 /* La hoja que asoma hacia la estación anterior (afuera de su caja, a propósito).
@@ -42,20 +43,24 @@
   background: rgba(237, 197, 91, 0.75);
 }
 
-/* ---- Celular: el otro camino, y hojas más anchas ---- */
-@media (max-width: 760px) {
+/* ---- Vertical (celular y tablet parada): el otro camino, y hojas más anchas ---- */
+/* La caja de la estación mide varias pantallas, así la hoja que asoma se
+   ubica y se mide en `cq` (una pantalla: el mundo es el contenedor). */
+@media (orientation: portrait) {
   .estacion {
-    left: calc(var(--xc) * 100%);
-    top: calc(var(--yc) * 100%);
-    rotate: var(--giroc);
+    left: calc(var(--v-x) * 100%);
+    top: calc(var(--v-y) * 100%);
+    width: calc(var(--v-ancho) * 100%);
+    height: calc(var(--v-alto) * 100%);
+    rotate: var(--v-giro);
   }
 
   .asoma {
-    left: calc(var(--axc) * 100%);
-    top: calc(var(--ayc) * 100%);
-    width: 48%;
-    height: 18%;
-    rotate: var(--agc);
+    left: calc(var(--axv) * 100cqw);
+    top: calc(var(--ayv) * 100cqh);
+    width: 48cqw;
+    height: 18cqh;
+    rotate: var(--agv);
   }
 }
 
@@ -63,12 +68,15 @@
 /* Cada estación ocupa una pantalla, derecha y sin giro, una debajo de la otra
    (lo que mide el marco). La hoja que asoma entra desde arriba en
    todas: ahora la anterior está siempre arriba. Baja hasta el 12 % de su
-   estación, como la de la estación 2 en la compu (el contenido cuenta con eso). */
+   estación, como la de la estación 2 en la compu (el contenido cuenta con eso).
+   En vertical, cada estación vuelve a ser una pantalla: su contenido usa la
+   composición apilada de estaciones/ (las de "reducir movimiento"). */
 @media (prefers-reduced-motion: reduce) {
   .estacion {
     position: relative;
     left: auto;
     top: auto;
+    width: auto;
     height: 100svh;
     min-height: 600px;
     rotate: none;
@@ -77,11 +85,13 @@
   .asoma {
     left: 44%;
     top: -18%;
+    width: 22%;
+    height: 30%;
     rotate: 3deg;
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+@media (prefers-reduced-motion: reduce) and (orientation: portrait) {
   .estacion {
     min-height: 640px;
   }
@@ -89,6 +99,8 @@
   .asoma {
     left: -12%;
     top: -10%;
+    width: 48%;
+    height: 18%;
     rotate: -4deg;
   }
 }

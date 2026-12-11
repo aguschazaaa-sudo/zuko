@@ -7,21 +7,27 @@ import Etiquetita from './Etiquetita';
 import Hoja from './Hoja';
 import MesaQueSalta from './MesaQueSalta';
 import { BichoArticulado, Engranaje, Llavero, Maceta, Organizador } from './Impresos';
+import { juntar } from './clases';
 import comun from './comun.module.css';
 import styles from './QueSeImprime.module.css';
+import v from './QueSeImprimeVertical.module.css';
 
 const ID = 'que-se-imprime';
 
 // Cada cosa impresa: su lugar en la grilla, su dibujo y cómo apoya en la mesa.
 // TODO(dato): inventado — qué ejemplos se muestran (llavero, maceta, repuesto,
 // organizador, bicho articulado) y sus nombres.
+// `area`: la clase de su lugar, en la grilla de la compu y en la fila de vertical.
 const cosas = [
-  { area: styles.llavero, nombre: 'Llavero', dibujo: <Llavero />, giro: 12, etiqueta: -5 },
-  { area: styles.maceta, nombre: 'Maceta', dibujo: <Maceta />, giro: -6, etiqueta: 4 },
-  { area: styles.engranaje, nombre: 'Repuesto', dibujo: <Engranaje />, giro: 18, etiqueta: -3 },
-  { area: styles.organizador, nombre: 'Organizador', dibujo: <Organizador />, giro: -3, etiqueta: 5 },
-  { area: styles.bicho, nombre: 'Bicho articulado', dibujo: <BichoArticulado />, giro: 8, etiqueta: -4 },
-];
+  { area: 'llavero', nombre: 'Llavero', dibujo: <Llavero />, giro: 12, etiqueta: -5 },
+  { area: 'maceta', nombre: 'Maceta', dibujo: <Maceta />, giro: -6, etiqueta: 4 },
+  { area: 'engranaje', nombre: 'Repuesto', dibujo: <Engranaje />, giro: 18, etiqueta: -3 },
+  { area: 'organizador', nombre: 'Organizador', dibujo: <Organizador />, giro: -3, etiqueta: 5 },
+  { area: 'bicho', nombre: 'Bicho articulado', dibujo: <BichoArticulado />, giro: 8, etiqueta: -4 },
+] as const;
+
+/** Las clases de la compu y las de vertical (QueSeImprimeVertical), juntas. */
+const de = juntar(styles, v);
 
 /**
  * Estación 2 del recorrido (ADR 012): qué se puede imprimir. La hoja con el
@@ -32,8 +38,8 @@ const cosas = [
  */
 export default function QueSeImprime() {
   return (
-    <MesaQueSalta className={styles.mesa}>
-      <Hoja className={styles.titulo}>
+    <MesaQueSalta className={de('mesa')}>
+      <Hoja className={de('titulo')}>
         <h2 id={idDelTitulo(ID)} className={comun.titulo}>
           ¿Qué se puede imprimir?
         </h2>
@@ -42,9 +48,9 @@ export default function QueSeImprime() {
       </Hoja>
 
       {/* `--i`: el turno de cada cosa en el salto de "zuko" (MesaQueSalta). */}
-      <div className={`${styles.lugar} ${styles.figura}`} style={{ '--i': 0 } as CSSProperties}>
+      <div className={de('lugar', 'figura')} style={{ '--i': 0 } as CSSProperties}>
         <Objeto
-          className={`${styles.cosa} ${styles.cuadrada}`}
+          className={de('cosa', 'cuadrada')}
           alto={0.5}
           giro={-4}
           desde={['0', '-6vh', -10]}
@@ -56,21 +62,21 @@ export default function QueSeImprime() {
               src={vistas.sentado['tres-cuartos']}
               alt="Una figura de Zúko sentado, impresa en 3D"
               className={styles.foto}
-              sizes="(max-width: 760px) 30vw, 14vw"
+              sizes="(orientation: portrait) 60vw, 14vw"
             />
           </span>
         </Objeto>
-        <Etiquetita className={styles.etiqueta} giro={3}>
+        <Etiquetita className={de('etiqueta')} giro={3}>
           Figura
         </Etiquetita>
       </div>
 
       {cosas.map((cosa, i) => (
-        <div key={cosa.nombre} className={`${styles.lugar} ${cosa.area}`} style={{ '--i': i + 1 } as CSSProperties}>
-          <Objeto className={styles.cosa} alto={0.4} giro={cosa.giro} desde={['0', '-6vh', cosa.giro * 2]} demora={0.15 + i * 0.08}>
+        <div key={cosa.nombre} className={de('lugar', cosa.area)} style={{ '--i': i + 1 } as CSSProperties}>
+          <Objeto className={de('cosa')} alto={0.4} giro={cosa.giro} desde={['0', '-6vh', cosa.giro * 2]} demora={0.15 + i * 0.08}>
             {cosa.dibujo}
           </Objeto>
-          <Etiquetita className={styles.etiqueta} giro={cosa.etiqueta}>
+          <Etiquetita className={de('etiqueta')} giro={cosa.etiqueta}>
             {cosa.nombre}
           </Etiquetita>
         </div>

@@ -15,7 +15,7 @@ export default function FiguraApoyada() {
         src={saluda3dTransparente}
         alt="Una figura de Zúko recién impresa en 3D, parada sobre la mesa"
         className={styles.figura}
-        sizes="(max-width: 760px) 46vw, 22vw"
+        sizes="(orientation: portrait) 60vw, 22vw"
         loading="eager"
       />
     </div>

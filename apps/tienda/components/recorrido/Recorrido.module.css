@@ -45,8 +45,8 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(var(--ancho) * 100%);
-  height: calc(var(--alto) * 100%);
+  width: calc(var(--mundo-ancho) * 100%);
+  height: calc(var(--mundo-alto) * 100%);
 }
 
 /* La llegada recorta lo que se le sale: es la mesa del taller, una pantalla. */
@@ -107,14 +107,26 @@
   }
 }
 
-@media (max-width: 760px) {
+/* Acostada y baja (un celular girado, ADR 013): el marco mide la pantalla. Con
+   600 px la mitad de abajo de la mesa (y "Pedir un diseño") quedaba siempre
+   fuera de la vista; así entra todo, salvo el final de la lista de materiales
+   de "Aclaraciones". La compu, de 600 px de alto o más, no cambia. */
+@media (orientation: landscape) and (max-height: 599px) {
   .marco {
-    min-height: 640px;
+    min-height: 0;
+  }
+}
+
+/* Vertical (celular y tablet parada, ADR 013): la plancha del otro camino. El
+   marco baja hasta 520 px: un iPhone SE con las barras de Safari deja ~550. */
+@media (orientation: portrait) {
+  .marco {
+    min-height: 520px;
   }
 
   .plancha {
-    width: calc(var(--ancho-celu) * 100%);
-    height: calc(var(--alto-celu) * 100%);
+    width: calc(var(--mundo-ancho-v) * 100%);
+    height: calc(var(--mundo-alto-v) * 100%);
   }
 }
 

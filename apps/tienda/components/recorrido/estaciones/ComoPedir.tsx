@@ -3,10 +3,15 @@ import { rastroHuellas } from '@/marca';
 import { idDelTitulo } from '../Estacion';
 import Hoja from './Hoja';
 import ZEscondida from './ZEscondida';
+import { juntar } from './clases';
 import comun from './comun.module.css';
 import styles from './ComoPedir.module.css';
+import v from './ComoPedirVertical.module.css';
 
 const ID = 'como-pedir';
+
+/** Las clases de la compu y las de vertical (ComoPedirVertical), juntas. */
+const de = juntar(styles, v);
 
 // Los cuatro pasos. Es un dato qué pide el formulario (qué querés, referencias,
 // tamaño y presupuesto); lo demás está marcado.
@@ -30,26 +35,26 @@ const pasos = [
 export default function ComoPedir() {
   return (
     <>
-      <Hoja className={styles.titulo}>
+      <Hoja className={de('titulo')}>
         <h2 id={idDelTitulo(ID)} className={comun.titulo}>
           Cómo pedir
         </h2>
       </Hoja>
 
-      <ol className={styles.pasos}>
+      <ol className={de('pasos')}>
         {pasos.map((texto, i) => (
-          <li key={texto} className={styles.paso}>
-            <span className={styles.numero} aria-hidden>
+          <li key={texto} className={de('paso')}>
+            <span className={de('numero')} aria-hidden>
               {i + 1}
             </span>
             <p className={comun.texto}>{texto}</p>
-            {i < pasos.length - 1 && <Image src={rastroHuellas} alt="" aria-hidden className={styles.huellas} />}
+            {i < pasos.length - 1 && <Image src={rastroHuellas} alt="" aria-hidden className={de('huellas')} />}
           </li>
         ))}
       </ol>
 
       {/* Easter egg (tarea 4): la Z escondida, en un rincón libre. */}
-      <ZEscondida className={styles.z} />
+      <ZEscondida className={de('z')} />
     </>
   );
 }

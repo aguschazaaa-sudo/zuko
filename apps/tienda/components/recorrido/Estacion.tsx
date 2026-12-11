@@ -18,10 +18,11 @@ type Props = {
 };
 
 /**
- * Una estación del recorrido (ADR 012): una región del tamaño de una pantalla,
- * ubicada en el mundo en su (x, y) y girada con el giro de la cámara que la
- * visita, así se lee derecha cuando la cámara llega. La ubicación sale de
- * camino.ts por variables CSS (compu y celular), así no depende de JS.
+ * Una estación del recorrido (ADR 012 y 013): una caja ubicada en el mundo en
+ * su (x, y), del tamaño de su `lugar` (una pantalla en la compu; varias en
+ * vertical) y girada alrededor de su centro, así se lee derecha cuando la
+ * cámara llega. La ubicación sale de camino.ts por variables CSS (los dos
+ * formatos), así no depende de JS.
  *
  * Las estaciones 2 a 6 llevan además una hoja que se estira hacia la anterior:
  * desde ahí se la ve asomar cortada por el borde de la pantalla, y eso dice que
@@ -33,23 +34,21 @@ type Props = {
  * con su h2 (`idDelTitulo`).
  */
 export default function Estacion({ estacion, orden, className, ref, asoma, children }: Props) {
-  const { compu, celu } = estacion.camara;
+  const { apaisada: a, vertical: v } = estacion.plano;
   const vars = {
-    '--x': compu.x,
-    '--y': compu.y,
-    '--giro': `${compu.giro}deg`,
-    '--xc': celu.x,
-    '--yc': celu.y,
-    '--giroc': `${celu.giro}deg`,
+    '--e-x': a.lugar.x,
+    '--e-y': a.lugar.y,
+    '--e-ancho': a.lugar.ancho,
+    '--e-alto': a.lugar.alto,
+    '--e-giro': `${a.lugar.giro}deg`,
+    '--v-x': v.lugar.x,
+    '--v-y': v.lugar.y,
+    '--v-ancho': v.lugar.ancho,
+    '--v-alto': v.lugar.alto,
+    '--v-giro': `${v.lugar.giro}deg`,
     zIndex: estaciones.length - orden,
-    ...(estacion.asoma && {
-      '--ax': estacion.asoma.compu.x,
-      '--ay': estacion.asoma.compu.y,
-      '--ag': `${estacion.asoma.compu.giro}deg`,
-      '--axc': estacion.asoma.celu.x,
-      '--ayc': estacion.asoma.celu.y,
-      '--agc': `${estacion.asoma.celu.giro}deg`,
-    }),
+    ...(a.asoma && { '--ax': a.asoma.x, '--ay': a.asoma.y, '--ag': `${a.asoma.giro}deg` }),
+    ...(v.asoma && { '--axv': v.asoma.x, '--ayv': v.asoma.y, '--agv': `${v.asoma.giro}deg` }),
   } as CSSProperties;
 
   return (
@@ -60,7 +59,7 @@ export default function Estacion({ estacion, orden, className, ref, asoma, child
       aria-label={orden === 0 ? estacion.nombre : undefined}
       aria-labelledby={orden === 0 ? undefined : idDelTitulo(estacion.id)}
     >
-      {estacion.asoma && (
+      {(a.asoma || v.asoma) && (
         <div className={styles.asoma} aria-hidden>
           {asoma}
         </div>

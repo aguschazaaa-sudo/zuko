@@ -112,7 +112,7 @@
   animation: prende 0.8s ease-out 0.3s backwards;
 }
 
-@media (max-width: 760px) {
+@media (orientation: portrait) {
   .plancha {
     --origen: 20px;
   }

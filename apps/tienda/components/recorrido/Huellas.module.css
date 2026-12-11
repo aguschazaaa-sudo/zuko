@@ -35,18 +35,32 @@
   scale: 1 -1;
 }
 
-.celu {
+.vertical {
   display: none;
 }
 
-@media (max-width: 760px) {
-  .compu {
+/* Vertical (ADR 013): el rastro se corta justo en su punto de llegada (su
+   largo es la distancia, en px de esta pantalla), así las mismas copias
+   alcanzan en una tablet parada y en el celular no se pasan. */
+@media (orientation: portrait) {
+  .apaisada {
     display: none;
   }
 
-  .celu {
-    --alto-huella: 36px;
+  .vertical {
+    --alto-huella: clamp(36px, 4.6cqw, 48px);
     display: flex;
+  }
+}
+
+/* Sin hypot() (Safari < 15.4, Chrome < 120) el rastro sale entero y se pasa de
+   largo; no se rompe nada. */
+@supports (width: hypot(1px, 1px)) {
+  @media (orientation: portrait) {
+    .vertical {
+      width: hypot(calc(var(--dx) * 100cqw), calc(var(--dy) * 100cqh));
+      overflow: clip;
+    }
   }
 }
 

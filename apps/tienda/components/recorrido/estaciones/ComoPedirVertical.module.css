@@ -1,0 +1,78 @@
+/* Estación 4 · Cómo pedir, en vertical (celular y tablet parada, ADR 013).
+   La estación mide 4 × 1,2 pantallas y la cámara la recorre de derecha a
+   izquierda, un paso por toma, bajando apenas (camino.ts): la primera toma
+   tiene el título y el paso 1; cada una de las otras, su paso. Las tiras son
+   las de la compu (ComoPedir.module.css), más grandes, y las huellas de cada
+   tira salen por su borde izquierdo hacia la que sigue.
+   - Ubicaciones por el centro de cada tira, en `cq` (una pantalla), desde la
+     esquina de la estación.
+   - Selectores de más clases que los de la compu: les ganan sin depender del
+     orden del CSS.
+   - La Z escondida, abajo a la izquierda de la última toma: el final del
+     camino, donde no pasa nada más.
+   - Con "reducir movimiento" no aplican: la estación es una pantalla apilada. */
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .titulo.titulo {
+    left: 310cqw;
+    top: 12cqh;
+    padding: clamp(14px, 4cqw, 30px) clamp(22px, 6cqw, 44px);
+  }
+
+  .pasos.pasos {
+    inset: 0;
+    display: block;
+  }
+
+  .pasos .paso {
+    position: absolute;
+    width: 84cqw;
+    gap: clamp(14px, 4cqw, 28px);
+    padding: clamp(24px, 7cqw, 48px) clamp(20px, 5.4cqw, 40px);
+    translate: -50% -50%;
+  }
+
+  .pasos .paso:nth-child(1) {
+    left: 350cqw;
+    top: 52cqh;
+  }
+
+  .pasos .paso:nth-child(2) {
+    left: 250cqw;
+    top: 55cqh;
+  }
+
+  .pasos .paso:nth-child(3) {
+    left: 150cqw;
+    top: 60cqh;
+  }
+
+  .pasos .paso:nth-child(4) {
+    left: 50cqw;
+    top: 65cqh;
+  }
+
+  .pasos .numero {
+    font-size: clamp(56px, 17cqw, 110px);
+  }
+
+  /* Una tira por pantalla: la letra, más grande que la del resto. */
+  .pasos .paso p {
+    font-size: clamp(18px, 5.2cqw, 28px);
+    line-height: 1.3;
+  }
+
+  /* Hacia la tira que sigue, que está a la izquierda y un poco más abajo. */
+  .pasos .paso .huellas.huellas {
+    left: -10cqw;
+    top: 72%;
+    width: 24cqw;
+    rotate: 172deg;
+  }
+
+  .z.z {
+    left: 8cqw;
+    right: auto;
+    top: 92cqh;
+    bottom: auto;
+  }
+}

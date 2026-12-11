@@ -45,8 +45,14 @@
   background: var(--teal-oscuro);
 }
 
-@media (max-width: 760px) {
+/* En vertical va sola (sin etiqueta, FiguraConEtiqueta): un cuadrado del alto
+   de su caja, centrado. La caja es más ancha que alta en el celular y en la
+   tablet parada (ObjetosDeLaMesa.module.css). */
+@media (orientation: portrait) {
   .pie {
-    width: 60%;
+    left: 50%;
+    width: auto;
+    height: 100%;
+    translate: -50% 0;
   }
 }

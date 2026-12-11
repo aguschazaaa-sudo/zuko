@@ -103,18 +103,19 @@
   translate: 8px 6px;
 }
 
-/* ---- Celular: la hoja arriba, Zúko colgado de su borde y la etiqueta abajo ---- */
-/* `pedido` es la caja de la hoja (la hoja va en el flujo), así Zúko se apoya
-   contra su borde de abajo mida lo que mida: a la izquierda, entrando 6 px en
-   el margen de abajo de la hoja (16 px: no toca lo escrito), y a la izquierda
-   de "Ver la tienda". Cuentas a 375 × 812, 390 × 844 y 360 × 640: ~7 px de aire
-   bajo el texto y ~10 px hasta la etiqueta. */
-@media (max-width: 760px) {
+/* ---- Vertical (celular y tablet parada): la hoja arriba, Zúko debajo y la etiqueta al costado ---- */
+/* El cierre es una pantalla también en vertical (camino.ts, ADR 013), con y
+   sin movimiento. `pedido` es la caja de la hoja (la hoja va en el flujo), así
+   Zúko se apoya contra su borde de abajo mida lo que mida, a la izquierda; la
+   etiqueta "Ver la tienda" cuelga más abajo, a la derecha, y entre las tres
+   ocupan la pantalla (antes quedaba un hueco al medio). Todo crece con el
+   ancho, del celular a la tablet parada. */
+@media (orientation: portrait) {
   .pedido {
     position: absolute;
     left: 5%;
     right: 5%;
-    top: 5%;
+    top: 8%;
     display: block;
   }
 
@@ -124,36 +125,36 @@
     top: auto;
     bottom: auto;
     width: auto;
-    gap: 10px;
-    padding: 22px 18px 16px;
+    gap: clamp(10px, 3cqw, 22px);
+    padding: clamp(22px, 6cqw, 44px) clamp(18px, 5cqw, 40px) clamp(16px, 4.4cqw, 32px);
     rotate: -1deg;
   }
 
   .campos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 14px;
+    gap: clamp(12px, 3.4cqw, 24px) clamp(14px, 3.6cqw, 28px);
     margin: 4px 0;
   }
 
   .campo {
-    font-size: 14px;
+    font-size: clamp(14px, 3.9cqw, 21px);
   }
 
   .pastilla {
-    font-size: 15px;
+    font-size: clamp(15px, 4.3cqw, 22px);
   }
 
   .etiqueta {
-    right: 5%;
-    top: auto;
-    bottom: 4%;
-    width: 50%;
+    right: 6%;
+    top: 61%;
+    bottom: auto;
+    width: min(50%, 30cqh);
   }
 
   .zuko {
-    left: 1%;
-    top: calc(100% - 6px);
+    left: 3%;
+    top: calc(100% + 1cqh);
     bottom: auto;
-    width: 38%;
+    width: min(40%, 24cqh);
   }
 }

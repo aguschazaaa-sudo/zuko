@@ -101,11 +101,14 @@
   aspect-ratio: 300 / 24;
 }
 
-/* ---- En el celular la mesa se lee de arriba hacia abajo ---- */
+/* ---- En vertical (celular y tablet parada) la mesa se lee de arriba hacia abajo ---- */
 /* La llegada deja libre la franja de abajo, para que se note que hay más: la
    hoja es más corta y Zúko, más chico, se para más arriba. Por esa franja
-   asoman la hoja de la E2 y las huellas, que salen de sus patas (camino.ts). */
-@media (max-width: 760px) {
+   asoman la hoja de la E2 y las huellas, que salen de sus patas (camino.ts).
+   La figura va sola y al medio (ADR 013: la etiqueta de la tienda queda para
+   el cierre); su caja es más ancha que alta en todo vertical, así la figura,
+   un cuadrado del alto de la caja, entra (FiguraApoyada). */
+@media (orientation: portrait) {
   .ficha {
     left: 4%;
     top: 2.5%;
@@ -119,17 +122,17 @@
   }
 
   .figura {
-    left: 2%;
-    top: 29%;
-    width: 96%;
-    height: 31%;
+    left: 12%;
+    top: 25%;
+    width: 76%;
+    height: 33%;
   }
 
   .hoja {
     left: 6%;
-    top: 61.5%;
+    top: 60%;
     width: 58%;
-    height: 30%;
+    height: 31%;
   }
 
   .zuko {

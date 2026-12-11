@@ -1,0 +1,76 @@
+/* Estación 2 · ¿Qué se puede imprimir?, en vertical (celular y tablet parada,
+   ADR 013): una fila de tres pantallas. La estación mide 3 × 1 pantallas y la
+   cámara la recorre de costado (camino.ts): en la primera toma, el título y la
+   figura; en la segunda, el llavero y la maceta; en la tercera, el repuesto,
+   el organizador y el bicho. Cada cosa, mucho más grande que en la grilla de
+   la compu. Por abajo pasan las huellas, a lo largo de la fila.
+   - Todo se ubica por su centro, en `cq` (una pantalla: el mundo es el
+     contenedor), desde la esquina de la estación.
+   - Estas clases van además de las de QueSeImprime.module.css; cuelgan de
+     `.mesa` (dos clases), así le ganan a la grilla de la compu sin depender
+     del orden del CSS.
+   - Con "reducir movimiento" no aplican: la estación es una pantalla apilada
+     (QueSeImprime.module.css). */
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .mesa.mesa {
+    inset: 0;
+    display: block;
+  }
+
+  .mesa .titulo {
+    position: absolute;
+    left: 6cqw;
+    top: 8cqh;
+    width: 88cqw;
+    max-width: none;
+    padding: clamp(16px, 4.6cqw, 34px) clamp(18px, 5cqw, 38px);
+    rotate: -1.5deg;
+  }
+
+  .mesa .lugar {
+    position: absolute;
+    width: min(58cqw, 40cqh);
+    height: min(34cqh, 62cqw);
+    translate: -50% -50%;
+  }
+
+  .mesa .figura {
+    left: 50cqw;
+    top: 61cqh;
+    width: min(80cqw, 50cqh);
+    height: min(44cqh, 74cqw);
+  }
+
+  .mesa .llavero {
+    left: 132cqw;
+    top: 30cqh;
+  }
+
+  .mesa .maceta {
+    left: 168cqw;
+    top: 66cqh;
+  }
+
+  .mesa .engranaje {
+    left: 230cqw;
+    top: 25cqh;
+  }
+
+  .mesa .organizador {
+    left: 270cqw;
+    top: 52cqh;
+  }
+
+  .mesa .bicho {
+    left: 232cqw;
+    top: 78cqh;
+  }
+
+  .mesa .cosa {
+    bottom: 22%;
+  }
+
+  .mesa .etiqueta {
+    bottom: 2%;
+  }
+}

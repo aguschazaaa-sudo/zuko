@@ -11,6 +11,9 @@ import styles from './FiguraConEtiqueta.module.css';
  * (polígono, agujero crema, hilo marrón curvo; se hamaca con el hover) y es
  * entera un enlace a /tienda, con la pastilla "Ver la tienda".
  * La figura y sus sombras (la de contacto y la larga) están en FiguraApoyada.
+ * En pantallas paradas (celular y tablet parada) la etiqueta y su hilo no se
+ * muestran, con o sin movimiento: "Ver la tienda" queda en el cierre del
+ * recorrido (ADR 013).
  */
 export default function FiguraConEtiqueta() {
   return (

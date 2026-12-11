@@ -2,10 +2,15 @@ import Boceto from '@/components/taller/Boceto';
 import { idDelTitulo } from '../Estacion';
 import Archivo from './Archivo';
 import Hoja from './Hoja';
+import { juntar } from './clases';
 import comun from './comun.module.css';
 import styles from './ExisteODisena.module.css';
+import v from './ExisteODisenaVertical.module.css';
 
 const ID = 'existe-o-se-disena';
+
+/** Las clases de la compu y las de vertical (ExisteODisenaVertical), juntas. */
+const de = juntar(styles, v);
 
 /**
  * Estación 3 del recorrido (ADR 012): ¿ya existe o hay que diseñarlo? Dos
@@ -19,13 +24,13 @@ const ID = 'existe-o-se-disena';
 export default function ExisteODisena() {
   return (
     <>
-      <Hoja className={styles.titulo}>
+      <Hoja className={de('titulo')}>
         <h2 id={idDelTitulo(ID)} className={comun.titulo}>
           ¿Ya existe o hay que diseñarlo?
         </h2>
       </Hoja>
 
-      <Hoja className={`${styles.camino} ${styles.existe}`} cinta="esquinas">
+      <Hoja className={de('camino', 'existe')} cinta="esquinas">
         <h3 className={comun.subtitulo}>Ya existe</h3>
         {/* TODO(dato): inventado — los tres sitios nombrados. */}
         <p className={comun.texto}>
@@ -34,15 +39,15 @@ export default function ExisteODisena() {
         {/* El link y el archivo son un ejemplo dibujado: no se cliquean. */}
         {/* TODO(dato): inventado — el link y el nombre del archivo de ejemplo. */}
         <div className={styles.ejemplo} aria-hidden>
-          <span className={styles.link}>makerworld.com/…/maceta-hexagonal</span>
-          <Archivo className={styles.archivo} />
-          <span className={styles.nombreArchivo}>maceta-hexagonal.3mf</span>
+          <span className={de('link')}>makerworld.com/…/maceta-hexagonal</span>
+          <Archivo className={de('archivo')} />
+          <span className={de('nombreArchivo')}>maceta-hexagonal.3mf</span>
         </div>
         {/* TODO(dato): inventado — que se imprime sólo si la licencia del archivo lo permite. */}
         <p className={`${comun.chico} ${styles.pie}`}>Si su licencia lo permite.</p>
       </Hoja>
 
-      <Hoja className={`${styles.camino} ${styles.disena}`} cinta="esquinas">
+      <Hoja className={de('camino', 'disena')} cinta="esquinas">
         <h3 className={comun.subtitulo}>Lo diseñamos</h3>
         {/* TODO(dato): inventado — "de un dibujo, unas fotos o una idea" (el formulario pide referencias). */}
         <p className={comun.texto}>Si no existe, lo diseñamos con vos: de un dibujo, unas fotos o una idea.</p>

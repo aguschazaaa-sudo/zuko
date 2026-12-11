@@ -91,14 +91,15 @@
   list-style: none;
 }
 
-/* ---- Celular: el plano arriba y, debajo, una sola hoja de especificaciones ---- */
+/* ---- Vertical con "reducir movimiento": una pantalla, el plano arriba y, debajo, una sola hoja ---- */
+/* Con movimiento, la cámara gira alrededor del plano: AclaracionesVertical.module.css. */
 /* Las cuatro notas se juntan en una hoja (nada de cuatro cards de info, lista
    negra): un papel con su cinta, como las hojas del recorrido (Hoja.module.css),
    y adentro la lista escrita al costado del plano, cada título en negrita y su
    texto a continuación. Cada nota pierde su papel, su cinta y su línea guía.
    Cuentas a 360 × 640: ~315 px de alto, en los ~360 que quedan bajo el plano
    (a 375 × 812 y 390 × 844 sobran más de 100). */
-@media (max-width: 760px) {
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) {
   .titulo {
     left: 5%;
     top: 4%;

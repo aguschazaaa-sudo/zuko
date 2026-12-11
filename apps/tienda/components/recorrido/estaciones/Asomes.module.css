@@ -124,8 +124,8 @@
   stroke-linejoin: round;
 }
 
-/* En el celular la hoja es más ancha y más baja: menos aire arriba. */
-@media (max-width: 760px) {
+/* En vertical (celular y tablet parada) la hoja es más ancha y más baja: menos aire arriba. */
+@media (orientation: portrait) {
   .papel {
     gap: 0.3em;
     padding: 9% 8% 6%;

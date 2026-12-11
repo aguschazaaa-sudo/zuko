@@ -1,10 +1,15 @@
 import { idDelTitulo } from '../Estacion';
 import Hoja from './Hoja';
 import Plano from './Plano';
+import { juntar } from './clases';
 import comun from './comun.module.css';
 import styles from './Aclaraciones.module.css';
+import v from './AclaracionesVertical.module.css';
 
 const ID = 'aclaraciones';
+
+/** Las clases de la compu y las de vertical (AclaracionesVertical), juntas. */
+const de = juntar(styles, v);
 
 // Los materiales. Que no se limitan al PLA es un dato; cuáles ofrecen, no.
 // TODO(dato): inventado — PLA, PETG, TPU y ASA, y para qué sirve cada uno.
@@ -26,24 +31,24 @@ const materiales = [
 export default function Aclaraciones() {
   return (
     <>
-      <Hoja className={styles.titulo}>
+      <Hoja className={de('titulo')}>
         <h2 id={idDelTitulo(ID)} className={comun.titulo}>
           Aclaraciones
         </h2>
       </Hoja>
 
-      <Plano className={styles.plano} />
+      <Plano className={de('plano')} />
 
-      <div className={styles.notas}>
-        <Hoja className={`${styles.nota} ${styles.izquierda} ${styles.tamano}`}>
+      <div className={de('notas')}>
+        <Hoja className={de('nota', 'izquierda', 'tamano')}>
           <h3 className={comun.subtitulo}>Tamaño</h3>
           {/* TODO(dato): inventado — de 3 a 20 cm, y lo más grande en partes. */}
           <p className={comun.texto}>De 3 a 20 cm de alto. Más grande, en partes.</p>
         </Hoja>
 
-        <Hoja className={`${styles.nota} ${styles.izquierda} ${styles.materiales}`}>
+        <Hoja className={de('nota', 'izquierda', 'materiales')}>
           <h3 className={comun.subtitulo}>Materiales</h3>
-          <ul className={styles.lista}>
+          <ul className={de('lista')}>
             {materiales.map(([nombre, para]) => (
               <li key={nombre} className={comun.texto}>
                 <b>{nombre}:</b> {para}
@@ -52,13 +57,13 @@ export default function Aclaraciones() {
           </ul>
         </Hoja>
 
-        <Hoja className={`${styles.nota} ${styles.derecha} ${styles.colores}`}>
+        <Hoja className={de('nota', 'derecha', 'colores')}>
           <h3 className={comun.subtitulo}>Colores</h3>
           {/* TODO(dato): inventado — un color por pieza; varios, a consultar. */}
           <p className={comun.texto}>Un color por pieza. ¿Querés varios? Consultanos.</p>
         </Hoja>
 
-        <Hoja className={`${styles.nota} ${styles.derecha} ${styles.plazos}`}>
+        <Hoja className={de('nota', 'derecha', 'plazos')}>
           <h3 className={comun.subtitulo}>Plazos</h3>
           {/* TODO(dato): inventado — unos días para diseñar; de horas a un par de días para imprimir. */}
           <p className={comun.texto}>Diseñar lleva unos días. Imprimir, de horas a un par de días.</p>

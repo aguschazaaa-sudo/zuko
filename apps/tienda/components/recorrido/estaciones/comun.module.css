@@ -32,17 +32,40 @@
   color: var(--tinta);
 }
 
-@media (max-width: 760px) {
+/* Vertical (celular y tablet parada, ADR 013): una idea por toma, así la
+   letra es más grande que en la compu y crece con el ancho hasta la tablet. */
+@media (orientation: portrait) {
   .titulo {
-    font-size: clamp(26px, 7.4cqw, 34px);
+    font-size: clamp(30px, 9cqw, 60px);
   }
 
   .subtitulo {
-    font-size: clamp(19px, 5.4cqw, 24px);
+    font-size: clamp(22px, 6.4cqw, 38px);
   }
 
   .texto {
-    font-size: 15px;
+    font-size: clamp(16px, 4.3cqw, 23px);
+  }
+
+  .chico {
+    font-size: clamp(14px, 3.7cqw, 19px);
+  }
+}
+
+/* Vertical con "reducir movimiento": cada estación vuelve a ser una pantalla
+   con todo adentro (la composición apilada de cada estación), y la letra, la
+   del celular del ADR 012. */
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) {
+  .titulo {
+    font-size: clamp(26px, 7.4cqw, 44px);
+  }
+
+  .subtitulo {
+    font-size: clamp(19px, 5.4cqw, 30px);
+  }
+
+  .texto {
+    font-size: clamp(15px, 3.4cqw, 19px);
   }
 
   .chico {
@@ -50,8 +73,8 @@
   }
 }
 
-/* Celulares bajos (360 × 640): un punto menos, sin bajar de 14. */
-@media (max-width: 760px) and (max-height: 700px) {
+/* Celulares bajos (360 × 640) apilados: un punto menos, sin bajar de 14. */
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) and (max-height: 700px) {
   .texto {
     font-size: 14px;
   }

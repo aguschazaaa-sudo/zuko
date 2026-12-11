@@ -1,0 +1,52 @@
+/* Estación 3 · ¿Ya existe o hay que diseñarlo?, en vertical (celular y tablet
+   parada, ADR 013). La estación mide 2,2 × 2 pantallas y tiene tres tomas
+   (camino.ts): el título arriba, con las huellas que llegan y se abren en dos;
+   después la cámara baja en diagonal a "Ya existe" (girada −5°) y cruza a "Lo
+   diseñamos" (girada 5°). Cada hoja ocupa su pantalla entera.
+   - Ubicaciones en `cq` (una pantalla), desde la esquina de la estación. Cada
+     hoja va girada como su toma más 2° propios, así en pantalla queda apenas
+     inclinada, como las hojas de la compu (−2° y 2°).
+   - Clases dobles: le ganan a las de la compu (ExisteODisena.module.css) sin
+     depender del orden del CSS.
+   - Con "reducir movimiento" no aplican: la estación es una pantalla apilada. */
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  .titulo.titulo {
+    left: 78cqw;
+    right: auto;
+    top: 12cqh;
+    width: 84cqw;
+    max-width: none;
+    margin: 0;
+    padding: clamp(18px, 5cqw, 36px);
+  }
+
+  .camino.camino {
+    bottom: auto;
+    width: 84cqw;
+    gap: clamp(12px, 3cqw, 22px);
+    padding: clamp(26px, 6.4cqw, 46px) clamp(20px, 5.4cqw, 40px) clamp(18px, 4.6cqw, 34px);
+  }
+
+  .existe.existe {
+    left: 13cqw;
+    top: 100cqh;
+    rotate: -7deg;
+  }
+
+  .disena.disena {
+    left: 118cqw;
+    right: auto;
+    top: 104cqh;
+    height: 70cqh;
+    rotate: 7deg;
+  }
+
+  .archivo.archivo {
+    height: clamp(64px, 10cqh, 120px);
+  }
+
+  .link.link,
+  .nombreArchivo.nombreArchivo {
+    font-size: clamp(14px, 3.7cqw, 20px);
+  }
+}

@@ -82,8 +82,13 @@
   rotate: 90deg;
 }
 
-@media (max-width: 760px) {
+/* Vertical: crece con el ancho, del celular a la tablet parada. */
+@media (orientation: portrait) {
   .titulo {
-    font-size: clamp(15px, 4.2vw, 18px);
+    font-size: clamp(15px, 4.2vw, 28px);
+  }
+
+  .boton {
+    font-size: clamp(15px, 2.6vw, 20px);
   }
 }

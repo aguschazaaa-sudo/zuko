@@ -126,22 +126,14 @@
   }
 }
 
-@media (max-width: 760px) {
+/* En vertical (celular y tablet parada, ADR 013) la etiqueta no va: la
+   llegada respira y "Ver la tienda" queda en el cierre del recorrido. La
+   figura sola se centra (FiguraApoyada). */
+@media (orientation: portrait) {
   .etiqueta,
-  .sombraEtiqueta {
-    left: 51%;
-    width: 45%;
-  }
-
+  .sombraEtiqueta,
   .hilo {
-    left: 44%;
-    width: 34%;
-    height: 44%;
-  }
-
-  .carton {
-    gap: 5px;
-    padding: 30% 8% 10%;
+    display: none;
   }
 }
 

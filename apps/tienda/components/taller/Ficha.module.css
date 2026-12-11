@@ -43,12 +43,13 @@
   color: var(--tinta);
 }
 
-@media (max-width: 760px) {
+/* Vertical: crece con el ancho, del celular a la tablet parada. */
+@media (orientation: portrait) {
   .titulo {
-    font-size: clamp(28px, 8.4vw, 36px);
+    font-size: clamp(28px, 8.4vw, 60px);
   }
 
   .bajada {
-    font-size: 14px;
+    font-size: clamp(14px, 3.4vw, 20px);
   }
 }

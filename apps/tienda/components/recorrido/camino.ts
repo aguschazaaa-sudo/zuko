@@ -1,156 +1,181 @@
 /**
- * El camino del recorrido del taller (ADR 012): por dónde pasa la cámara. Datos
- * puros: los leen la cámara (useCamara), las estaciones y las huellas.
+ * El camino del recorrido del taller (ADR 012, con el ADR 013): dónde está cada
+ * estación en el mundo y por dónde pasa la cámara. Datos puros: los leen la
+ * cámara (useCamara), las estaciones, las huellas y el foco del teclado.
  *
  * Unidades de pantalla: x en anchos (W) y y en altos (H) de la ventana, desde
- * la esquina de arriba a la izquierda del mundo. Una estación mide una pantalla
- * y su (x, y) es su esquina de arriba a la izquierda; `giro` es el de la cámara
- * que la visita, en grados (la estación se dibuja girada igual, así se lee
- * derecha cuando la cámara llega).
+ * la esquina de arriba a la izquierda del mundo.
  *
- * Compu y celular tienen caminos distintos; el corte es el del resto del taller.
- * En el celular, el zigzag va corrido a la derecha de lo propuesto (E4 0,6, E5
- * 0,15, E6 0,3): con E5 en x negativa la cámara veía a la izquierda de la
- * plancha, y la plancha arranca en la llegada para que sus reglas queden donde
- * están en la mesa usada. Medido con un script descartable a 375 × 812, 360 ×
- * 640, 390 × 844 y 414 × 896: la cámara nunca sale de la plancha.
+ * ## Dos formatos, por la forma de la pantalla (ADR 013)
+ * - `apaisada` (más ancha que alta): compu, notebook, tablet acostada. Es el
+ *   camino del ADR 012, con los mismos números: cada estación mide una pantalla
+ *   y la cámara la visita en una sola toma.
+ * - `vertical` (más alta que ancha): celular y tablet parada. Cada estación es
+ *   un pedazo de mesa de varias pantallas y la cámara la recorre en varias
+ *   tomas, una idea por pantalla: de costado por la fila de cosas impresas, se
+ *   abre en dos hacia "Ya existe" y "Lo diseñamos", camina de paso en paso
+ *   hacia la izquierda y da un cuarto de vuelta alrededor del plano.
+ * El corte es `(orientation: portrait)`, no un ancho: una tablet parada tiene
+ * la forma de un celular, no la de una compu.
+ *
+ * ## Estación y tomas
+ * - `lugar`: la caja de la estación en el mundo (esquina de arriba a la
+ *   izquierda, ancho y alto en pantallas) y su giro, alrededor de su centro.
+ * - `tomas`: dónde se queda quieta la cámara, por el **centro** de la pantalla,
+ *   en coordenadas de la estación (desde la esquina de su caja) y con su giro
+ *   propio, que se suma al de la estación. Lo que se lee en una toma girada se
+ *   dibuja girado igual (en el CSS de la estación), así queda derecho.
+ * - Una estación girada sólo tiene tomas en su centro (el giro de la caja y
+ *   el de la cámara coinciden); las de varias tomas van derechas y giran la
+ *   cámara toma por toma. Así la cuenta no depende de la forma de la pantalla.
  */
 
-export const CORTE_CELU = '(max-width: 760px)';
+/** La pantalla parada: celular y tablet parada (ADR 013). */
+export const VERTICAL = '(orientation: portrait)';
 
-export type Modo = 'compu' | 'celu';
+export type Formato = 'apaisada' | 'vertical';
 
-/** Dónde está la cámara: (x, y) de la esquina de la pantalla y su giro. */
-type Camara = { x: number; y: number; giro: number };
+export const formatos: Formato[] = ['apaisada', 'vertical'];
 
-/** La pieza que asoma hacia la estación anterior: su esquina y su giro, en la estación. */
+/**
+ * Cómo llega la cámara a una toma desde la anterior.
+ * - `recto`: sólo vertical, sin zoom y al mismo ritmo que el dedo (parece
+ *   scroll normal).
+ * - `paneo`: de costado (o en diagonal), sin zoom y a ritmo parejo, como
+ *   deslizar la mirada por la mesa.
+ * - `vuelo`: gira, se aleja y vuelve a 1 al llegar.
+ */
+export type Llegada = 'recto' | 'paneo' | 'vuelo';
+
+type Lugar = { x: number; y: number; giro: number; ancho: number; alto: number };
+
+type Toma = { x: number; y: number; giro: number; llegada: Llegada };
+
+/**
+ * La hoja que asoma hacia la estación anterior: su esquina (en pantallas,
+ * desde la esquina de la caja de la estación) y su giro.
+ */
 type Asoma = { x: number; y: number; giro: number };
+
+type Plano = { lugar: Lugar; tomas: Toma[]; asoma?: Asoma };
 
 export type Estacion = {
   id: string;
   /** Su título: el h2 de la estación (estaciones/), o el nombre de la llegada. */
   nombre: string;
-  /**
-   * Cómo llega la cámara desde la anterior. `recto`: sólo vertical, sin zoom y
-   * al mismo ritmo que el dedo (parece scroll normal). `vuelo`: gira, se aleja
-   * y vuelve a 1 al llegar.
-   */
-  llegada: 'recto' | 'vuelo';
-  camara: Record<Modo, Camara>;
-  asoma?: Record<Modo, Asoma>;
+  plano: Record<Formato, Plano>;
 };
+
+/** Una estación del ADR 012: una pantalla, una toma en su centro. */
+function pantalla(x: number, y: number, giro: number, llegada: Llegada, asoma?: Asoma): Plano {
+  return { lugar: { x, y, giro, ancho: 1, alto: 1 }, tomas: [{ x: 0.5, y: 0.5, giro: 0, llegada }], asoma };
+}
 
 export const estaciones: Estacion[] = [
   {
     id: 'llegada',
     nombre: 'La mesa del taller',
-    llegada: 'recto',
-    camara: { compu: { x: 0, y: 0, giro: 0 }, celu: { x: 0, y: 0, giro: 0 } },
+    plano: {
+      apaisada: pantalla(0, 0, 0, 'recto'),
+      vertical: pantalla(0, 0, 0, 'recto'),
+    },
   },
   {
+    // Vertical: una fila de tres pantallas. La primera, derecho desde la
+    // llegada (el título y la figura); las otras dos, de costado (las cosas
+    // impresas, de a dos o tres).
     id: 'que-se-imprime',
     nombre: '¿Qué se puede imprimir?',
-    llegada: 'recto',
-    camara: { compu: { x: 0, y: 1.1, giro: 0 }, celu: { x: 0, y: 1.05, giro: 0 } },
-    // En el celular asoma por la franja de abajo de la llegada, entre la hoja y
-    // las huellas (tarea 2: medido, 63 a 81 px a la vista).
-    asoma: { compu: { x: 0.44, y: -0.18, giro: 3 }, celu: { x: 0.14, y: -0.155, giro: 3 } },
+    plano: {
+      apaisada: pantalla(0, 1.1, 0, 'recto', { x: 0.44, y: -0.18, giro: 3 }),
+      vertical: {
+        lugar: { x: 0, y: 1.05, giro: 0, ancho: 3, alto: 1 },
+        tomas: [
+          { x: 0.5, y: 0.5, giro: 0, llegada: 'recto' },
+          { x: 1.5, y: 0.5, giro: 0, llegada: 'paneo' },
+          { x: 2.5, y: 0.5, giro: 0, llegada: 'paneo' },
+        ],
+        // Asoma por la franja de abajo de la llegada, entre la hoja y las huellas.
+        asoma: { x: 0.14, y: -0.155, giro: 3 },
+      },
+    },
   },
   {
+    // Vertical: el título arriba, donde el camino se abre en dos; después la
+    // cámara baja en diagonal a "Ya existe" y cruza a "Lo diseñamos".
     id: 'existe-o-se-disena',
     nombre: '¿Ya existe o hay que diseñarlo?',
-    llegada: 'recto',
-    camara: { compu: { x: 0, y: 2.2, giro: 0 }, celu: { x: 0, y: 2.1, giro: 0 } },
-    asoma: { compu: { x: 0.12, y: -0.18, giro: -4 }, celu: { x: 0.55, y: -0.15, giro: 3 } },
+    plano: {
+      apaisada: pantalla(0, 2.2, 0, 'recto', { x: 0.12, y: -0.18, giro: -4 }),
+      vertical: {
+        lugar: { x: 1.3, y: 2.2, giro: 0, ancho: 2.2, alto: 2 },
+        tomas: [
+          { x: 1.2, y: 0.5, giro: 0, llegada: 'vuelo' },
+          { x: 0.55, y: 1.18, giro: -5, llegada: 'vuelo' },
+          { x: 1.6, y: 1.42, giro: 5, llegada: 'vuelo' },
+        ],
+        // Asoma por abajo de la última toma de la fila de la E2.
+        asoma: { x: 1.0, y: -0.22, giro: 3 },
+      },
+    },
   },
   {
+    // Vertical: cuatro pantallas de costado; la cámara entra por la derecha
+    // (el título y el paso 1) y camina hacia la izquierda, un paso por toma,
+    // bajando apenas.
     id: 'como-pedir',
     nombre: 'Cómo pedir',
-    llegada: 'vuelo',
-    camara: { compu: { x: 1.25, y: 2.6, giro: -8 }, celu: { x: 0.6, y: 3.2, giro: 6 } },
-    asoma: { compu: { x: -0.3, y: 0.05, giro: 5 }, celu: { x: 0, y: -0.2, giro: -3 } },
+    plano: {
+      apaisada: pantalla(1.25, 2.6, -8, 'vuelo', { x: -0.3, y: 0.05, giro: 5 }),
+      vertical: {
+        // Corrida 0,25 a la derecha (igual que Aclaraciones y el cierre): con
+        // la cámara alejada en x 0,5, se veía la izquierda de la plancha.
+        lugar: { x: 0.25, y: 4.35, giro: 0, ancho: 4, alto: 1.2 },
+        tomas: [
+          { x: 3.5, y: 0.5, giro: 0, llegada: 'vuelo' },
+          { x: 2.5, y: 0.55, giro: 0, llegada: 'paneo' },
+          { x: 1.5, y: 0.6, giro: 0, llegada: 'paneo' },
+          { x: 0.5, y: 0.65, giro: 0, llegada: 'paneo' },
+        ],
+        // Asoma por abajo de "Lo diseñamos" (que se ve girado 5°).
+        asoma: { x: 2.45, y: -0.33, giro: -3 },
+      },
+    },
   },
   {
-    // La sorpresa: se scrollea hacia abajo y la cámara sube.
+    // La sorpresa de la compu: se scrollea hacia abajo y la cámara sube.
+    // Vertical: el plano derecho, y después la cámara da un cuarto de vuelta
+    // y se va a la hoja de especificaciones, que está acostada en la mesa.
     id: 'aclaraciones',
     nombre: 'Aclaraciones',
-    llegada: 'vuelo',
-    camara: { compu: { x: 2.4, y: 2.0, giro: 6 }, celu: { x: 0.15, y: 4.3, giro: -5 } },
-    asoma: { compu: { x: -0.27, y: 0.68, giro: -6 }, celu: { x: 0.4, y: -0.2, giro: 4 } },
+    plano: {
+      apaisada: pantalla(2.4, 2.0, 6, 'vuelo', { x: -0.27, y: 0.68, giro: -6 }),
+      vertical: {
+        lugar: { x: 0.25, y: 5.65, giro: 0, ancho: 2.7, alto: 1.2 },
+        tomas: [
+          { x: 0.5, y: 0.5, giro: 0, llegada: 'vuelo' },
+          { x: 1.6, y: 0.6, giro: -90, llegada: 'vuelo' },
+        ],
+        // Asoma por abajo del último paso de "Cómo pedir".
+        asoma: { x: 0.4, y: -0.22, giro: 4 },
+      },
+    },
   },
   {
+    // Vertical: la cámara vuelve a quedar derecha para el cierre.
     id: 'pedi-tu-diseno',
     nombre: 'Pedí tu diseño',
-    llegada: 'vuelo',
-    camara: { compu: { x: 2.6, y: 3.3, giro: 0 }, celu: { x: 0.3, y: 5.4, giro: 0 } },
-    asoma: { compu: { x: 0.5, y: -0.4, giro: 4 }, celu: { x: 0.1, y: -0.2, giro: -3 } },
-  },
-];
-
-/** El zoom más lejano de un vuelo, a mitad de camino. Nunca más de 1. */
-export const zoomMinimo: Record<Modo, number> = { compu: 0.82, celu: 0.92 };
-
-/** Cuánto se scrollea por vuelo, en altos de pantalla. Los tramos rectos van 1 a 1. */
-export const scrollPorVuelo: Record<Modo, number> = { compu: 1, celu: 0.9 };
-
-/**
- * Cuánto mide la plancha, en pantallas: arranca en la esquina de la llegada y
- * pasa la última estación por un margen que cubre lo que la cámara ve cuando se
- * aleja y gira (medido: sobra al menos media pantalla).
- */
-export function tamanoDelMundo(modo: Modo) {
-  const margen = 0.7;
-  const camaras = estaciones.map((e) => e.camara[modo]);
-  return {
-    ancho: Math.max(...camaras.map((c) => c.x)) + 1 + margen,
-    alto: Math.max(...camaras.map((c) => c.y)) + 1 + margen,
-  };
-}
-
-/** Un rastro de huellas de una estación a la próxima, en unidades del mundo. */
-type Rastro = { desde: [number, number]; hacia: [number, number]; copias: number };
-
-/**
- * Un rastro por tramo (huella = avanzar): sale del borde de una estación y va
- * hacia la próxima. `copias`: cuántas veces va el rastro de `@/marca` (5
- * huellas cada una), medido a 1440 × 900 y 375 × 812. Los objetos de las
- * estaciones las pisan (van encima). En la E3 el camino se abre en dos: dos
- * rastros cortos más, uno hacia cada hoja ("Ya existe" y "Lo diseñamos").
- */
-export const rastros: Record<Modo, Rastro>[] = [
-  {
-    // Sale de al lado de Zúko, en la llegada, y se va por el borde de abajo. En
-    // el celular sale de sus patas y se mete debajo de la hoja de la E2: se ven
-    // 3 o 4 pisadas (tarea 2, medido a 375 × 812, 390 × 844 y 360 × 640).
-    compu: { desde: [0.74, 0.93], hacia: [0.7, 1.45], copias: 3 },
-    celu: { desde: [0.82, 0.885], hacia: [0.45, 1.3], copias: 3 },
-  },
-  {
-    compu: { desde: [0.6, 1.85], hacia: [0.55, 2.55], copias: 4 },
-    celu: { desde: [0.55, 1.68], hacia: [0.5, 2.48], copias: 5 },
-  },
-  // La bifurcación de la E3 (tarea 3): donde llega el rastro de arriba, una rama
-  // va a la hoja de la izquierda y otra a la de la derecha, y se meten debajo.
-  // En unidades del mundo: la E3 está en (0, 2,2) en la compu y (0, 2,1) en el
-  // celular, sin giro. Calculado, no medido en pantalla.
-  {
-    compu: { desde: [0.53, 2.57], hacia: [0.42, 2.7], copias: 1 },
-    celu: { desde: [0.47, 2.45], hacia: [0.3, 2.52], copias: 1 },
-  },
-  {
-    compu: { desde: [0.57, 2.57], hacia: [0.6, 2.7], copias: 1 },
-    celu: { desde: [0.53, 2.45], hacia: [0.7, 2.52], copias: 1 },
-  },
-  {
-    compu: { desde: [0.75, 2.75], hacia: [1.45, 3.0], copias: 6 },
-    celu: { desde: [0.55, 2.72], hacia: [1.0, 3.5], copias: 5 },
-  },
-  {
-    compu: { desde: [2.0, 2.95], hacia: [2.6, 2.6], copias: 5 },
-    celu: { desde: [1.05, 3.85], hacia: [0.7, 4.65], copias: 5 },
-  },
-  {
-    compu: { desde: [2.95, 2.75], hacia: [3.05, 3.55], copias: 4 },
-    celu: { desde: [0.7, 4.95], hacia: [0.8, 5.75], copias: 5 },
+    plano: {
+      apaisada: pantalla(2.6, 3.3, 0, 'vuelo', { x: 0.5, y: -0.4, giro: 4 }),
+      vertical: {
+        lugar: { x: 2.45, y: 6.75, giro: 0, ancho: 1, alto: 1 },
+        tomas: [{ x: 0.5, y: 0.5, giro: 0, llegada: 'vuelo' }],
+        // Se ve desde la hoja de especificaciones, con la cámara girada: la
+        // hoja va girada igual, así asoma derecha por el borde de abajo (el
+        // de la derecha del mundo). En el celular se ve entera; en la tablet
+        // parada, cortada por el borde.
+        asoma: { x: -0.19, y: -0.59, giro: -87 },
+      },
+    },
   },
 ];

@@ -93,8 +93,9 @@
   height: 100%;
 }
 
-/* ---- Celular: las dos hojas lado a lado, más abajo ---- */
-@media (max-width: 760px) {
+/* ---- Vertical con "reducir movimiento": una pantalla, las dos hojas lado a lado ---- */
+/* Con movimiento, vertical es un camino que se abre en dos: ExisteODisenaVertical.module.css. */
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) {
   .titulo {
     top: 5%;
     max-width: 90%;

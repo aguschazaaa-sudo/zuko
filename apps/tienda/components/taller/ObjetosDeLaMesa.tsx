@@ -67,7 +67,7 @@ export default function ObjetosDeLaMesa() {
           src={animados.naranja[poseSegun.bienvenida]}
           alt="Zúko, el castor de Zuco, te saluda desde la mesa"
           className={styles.zukoImg}
-          sizes="(max-width: 760px) 40vw, 22vw"
+          sizes="(orientation: portrait) 40vw, 22vw"
           loading="eager"
         />
       </Objeto>

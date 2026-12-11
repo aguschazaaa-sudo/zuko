@@ -41,16 +41,19 @@
   fill: var(--tinta);
 }
 
-/* En el celular el plano mide 25 % de la estación (Aclaraciones.module.css), y
-   la estación, al menos 640 px de alto: escala ≥ 160 / 220 ≈ 0,73. El cartel
-   crece 1,5 veces desde su centro: 14 × 1,5 × 0,73 ≈ 15,3 px, nunca menos de 14
-   (a 375 × 812, ≈ 19 px). Queda a la derecha de la figura, sin tocarla. */
+/* En vertical con "reducir movimiento" (la estación apilada en una pantalla)
+   el plano mide 25 % de la estación (Aclaraciones.module.css), y la estación,
+   al menos 640 px de alto: escala ≥ 160 / 220 ≈ 0,73. El cartel crece 1,5
+   veces desde su centro: 14 × 1,5 × 0,73 ≈ 15,3 px, nunca menos de 14 (a
+   375 × 812, ≈ 19 px). Queda a la derecha de la figura, sin tocarla. En el
+   recorrido vertical (ADR 013) el plano tiene su toma: mide al menos 80 % del
+   ancho (escala ≥ 1,25) y el cartel ya se lee a 17 px sin crecer. */
 .cartel {
   transform-box: fill-box;
   transform-origin: 50% 50%;
 }
 
-@media (max-width: 760px) {
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) {
   .cartel {
     transform: scale(1.5);
   }

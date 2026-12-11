@@ -121,8 +121,9 @@
   margin-inline: auto;
 }
 
-/* ---- Celular: el título arriba y las cosas de a dos ---- */
-@media (max-width: 760px) {
+/* ---- Vertical con "reducir movimiento": una pantalla, el título arriba y las cosas de a dos ---- */
+/* Con movimiento, vertical es una fila de tres pantallas: QueSeImprimeVertical.module.css. */
+@media (orientation: portrait) and (prefers-reduced-motion: reduce) {
   .mesa {
     inset: 6% 5% 4%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
