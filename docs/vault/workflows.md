@@ -268,11 +268,11 @@ deploy que haga otro. Se anota en [`_pendiente_deploy.md`](_pendiente_deploy.md)
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
-⚠️ **A verificar** ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)):
-si App Hosting despliega la tienda en cada push a la rama viva, **un push de E
-también dispara un rollout**, y ese rollout se lleva todo lo mergeado. Ahí no
-viajás de polizón: sos vos el que despacha el barco. Hasta verificarlo, un push
-a la rama viva se trata como un deploy, y Claude pregunta antes.
+**Verificado el 2026-12-11** ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md),
+enmienda): el backend de la tienda **no** está vinculado a GitHub, así que un
+push de E no dispara ningún rollout. Si algún día se vincula una rama con
+rollouts automáticos, un push a esa rama pasa a ser un deploy: ahí no viajás de
+polizón, sos vos el que despacha el barco, y Claude pregunta antes.
 
 **La trampa:** que E se vuelva el carril por donde se cuela lo que da pereza
 verificar. La defensa es que el paso 4 es mecánico: si el `grep` devuelve algo,
@@ -286,15 +286,16 @@ no hay conversación.
 [`_pendiente_deploy.md`](_pendiente_deploy.md): el deploy arrastra todo lo
 mergeado, no sólo tu cambio.
 
-El proyecto de Firebase **todavía no existe**. Cuando se cree, cada comando
-lleva `--project` con su ID, o el alias de `.firebaserc` (TODO(dato): el ID se
-decide al crearlo y no se cambia después).
+El proyecto es **`zuko-3d`** (creado el 2026-12-11,
+[ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)), y es el
+`default` de `.firebaserc`. Igual, cada comando lleva `--project zuko-3d`: que
+se lea en el comando a qué proyecto va.
 
 | # | Qué | Comando | Cuándo |
 |---|---|---|---|
 | 1 | Reglas e índices | `firebase deploy --only firestore:rules,firestore:indexes,storage` | tocaste `firestore.rules`, `firestore.indexes.json` o `storage.rules` |
 | 2 | Functions | `firebase deploy --only functions` (o `--only functions:nombre`) | tocaste `functions/`, o algo que functions enlaza (`packages/`) |
-| 3a | La tienda (App Hosting) | **a verificar** ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): un push a la rama viva, o `firebase deploy --only apphosting` si la CLI instalada lo soporta | tocaste `apps/tienda/` |
+| 3a | La tienda (App Hosting) | `firebase deploy --only apphosting --project zuko-3d --non-interactive`. **Sube la copia de trabajo** de `apps/tienda` y la compila en la nube: antes, `git status --porcelain apps/tienda` tiene que dar vacío. Un push a `main` **no** despliega: el backend no está vinculado a GitHub ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), enmienda del 2026-12-11) | tocaste `apps/tienda/` |
 | 3b | La gestión (Hosting) | `firebase deploy --only hosting`, **sobre `apps/gestion/build/web` compilado por el CD**: `flutter build web` no corre en esta máquina ([ADR 008](architecture/decisions/008-esqueleto.md)). **El CD todavía no existe** (entra con el proyecto de Firebase, [índice](_index.md)): hasta entonces no hay con qué publicar la gestión | tocaste `apps/gestion/` |
 
 **Por qué este orden:** el front llama al backend. Un backend sin su front no

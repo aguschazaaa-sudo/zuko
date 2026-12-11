@@ -1,4 +1,16 @@
 {
+  "apphosting": {
+    "backendId": "tienda",
+    "rootDir": "apps/tienda",
+    "localBuild": false,
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      "firebase-debug.log",
+      "firebase-debug.*.log"
+    ]
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

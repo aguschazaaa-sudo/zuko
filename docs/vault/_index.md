@@ -18,8 +18,11 @@ de la raíz ([ADR 008](architecture/decisions/008-esqueleto.md)). **Nada se
 compila, se testea ni se lintea en esta máquina** (decisión de Agus): todo eso
 vive en CI, que el 2026-12-09 compiló y testeó las tres apps con los cuatro
 jobs en `success` (corrida `48403584129`, después de migrar la gestión a
-`material_ui`; [ADR 008](architecture/decisions/008-esqueleto.md)). No hay
-proyecto de Firebase, así que no hay nada para desplegar. Desde el mismo día, la
+`material_ui`; [ADR 008](architecture/decisions/008-esqueleto.md)). **Desde el
+2026-12-11 hay proyecto de Firebase (`zuko-3d`, Blaze) y la tienda está
+publicada** en `https://tienda--zuko-3d.us-east4.hosted.app` (App Hosting,
+[ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), enmienda);
+las reglas, las functions y la gestión todavía no se desplegaron. Desde el 2026-12-09, la
 tienda también tiene los assets de marca (logo, Zúko, patrones, favicons), con el
 build en verde en CI (corrida `48440344919`) y sin mirar renderizada la página de
 Next ([ADR 010](architecture/decisions/010-assets-de-marca.md)).
@@ -42,13 +45,14 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | **Lo aplica Agus** (el sistema no deja que una sesión edite `.claude/`): la skill `post-task-doc` todavía dice "lo pesado se mide antes de correrlo acá", y desde el [ADR 008](architecture/decisions/008-esqueleto.md) no se corre. (Los `deny`, "Esta máquina" de `CLAUDE.md` y `apps/tienda/CLAUDE.md` con `@AGENTS.md` los aplicó Agus el 2026-12-09. En vivo, `npm run build` y `cd … && timeout 5 npx tsc` quedaron rechazados, y `npm --version` anduvo. Sin verificar que una sesión que trabaje en `apps/tienda` cargue el `@AGENTS.md`) | Agus edita la skill |
 | 2026-12-09 | **Propuesta: freno al hilo que escribe solo** ([ADR 009](architecture/decisions/009-freno-al-hilo-que-escribe-solo.md)): hook `orquestador` (bloquea el tercer archivo de código del hilo principal), skill `contrato` (el molde del prompt de subagente, con "una sola espera" y "no compilar") y una línea en `CLAUDE.md`. Sale de la sesión del esqueleto, donde el hilo escribió 8 archivos solo | Agus aprueba; lo implementa una sesión que pueda editar `.claude/` |
 | 2026-12-09 | Actualizar el Flutter local (3.41.4) a 3.47 o más: hasta entonces el editor marca errores en `apps/gestion`, porque no puede resolver `material_ui`. No afecta a nada que corra acá | Agus decide bajar el SDK nuevo (es una descarga grande) |
-| 2026-12-09 | **El CD.** `firebase.json` publica `apps/gestion/build/web`, que hoy no produce nadie: el CI la compila pero no la guarda ni la despliega, y acá no se compila. Lo mismo para functions y las reglas: no hay workflow que despliegue | se crea el proyecto de Firebase: un workflow de deploy con el orden de [workflows](workflows.md) impuesto por `needs:` |
+| 2026-12-09 | **El CD.** `firebase.json` publica `apps/gestion/build/web`, que hoy no produce nadie: el CI la compila pero no la guarda ni la despliega, y acá no se compila. Lo mismo para functions y las reglas: no hay workflow que despliegue. (2026-12-11: el proyecto existe; la tienda se despliega a mano desde la copia local, sin CD. El CD necesita una cuenta de servicio con su clave como secreto de GitHub: la crea Agus) | Agus decide armar el CD: un workflow de deploy con el orden de [workflows](workflows.md) impuesto por `needs:` |
 | 2026-12-09 | `apps/tienda/next.config.ts` trae `cacheComponents: true` y `partialPrefetching: true`: los activa `create-next-app` 16.5.1 con `--yes`. Nadie los eligió, y cómo cachea la tienda se decide con el número de cuota ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | la tienda escribe su primera lectura de Firestore |
 | 2026-12-09 | **Las tareas 1 a 8 del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)** (contratos en `packages/`, emulador en CI, reglas, dominio y las functions de pedidos), en serie, un subagente por tarea. El emulador corre **en CI** (decidido en el ADR 011; cierra el pendiente de dónde corren los tests de cobros) | arranca la próxima sesión de código: empieza por la tarea 1 |
 | 2026-12-09 | Lo que el [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) dejó abierto: minutos de pre-reserva y plazo de un pedido de Mercado Pago (hasta entonces Mercado Pago queda rechazado), hasta qué estado se pide el arrepentimiento, devolución a mano o por API, descuentos y cupones — TODO(dato) | Agus lo decide; ninguno frena el backend |
-| 2026-12-09 | Nombre e ID del proyecto de Firebase — TODO(dato). El ID no se cambia después ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto |
-| 2026-12-09 | Verificar que App Hosting pida plan Blaze y que construya desde una rama de GitHub ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto, antes del primer deploy |
-| 2026-12-09 | Plan y cuota de Firebase (Spark o Blaze), sin medir — TODO(dato) | se crea el proyecto o se pasa a Blaze |
+| 2026-12-11 | **Un tope de gasto**, ahora que el proyecto está en Blaze: una alerta de presupuesto en la cuenta de facturación (la crea Agus; se propuso USD 5) y, para la tienda, `maxInstances` en un `apphosting.yaml` (hoy no hay: vale el máximo por defecto). Costos de App Hosting en el [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md) | Agus crea la alerta y decide el máximo de instancias |
+| 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
+| 2026-12-11 | La ubicación de Firestore — TODO(dato), no se cambia después. Conviene `us-east4`, la misma región de App Hosting, o cada lectura cruza de región ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): verificar en la documentación que Firestore la ofrezca | antes de crear la base, en la tarea de reglas del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) |
+| 2026-12-11 | Al entrar directo a `/tienda` en producción, la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor | Agus lo mira en su teléfono; si molesta, se mide |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
@@ -70,8 +74,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | Desde | Pieza | Entra cuando |
 |---|---|---|
 | 2026-12-09 | `revisor-de-riesgo` + Workflow D ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) | arranca la primera tarea de checkout o de confirmación de transferencias |
-| 2026-12-09 | `auditor-produccion` + `verificar_release.sh` + el orden de deploy ([workflows](workflows.md)) | el primer deploy a una URL pública |
-| 2026-12-09 | `presupuesto` + el número en el ADR (hoy, TODO(dato) en [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | se crea el proyecto de Firebase o se pasa a Blaze |
+| 2026-12-09 | `auditor-produccion` + `verificar_release.sh` + el orden de deploy ([workflows](workflows.md)). **El disparador se cumplió el 2026-12-11** (primer deploy de la tienda) y no entraron: ese deploy se verificó a mano | la próxima tarea que no sea de UI: se escriben antes del segundo deploy |
+| 2026-12-09 | `presupuesto`. **El disparador se cumplió el 2026-12-11** (Blaze); el número de App Hosting ya está en el [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), falta el de Firestore | la tienda escribe su primera lectura de Firestore |
 | 2026-12-09 | `_verdad.md` generado. (El CI entró el 2026-12-09, sin desplegar: `probar_hooks.sh --estricto` ya está en su job `hooks`) | el primer CI corre con sus cuatro jobs en `success` (ver pendiente arriba), y se decide cómo se genera `_verdad.md` |
 | 2026-12-09 | `revisor-acoplamiento` | arranca la segunda feature |
 | 2026-12-09 | Regla de guardia `dominio-puro` | existen `packages/` o `lib/dominio` |
@@ -86,6 +90,45 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El proyecto de Firebase existe y la tienda está publicada (2026-12-11)
+
+**Qué cambió.** Agus pidió crear el proyecto "zuko" y subir la tienda (carril
+B; decisiones en la enmienda del
+[ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)).
+- **Proyecto `zuko-3d`, nombre visible "zuko".** `zuko` no se pudo: Google pide
+  6 caracteres como mínimo. Va en `.firebaserc`.
+- **La tienda está en App Hosting** (backend `tienda`, región `us-east4`):
+  `https://tienda--zuko-3d.us-east4.hosted.app`. Pide Blaze, y Agus pasó el
+  proyecto. La región se razonó (no hay en Sudamérica), sin medir.
+- **Los "canales" de vista previa se descartaron:** son de Firebase Hosting,
+  la tienda va en App Hosting (que no los tiene), y subir Next a un canal pedía
+  compilar acá. Agus eligió App Hosting directo.
+- **El deploy sube la copia local**, sin GitHub: un push a `main` no despliega,
+  y `firebase deploy --only apphosting` sube lo que haya en `apps/tienda`,
+  commiteado o no ([workflows](workflows.md), paso 3a).
+
+**Cómo se verificó (2026-12-11), contra producción:**
+- **El proyecto:** `gcloud projects describe zuko-3d` → `zuko`, `ACTIVE`;
+  control negativo, un ID inventado da error. Blaze: `billingEnabled: True`.
+- **Lo que se subió:** 9,5 MiB (sin `node_modules`), desde `cd202f0`, con
+  `apps/tienda` sin cambios sin commitear. Rollout `build-2026-12-11-001`
+  en `SUCCEEDED`.
+- **Rutas:** `/`, `/a-pedido` y `/tienda` dan 200; `/exploracion/juguete` y una
+  ruta inventada, 404. En `/tienda` aparece "Estamos armando la tienda." y un
+  texto inventado no.
+- **Renderizado en la URL pública**, en el navegador integrado: la home (con el
+  mouse sobre "Ver la tienda" giran las figuras de las polaroids), el clic en
+  "Pedir un diseño" lleva a la mesa de `/a-pedido`, el scroll llega a "¿Qué se
+  puede imprimir?", y `/tienda` muestra a Zúko sentado. Las 12 imágenes de la
+  home cargan, ningún pedido de red falla, la consola está limpia.
+- **No se verificó:** un teléfono de verdad ni Safari, los minutos de
+  compilación (costo), y `auditor-produccion` y `verificar_release.sh` no
+  existen todavía (el disparador se cumplió: pendiente abajo).
+
+**Qué sigue:** el tope de gasto (alerta de presupuesto y máximo de instancias),
+que Agus recorra la tienda publicada en su teléfono, y la ubicación de Firestore
+antes de crear la base.
 
 ### `/a-pedido` se adapta a la forma de la pantalla (2026-12-11)
 
@@ -244,35 +287,5 @@ ADR, la decisión está en los commits. La home (`app/page.tsx`) no cambió.
   intermedios y nada desplegado (no hay proyecto de Firebase).
 
 **Qué sigue:** que Agus elija; corregir lo elegido y llevarlo a la home.
-
-### Las reglas del negocio y el modelo de pedidos (2026-12-09)
-
-**Qué cambió.** Antes de escribir código, Agus contestó dos rondas de preguntas
-sobre el negocio (quedaron en `docs/privado/`, parte 1) y aprobó el
-[ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md): productos
-con variantes, stock chico que se reserva y se libera, los estados del pedido,
-el seguimiento sin cuenta con el botón de arrepentimiento, el cotizador de envío
-intercambiable y los admins habilitados a mano. Trae la lista de tareas 0 a 8
-del backend. La tarea 0 se hizo acá: enmiendas al
-[ADR 004](architecture/decisions/004-contrato-de-cobros.md) (quién confirma
-transferencias, el stock sí se descuenta), al [glosario](domain/glossary.md)
-(variante, stock, reserva, arrepentimiento, seguimiento) y al carril D de
-[workflows](workflows.md). Con esto, `packages/` cumplió su disparador: entra en
-la tarea 1.
-
-**Cómo se verificó (2026-12-09):**
-- Un verificador sin permisos de escritura revisó el borrador contra los ADR
-  001, 002 y 004, el glosario y el carril D: 12 hallazgos (5 graves), todos
-  incorporados. La segunda versión, con las respuestas nuevas de Agus, **no**
-  pasó por otro verificador: la revisa `revisor-de-riesgo` al cerrar el lote de
-  tareas.
-- `auditar_arranque.sh`: 153 referencias revisadas · 0 fallos · 0 avisos.
-- Un grep sobre el vault: ningún documento dice ya "no se sabe si hay stock" ni
-  deja abierto quién confirma una transferencia.
-- Tripwire del carril E: no devolvió nada (no se empaqueta). Control positivo:
-  una ruta de `apps/tienda/` sí sale. `docs/privado/` no aparece en git.
-- **No hay nada desplegable:** es documentación (carril E).
-
-**Qué sigue:** la tarea 1 del ADR 011, en una sesión de código.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

@@ -179,3 +179,39 @@ y corre en el CI (job `hooks`). Las skills `zuco-paginas` y `zuco-refinar` y
 
 **Qué sigue:** los pendientes de marca de arriba (el asomado, las fotos, la
 órbita final) y mirar la página renderizada.
+
+### Las reglas del negocio y el modelo de pedidos (2026-12-09)
+
+*(Salió del índice el 2026-12-11, por el tope de 5.)*
+
+**Qué cambió.** Antes de escribir código, Agus contestó dos rondas de preguntas
+sobre el negocio (quedaron en `docs/privado/`, parte 1) y aprobó el
+[ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md): productos
+con variantes, stock chico que se reserva y se libera, los estados del pedido,
+el seguimiento sin cuenta con el botón de arrepentimiento, el cotizador de envío
+intercambiable y los admins habilitados a mano. Trae la lista de tareas 0 a 8
+del backend. La tarea 0 se hizo acá: enmiendas al
+[ADR 004](../architecture/decisions/004-contrato-de-cobros.md), al
+[glosario](../domain/glossary.md) y al carril D de
+[workflows](../workflows.md). Con esto, `packages/` cumplió su disparador.
+
+**Cómo se verificó (2026-12-09):** un verificador sin permisos de escritura
+revisó el borrador contra los ADR 001, 002 y 004, el glosario y el carril D (12
+hallazgos, 5 graves, todos incorporados; la segunda versión no pasó por otro
+verificador); `auditar_arranque.sh` con 0 fallos; el tripwire del carril E no
+devolvió nada, con control positivo. Documentación: no había nada desplegable.
+
+### Polizones que se llevó el primer deploy de la tienda (2026-12-11)
+
+Rollout `build-2026-12-11-001` del backend `tienda` (App Hosting, `zuko-3d`,
+`us-east4`), desde `cd202f0`:
+
+```
+2026-12-09 · cd2d74b · B · apps/tienda (página provisoria "Estamos armando la tienda.")
+2026-12-09 · cd2d74b · B · firebase.json (lo leyó la CLI en este deploy)
+2026-12-09 · (el commit que sigue a 79bfd76) · B · apps/tienda: marca/, public/marca/video/, favicons y la página provisoria con el logo y Zúko
+```
+
+Viajaron también, sin línea propia, todos los commits de la tienda hasta
+`cd202f0`: el hero de la home, `/a-pedido` (ADR 012 y 013) y la base de
+`/tienda`.
