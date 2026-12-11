@@ -1,0 +1,178 @@
+/* Estación 4 · Cómo pedir. Trabajo del visitante: entender los cuatro pasos de
+   un encargo. Cada paso es una tira de cinta de papel amarilla, con las puntas
+   cortadas a mano y su sombra teal oscuro corrida (sin desenfoque). Tinta sobre
+   amarillo: ~7:1. Las tiras bajan en zigzag; las huellas salen del borde de
+   cada una hacia la próxima, por el hueco del medio (no tapan texto). */
+.titulo {
+  position: absolute;
+  left: 6%;
+  top: 7%;
+  padding: clamp(14px, 2.4cqh, 28px) clamp(22px, 2.6cqw, 40px);
+  rotate: -2deg;
+}
+
+.pasos {
+  position: absolute;
+  inset: 25% 7% 6%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  align-content: space-between;
+  column-gap: 9cqw;
+}
+
+.paso {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.2cqw, 20px);
+  padding: clamp(12px, 2cqh, 22px) clamp(18px, 2.2cqw, 32px);
+}
+
+.paso:nth-child(1) {
+  grid-area: 1 / 1;
+  rotate: -1.5deg;
+}
+
+.paso:nth-child(2) {
+  grid-area: 2 / 2;
+  rotate: 1deg;
+}
+
+.paso:nth-child(3) {
+  grid-area: 3 / 1;
+  rotate: -0.5deg;
+}
+
+.paso:nth-child(4) {
+  grid-area: 4 / 2;
+  rotate: 2deg;
+}
+
+/* La cinta y su sombra: dos capas con el mismo corte, debajo del texto. */
+.paso::before,
+.paso::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98.6% 20%,
+    100% 40%,
+    98.6% 60%,
+    100% 80%,
+    98.6% 100%,
+    0 100%,
+    1.4% 80%,
+    0 60%,
+    1.4% 40%,
+    0 20%
+  );
+}
+
+.paso::before {
+  z-index: -2;
+  background: var(--teal-oscuro);
+  opacity: 0.4;
+  translate: 3px 4px;
+}
+
+.paso::after {
+  z-index: -1;
+  background: var(--amarillo);
+}
+
+.numero {
+  flex: none;
+  font: 400 clamp(32px, min(3.2cqw, 5.4cqh), 52px) / 1 var(--font-titulo);
+  color: var(--tinta);
+}
+
+/* Las huellas hacia el próximo paso: centradas en el hueco entre columnas, a
+   la altura del borde de abajo, apuntando a la tira que sigue. */
+.huellas {
+  position: absolute;
+  top: 100%;
+  width: clamp(72px, 7cqw, 110px);
+  height: auto;
+  opacity: 0.5;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.paso:nth-child(odd) .huellas {
+  left: calc(100% + 4.5cqw);
+  rotate: 35deg;
+}
+
+.paso:nth-child(even) .huellas {
+  left: -4.5cqw;
+  rotate: 145deg;
+}
+
+/* La Z escondida (ZEscondida): abajo a la izquierda, que queda libre (el paso
+   4 va a la derecha) y por donde no pasan las huellas. */
+.z {
+  position: absolute;
+  left: 3.5%;
+  bottom: 4%;
+}
+
+/* ---- Celular: las tiras una abajo de la otra, corridas de a una ---- */
+@media (max-width: 760px) {
+  /* Arriba a la derecha, al lado del título: abajo a la izquierda pasa por
+     debajo la hoja que asoma de la estación 5 (camino.ts). */
+  .z {
+    left: auto;
+    right: 4%;
+    top: 4%;
+    bottom: auto;
+  }
+
+  .titulo {
+    left: 5%;
+    top: 5%;
+    padding: 12px 20px;
+  }
+
+  .pasos {
+    inset: 18% 5% 4%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .paso {
+    width: 84%;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .paso:nth-child(even) {
+    align-self: flex-end;
+  }
+
+  .numero {
+    font-size: 30px;
+  }
+
+  .huellas {
+    top: calc(100% + 4cqh);
+    width: 52px;
+  }
+
+  .paso:nth-child(odd) .huellas {
+    left: 76%;
+    rotate: 75deg;
+  }
+
+  .paso:nth-child(even) .huellas {
+    left: 24%;
+    rotate: 105deg;
+  }
+}

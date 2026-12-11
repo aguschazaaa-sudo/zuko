@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CORTE_CELU, estaciones, scrollPorVuelo, zoomMinimo, type Modo } from './camino';
@@ -8,6 +8,9 @@ import { CORTE_CELU, estaciones, scrollPorVuelo, zoomMinimo, type Modo } from '.
 gsap.registerPlugin(ScrollTrigger);
 
 type Toma = { x: number; y: number; giro: number; zoom: number };
+
+/** Dónde queda la cámara quieta en la estación `i` (orden de camino.ts), en px de scroll de la ventana. */
+export type Parada = (i: number) => number;
 
 /**
  * La cámara del recorrido (ADR 012): el marco queda fijo (pin) y el scroll
@@ -27,13 +30,19 @@ type Toma = { x: number; y: number; giro: number; zoom: number };
  * - `will-change: transform` sólo mientras se scrollea: el navegador pinta el
  *   mundo en su capa a escala 1 (el zoom nunca pasa de 1, así no se ve borroso)
  *   y, al frenar, lo repinta nítido a la escala en que quedó.
+ * - Devuelve `parada`: dónde se queda quieta la cámara en cada estación, en
+ *   scroll de la ventana (el `start` del pin más el tiempo de la parada en la
+ *   línea de tiempo, pasado a scroll). Lo usa useFocoALaVista. Vale `null`
+ *   mientras no hay cámara.
  * Con "reducir movimiento" no se crea nada: el CSS apila las estaciones.
  */
 export function useCamara(
   marcoRef: RefObject<HTMLElement | null>,
   mundoRef: RefObject<HTMLElement | null>,
   lampara: RefObject<boolean>,
-) {
+): RefObject<Parada | null> {
+  const parada = useRef<Parada | null>(null);
+
   useEffect(() => {
     const marco = marcoRef.current;
     const mundo = mundoRef.current;
@@ -70,11 +79,15 @@ export function useCamara(
       const tramo = (desde: Partial<Toma>, hasta: Partial<Toma>, duracion: number, ease: string, donde?: string) =>
         camara.fromTo(cam, desde, { ...hasta, duration: duracion, ease, immediateRender: false }, donde);
 
+      // El tiempo de cada parada en la línea de tiempo: la llegada en 0 y cada
+      // estación donde termina su tramo.
+      const tiempos = [0];
       estaciones.slice(1).forEach((estacion, i) => {
         const a = estaciones[i].camara[modo];
         const b = estacion.camara[modo];
         if (estacion.llegada === 'recto') {
           tramo({ x: a.x, y: a.y, giro: a.giro }, { x: b.x, y: b.y, giro: b.giro }, Math.abs(b.y - a.y), 'none');
+          tiempos.push(camara.duration());
           return;
         }
         const d = scrollPorVuelo[modo];
@@ -83,6 +96,7 @@ export function useCamara(
         // suave, así lo que se ve nunca sale de la plancha).
         tramo({ zoom: 1 }, { zoom: zoomMinimo[modo] }, d / 2, 'sine.inOut', '<');
         tramo({ zoom: zoomMinimo[modo] }, { zoom: 1 }, d / 2, 'sine.inOut', '>');
+        tiempos.push(camara.duration());
       });
 
       let moviendo = false;
@@ -91,7 +105,7 @@ export function useCamara(
         mundo.style.willChange = '';
       };
 
-      ScrollTrigger.create({
+      const pin = ScrollTrigger.create({
         trigger: marco,
         pin: marco,
         start: 'top top',
@@ -115,11 +129,16 @@ export function useCamara(
         },
       });
       ScrollTrigger.addEventListener('scrollEnd', frenar);
+      // El scroll recorre la línea de tiempo de punta a punta, a ritmo parejo
+      // (scrub): el tiempo de la parada, sobre el total, es su lugar en el pin.
+      // Se lee en el momento: después de un refresh, start y end ya cambiaron.
+      parada.current = (i) => pin.start + (tiempos[i] / camara.duration()) * (pin.end - pin.start);
 
       medir();
       pintar();
 
       return () => {
+        parada.current = null;
         ScrollTrigger.removeEventListener('scrollEnd', frenar);
         mundo.style.transform = '';
         mundo.style.willChange = '';
@@ -129,4 +148,6 @@ export function useCamara(
 
     return () => mm.revert();
   }, [marcoRef, mundoRef, lampara]);
+
+  return parada;
 }

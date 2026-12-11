@@ -1,9 +1,10 @@
-/* El recorrido del taller (ADR 012). Trabajo del visitante: entender qué se
-   puede pedir y cómo, bajando; termina en "Pedí tu diseño".
+/* El recorrido del taller (ADR 012), la página /a-pedido. Trabajo del
+   visitante: entender qué se puede pedir y cómo, bajando; termina en "Pedí tu
+   diseño".
    - El marco: una pantalla fija (la cámara lo clava con pin), del teal de A
-     PEDIDO, como la mesa de /a-pedido. La penumbra del borde es del marco: no
-     se mueve con el mundo. Va debajo del mundo, así los objetos quedan encima
-     de la penumbra, como en la mesa (allá también está debajo de todo).
+     PEDIDO: el mismo color con el que termina el decantado de la home. La
+     penumbra del borde es del marco: no se mueve con el mundo. Va debajo del
+     mundo, así los objetos quedan encima de la penumbra.
    - El mundo: mide una pantalla (sus % y sus `cq` son unidades de pantalla) y
      es lo único que se mueve. No tiene fondo: el teal es del marco.
    - La plancha arranca en la esquina de la llegada y cubre todo lo que la
@@ -18,7 +19,11 @@
   position: relative;
   height: 100svh;
   min-height: 600px;
-  overflow: hidden;
+  /* clip y no hidden: hidden deja que el navegador desplace el marco por dentro
+     para mostrar un botón que recibe el foco (los juegos, "Ver la tienda"), y
+     la mesa quedaba corrida sin que nadie scrolleara. clip recorta igual y no
+     se puede desplazar. */
+  overflow: clip;
   isolation: isolate;
   background: var(--teal);
 }
@@ -44,9 +49,42 @@
   height: calc(var(--alto) * 100%);
 }
 
-/* La llegada recorta lo que se le sale, como la mesa de /a-pedido. */
+/* La llegada recorta lo que se le sale: es la mesa del taller, una pantalla. */
 .llegada {
   overflow: clip;
+}
+
+/* La llegada desde la home: "Pedir un diseño" decanta la pantalla al teal y el
+   recorrido arranca de ese mismo teal liso. Una tapa del teal del marco cubre
+   la primera pantalla (la plancha, sus marcas, las huellas y la hoja de la E2
+   que asoma) y se corre de derecha a izquierda: lo impreso entra barriendo,
+   como llega desde la mitad teal. Mide una pantalla, así barre a la velocidad
+   de una pantalla y no del mundo entero. Los objetos están debajo de la tapa,
+   pero llegan después (Objeto, desde los 0,4 s) y la luz prende a los 0,3 s,
+   cuando la tapa ya casi se fue. Al terminar queda escondida. Con "reducir
+   movimiento" no hay animación: nunca se ve. */
+.llegada::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--teal);
+  -webkit-mask: linear-gradient(to right, #000 40%, #0000 60%) 100% 0 / 250% 100% no-repeat;
+  mask: linear-gradient(to right, #000 40%, #0000 60%) 100% 0 / 250% 100% no-repeat;
+  animation: barre 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+
+/* De derecha a izquierda: el borde transparente de la máscara entra por la derecha. */
+@keyframes barre {
+  from {
+    visibility: visible;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  to {
+    visibility: visible;
+  }
 }
 
 /* El tirón (useTiron): la mesa sube un poco con rebote y vuelve. Va en

@@ -1,0 +1,51 @@
+/* El dibujo del boceto que se redibuja (ADR 012, tarea 4). El botón (el anillo
+   del foco) está en juegos.module.css. Se borra (se apaga) y se vuelve a
+   dibujar con la animación de entrada de Boceto. Con "reducir movimiento"
+   globals.css apaga la transición y el temblor. */
+.trazo {
+  display: block;
+  height: 100%;
+  transition: opacity 0.3s ease-in;
+}
+
+.trazo[data-borrando] {
+  opacity: 0;
+}
+
+/* Más específico que el `height: auto` de Boceto: llena el lugar del dibujo. */
+.trazo > svg {
+  height: 100%;
+}
+
+/* Su loop mientras el mouse o el foco siguen encima (zuco-paginas): el dibujo
+   tiembla apenas, como un lápiz que no se queda quieto. Sutil: es un easter
+   egg. En `translate` y `rotate`, sin pisar ningún transform. */
+@media (hover: hover) {
+  button:hover > .trazo {
+    animation: tiembla 0.8s ease-in-out infinite;
+  }
+}
+
+button:focus-visible > .trazo {
+  animation: tiembla 0.8s ease-in-out infinite;
+}
+
+@keyframes tiembla {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: 0.6px -0.4px;
+    rotate: 0.6deg;
+  }
+  50% {
+    translate: -0.4px 0.5px;
+    rotate: -0.4deg;
+  }
+  75% {
+    translate: 0.4px 0.3px;
+    rotate: 0.5deg;
+  }
+}

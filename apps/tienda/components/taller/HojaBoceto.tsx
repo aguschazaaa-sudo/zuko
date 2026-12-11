@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { huella } from '@/marca';
 import { puertaPedido } from '@/components/compartido/textos';
-import Boceto from './Boceto';
+import BocetoQueSeRedibuja from './juegos/BocetoQueSeRedibuja';
 import styles from './HojaBoceto.module.css';
 
 /**
@@ -13,6 +13,9 @@ import styles from './HojaBoceto.module.css';
  * TODO(ruta): formulario de pedido. Cuando exista, la hoja (o la pastilla) pasa a
  * ser el enlace o el botón que lo abre, y vuelve el hover (se levanta de la mesa
  * y la huella camina). Mientras tanto no hace nada, así que tampoco lo promete.
+ *
+ * El boceto lleva por debajo un primer intento borrado (la mesa usada) y es un
+ * easter egg (ADR 012, tarea 4): se borra y se redibuja al tocarlo.
  */
 export default function HojaBoceto() {
   return (
@@ -21,7 +24,7 @@ export default function HojaBoceto() {
         <span className={`${styles.cinta} ${styles.cintaIzq}`} aria-hidden />
         <span className={`${styles.cinta} ${styles.cintaDer}`} aria-hidden />
         <span className={styles.titulo}>{puertaPedido.linea}</span>
-        <Boceto className={styles.dibujo} />
+        <BocetoQueSeRedibuja className={styles.dibujo} />
         <span className={styles.boton}>
           {puertaPedido.accion}
           <Image src={huella.naranja} alt="" aria-hidden className={styles.huella} />

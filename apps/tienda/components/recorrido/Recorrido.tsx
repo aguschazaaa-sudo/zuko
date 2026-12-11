@@ -7,35 +7,45 @@ import { MarcasDePlancha } from '@/components/taller/Rastros';
 import { useProfundidad } from '@/components/taller/useProfundidad';
 import Estacion from './Estacion';
 import Huellas from './Huellas';
+import { contenidos } from './estaciones';
 import { estaciones, tamanoDelMundo } from './camino';
 import { useCamara } from './useCamara';
+import { useFocoALaVista } from './useFocoALaVista';
 import { useTiron } from './useTiron';
 import styles from './Recorrido.module.css';
 
 const mundoCompu = tamanoDelMundo('compu');
 const mundoCelu = tamanoDelMundo('celu');
 
-// Números de las reglas: alcanzan para el mundo más grande que se espera (11 000
-// px de ancho en una pantalla de 2560; las estaciones apiladas de "reducir
-// movimiento" en una de 1440 de alto). Lo que sobra lo recorta la regla.
-const NUMEROS = { x: 120, y: 100 };
-
 /**
- * El recorrido del taller (ADR 012, tarea 1: el motor), en /exploracion/recorrido
- * mientras se arma. Trabajo del visitante: entender qué se puede pedir y cómo,
- * bajando con el scroll; la página termina en "Pedí tu diseño".
+ * El recorrido del taller (ADR 012): la página /a-pedido. Trabajo del
+ * visitante: entender qué se puede pedir y cómo, bajando con el scroll; la
+ * página termina en "Pedí tu diseño".
  *
  * Un marco fijo de una pantalla (con la penumbra del borde, que no se mueve) y
  * adentro el mundo: la plancha de corte entera, las huellas entre estaciones y
  * las seis estaciones. La cámara (useCamara) mueve sólo el mundo.
- * - La llegada es la mesa usada (lo de /exploracion/mesa-usada): los mismos
- *   objetos que HeroMesa (ObjetosDeLaMesa), con sus marcas, sobre la plancha
- *   del mundo. Las reglas de la plancha empiezan en su esquina, como allá.
+ * - Llegada desde la home: "Pedir un diseño" decanta la pantalla al teal
+ *   (inicio/piezas/Decantado.module.css) y el recorrido arranca de ese mismo
+ *   teal liso (el marco): lo impreso de la plancha entra barriendo y después
+ *   llegan los objetos, uno por uno (CSS, en el primer pintado; ver `.llegada`
+ *   en Recorrido.module.css). Cargada directo, hace lo mismo.
+ * - La llegada es la mesa usada: los objetos de la mesa (ObjetosDeLaMesa), con
+ *   las marcas de la plancha, sobre la plancha del mundo, cuyas reglas
+ *   empiezan en su esquina.
  * - La luz de la lámpara sigue al mouse sólo con la cámara quieta en la
  *   llegada (`lampara`).
  * - Si nadie scrollea, la mesa da un tirón (useTiron).
- * Recursos del castor: Zúko saluda en la llegada (bienvenida) y las huellas
- * (avanzar) llevan de una estación a la otra.
+ * - Si el teclado lleva el foco a otra estación, la cámara va a buscarla
+ *   (useFocoALaVista, con las paradas de useCamara).
+ * - Las estaciones 2 a 6 (tarea 3): su contenido y su hoja que asoma están en
+ *   estaciones/ (`contenidos`, por el id de camino.ts).
+ * Recursos del castor: Zúko saluda en la llegada (bienvenida), Zúko contento
+ * en el cierre (recomienda) y las huellas (avanzar) llevan de una estación a la
+ * otra y unen los pasos de "Cómo pedir".
+ * Easter eggs (tarea 4): en la llegada, los de ObjetosDeLaMesa
+ * (taller/juegos/); en Cómo pedir, la Z escondida; y escribir "zuko" hace saltar
+ * las cosas impresas de la estación 2 (estaciones/MesaQueSalta).
  * Con "reducir movimiento": sin cámara ni tirón, las estaciones se apilan como
  * una página que baja (CSS).
  */
@@ -44,7 +54,8 @@ export default function Recorrido() {
   const mundo = useRef<HTMLDivElement>(null);
   const llegada = useRef<HTMLElement>(null);
   const lampara = useRef(true);
-  useCamara(marco, mundo, lampara);
+  const parada = useCamara(marco, mundo, lampara);
+  useFocoALaVista(mundo, parada);
   useTiron(mundo);
   useProfundidad(llegada, lampara);
 
@@ -61,17 +72,19 @@ export default function Recorrido() {
         <Penumbra className={styles.penumbra} />
         <div ref={mundo} className={styles.mundo} style={tamano}>
           <div className={styles.plancha}>
-            <Plancha numeros={NUMEROS} penumbra={false} />
+            <Plancha />
           </div>
           <Huellas />
           {estaciones.map((estacion, i) =>
             i === 0 ? (
               <Estacion key={estacion.id} estacion={estacion} orden={i} ref={llegada} className={styles.llegada}>
                 <MarcasDePlancha />
-                <ObjetosDeLaMesa conRastros />
+                <ObjetosDeLaMesa />
               </Estacion>
             ) : (
-              <Estacion key={estacion.id} estacion={estacion} orden={i} />
+              <Estacion key={estacion.id} estacion={estacion} orden={i} asoma={contenidos[estacion.id]?.asoma}>
+                {contenidos[estacion.id]?.cuerpo}
+              </Estacion>
             ),
           )}
         </div>

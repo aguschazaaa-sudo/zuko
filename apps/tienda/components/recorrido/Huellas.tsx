@@ -13,7 +13,7 @@ const modos: Modo[] = ['compu', 'celu'];
  * el tamaño del mundo). Una copia sí y una no va espejada, así las pisadas
  * siguen alternando de lado al empalmar.
  * Es decorado: aria-hidden, y las imágenes con alt="". Va debajo de las
- * estaciones: los carteles y los objetos la pisan.
+ * estaciones: las hojas y los objetos la pisan.
  */
 export default function Huellas() {
   return (

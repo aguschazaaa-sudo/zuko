@@ -1,0 +1,173 @@
+/* Estación 5 · Aclaraciones. Trabajo del visitante: saber qué se puede pedir
+   (tamaño, materiales, colores, plazos) antes de pedir. Un plano técnico sobre
+   la plancha: la figura punteada al medio y cuatro notas alrededor, cada una
+   con su línea guía blanco cálido hacia la figura (como las cotas de un plano).
+   Las notas son papel: tinta sobre blanco cálido, ~12:1. Inclinaciones
+   distintas entre hermanas. */
+.titulo {
+  position: absolute;
+  left: 6%;
+  top: 7%;
+  padding: clamp(14px, 2.4cqh, 28px) clamp(22px, 2.6cqw, 40px);
+  rotate: -1.5deg;
+}
+
+.plano {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22%;
+  height: 62%;
+  width: auto;
+  aspect-ratio: 230 / 220;
+  margin-inline: auto;
+}
+
+/* En la compu las notas se ubican solas en la estación; en el celular, son una sola hoja. */
+.notas {
+  display: contents;
+}
+
+.nota {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1cqh, 10px);
+  padding: clamp(16px, 2.6cqh, 26px) clamp(16px, 1.6cqw, 24px) clamp(14px, 2.2cqh, 22px);
+}
+
+/* La línea guía: sale del lado de la nota que mira a la figura. */
+.nota::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6cqw;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blanco);
+}
+
+.izquierda::after {
+  left: 100%;
+}
+
+.derecha::after {
+  right: 100%;
+}
+
+.tamano {
+  left: 5%;
+  top: 27%;
+  width: 22%;
+  rotate: -2deg;
+}
+
+.materiales {
+  left: 4%;
+  top: 54%;
+  width: 25%;
+  rotate: 1.5deg;
+}
+
+.colores {
+  right: 5%;
+  top: 24%;
+  width: 22%;
+  rotate: 2deg;
+}
+
+.plazos {
+  right: 4%;
+  top: 58%;
+  width: 24%;
+  rotate: -1deg;
+}
+
+.lista {
+  display: grid;
+  gap: 0.2em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Celular: el plano arriba y, debajo, una sola hoja de especificaciones ---- */
+/* Las cuatro notas se juntan en una hoja (nada de cuatro cards de info, lista
+   negra): un papel con su cinta, como las hojas del recorrido (Hoja.module.css),
+   y adentro la lista escrita al costado del plano, cada título en negrita y su
+   texto a continuación. Cada nota pierde su papel, su cinta y su línea guía.
+   Cuentas a 360 × 640: ~315 px de alto, en los ~360 que quedan bajo el plano
+   (a 375 × 812 y 390 × 844 sobran más de 100). */
+@media (max-width: 760px) {
+  .titulo {
+    left: 5%;
+    top: 4%;
+    padding: 12px 20px;
+  }
+
+  .plano {
+    top: 13%;
+    height: 25%;
+  }
+
+  .notas {
+    position: absolute;
+    inset: 41% 5% auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 16px 16px;
+    border-radius: 4px;
+    color: var(--tinta);
+    background: var(--blanco);
+    box-shadow: 3px 5px 4px rgba(23, 59, 55, 0.42);
+    rotate: -1deg;
+  }
+
+  .notas::before {
+    content: '';
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: clamp(56px, 26%, 150px);
+    height: 26px;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: rgba(237, 197, 91, 0.75);
+  }
+
+  .notas .nota {
+    position: relative;
+    inset: auto;
+    width: auto;
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    rotate: none;
+  }
+
+  /* La cinta de cada nota (el span aria-hidden de Hoja) y su línea guía. */
+  .notas .nota > span[aria-hidden],
+  .notas .nota::after {
+    display: none;
+  }
+
+  .notas .nota h3 {
+    display: inline;
+    font: 800 15px / 1.35 var(--font-texto);
+  }
+
+  .notas .nota h3::after {
+    content: ': ';
+  }
+
+  .notas .nota > p {
+    display: inline;
+  }
+
+  .notas .lista {
+    margin-top: 2px;
+  }
+}

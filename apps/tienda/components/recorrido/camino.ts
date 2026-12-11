@@ -28,7 +28,7 @@ type Asoma = { x: number; y: number; giro: number };
 
 export type Estacion = {
   id: string;
-  /** Provisorio: el contenido entra en la tarea 3 del ADR 012. */
+  /** Su título: el h2 de la estación (estaciones/), o el nombre de la llegada. */
   nombre: string;
   /**
    * Cómo llega la cámara desde la anterior. `recto`: sólo vertical, sin zoom y
@@ -49,10 +49,12 @@ export const estaciones: Estacion[] = [
   },
   {
     id: 'que-se-imprime',
-    nombre: 'Qué se puede imprimir',
+    nombre: '¿Qué se puede imprimir?',
     llegada: 'recto',
     camara: { compu: { x: 0, y: 1.1, giro: 0 }, celu: { x: 0, y: 1.05, giro: 0 } },
-    asoma: { compu: { x: 0.44, y: -0.18, giro: 3 }, celu: { x: -0.12, y: -0.16, giro: -4 } },
+    // En el celular asoma por la franja de abajo de la llegada, entre la hoja y
+    // las huellas (tarea 2: medido, 63 a 81 px a la vista).
+    asoma: { compu: { x: 0.44, y: -0.18, giro: 3 }, celu: { x: 0.14, y: -0.155, giro: 3 } },
   },
   {
     id: 'existe-o-se-disena',
@@ -110,18 +112,34 @@ type Rastro = { desde: [number, number]; hacia: [number, number]; copias: number
 
 /**
  * Un rastro por tramo (huella = avanzar): sale del borde de una estación y va
- * hacia la próxima, sin pisar los carteles. `copias`: cuántas veces va el
- * rastro de `@/marca` (5 huellas cada una), medido a 1440 × 900 y 375 × 812.
+ * hacia la próxima. `copias`: cuántas veces va el rastro de `@/marca` (5
+ * huellas cada una), medido a 1440 × 900 y 375 × 812. Los objetos de las
+ * estaciones las pisan (van encima). En la E3 el camino se abre en dos: dos
+ * rastros cortos más, uno hacia cada hoja ("Ya existe" y "Lo diseñamos").
  */
 export const rastros: Record<Modo, Rastro>[] = [
   {
-    // Sale de al lado de Zúko, en la llegada, y se va por el borde de abajo.
+    // Sale de al lado de Zúko, en la llegada, y se va por el borde de abajo. En
+    // el celular sale de sus patas y se mete debajo de la hoja de la E2: se ven
+    // 3 o 4 pisadas (tarea 2, medido a 375 × 812, 390 × 844 y 360 × 640).
     compu: { desde: [0.74, 0.93], hacia: [0.7, 1.45], copias: 3 },
-    celu: { desde: [0.66, 0.9], hacia: [0.5, 1.42], copias: 3 },
+    celu: { desde: [0.82, 0.885], hacia: [0.45, 1.3], copias: 3 },
   },
   {
     compu: { desde: [0.6, 1.85], hacia: [0.55, 2.55], copias: 4 },
     celu: { desde: [0.55, 1.68], hacia: [0.5, 2.48], copias: 5 },
+  },
+  // La bifurcación de la E3 (tarea 3): donde llega el rastro de arriba, una rama
+  // va a la hoja de la izquierda y otra a la de la derecha, y se meten debajo.
+  // En unidades del mundo: la E3 está en (0, 2,2) en la compu y (0, 2,1) en el
+  // celular, sin giro. Calculado, no medido en pantalla.
+  {
+    compu: { desde: [0.53, 2.57], hacia: [0.42, 2.7], copias: 1 },
+    celu: { desde: [0.47, 2.45], hacia: [0.3, 2.52], copias: 1 },
+  },
+  {
+    compu: { desde: [0.57, 2.57], hacia: [0.6, 2.7], copias: 1 },
+    celu: { desde: [0.53, 2.45], hacia: [0.7, 2.52], copias: 1 },
   },
   {
     compu: { desde: [0.75, 2.75], hacia: [1.45, 3.0], copias: 6 },

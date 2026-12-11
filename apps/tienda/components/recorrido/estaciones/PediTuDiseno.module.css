@@ -1,0 +1,159 @@
+/* Estación 6 · Pedí tu diseño, el cierre. Trabajo del visitante: pedir. La hoja
+   de pedido manda (grande, a la izquierda); Zúko contento apoya contra su borde
+   derecho, y la etiqueta de la tienda cuelga de segunda, arriba a la derecha.
+   La pastilla es la de la hoja del taller: crema sobre teal oscuro (~11:1). */
+
+/* La hoja y Zúko. En la compu no tiene caja: los dos se ubican en la estación. */
+.pedido {
+  display: contents;
+}
+
+.hoja {
+  position: absolute;
+  left: 8%;
+  top: 9%;
+  bottom: 9%;
+  width: 46%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8cqh, 18px);
+  padding: clamp(26px, 4.4cqh, 48px) clamp(24px, 3cqw, 48px) clamp(20px, 3.4cqh, 36px);
+  rotate: -1.5deg;
+}
+
+/* Lo que te vamos a preguntar: cada campo con su renglón punteado para llenar. */
+.campos {
+  display: grid;
+  gap: clamp(14px, 2.8cqh, 30px);
+  margin: auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campo {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  font: 700 clamp(15px, min(1.2cqw, 2.1cqh), 19px) / 1.2 var(--font-texto);
+  color: var(--tinta);
+}
+
+.campo::after {
+  content: '';
+  flex: 1;
+  min-width: 24px;
+  margin-bottom: 0.25em;
+  border-bottom: 2px dashed rgba(90, 46, 14, 0.45);
+}
+
+/* TODO(ruta): formulario de pedido. No navega todavía: sin hover ni foco. */
+.pastilla {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  padding: 0.7em 1.2em 0.7em 1.4em;
+  border-radius: 999px;
+  font: 700 clamp(15px, 1.2cqw, 19px) / 1 var(--font-texto);
+  color: var(--crema);
+  background: var(--teal-oscuro);
+  white-space: nowrap;
+}
+
+.huella {
+  width: 1.25em;
+  height: auto;
+  rotate: 90deg;
+}
+
+.etiqueta {
+  position: absolute;
+  right: 6%;
+  top: 11%;
+  width: min(20%, 40cqh);
+  rotate: 4deg;
+}
+
+/* Zúko apoya contra el borde derecho de la hoja. */
+.zuko {
+  position: absolute;
+  left: 52%;
+  bottom: 8%;
+  width: min(22%, 44cqh);
+}
+
+.zukoImg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sombraZuko {
+  position: absolute;
+  left: 10%;
+  right: 6%;
+  bottom: 0;
+  height: 14%;
+  border-radius: 50%;
+  background: var(--teal-oscuro);
+  opacity: 0.42;
+  filter: blur(5px);
+  translate: 8px 6px;
+}
+
+/* ---- Celular: la hoja arriba, Zúko colgado de su borde y la etiqueta abajo ---- */
+/* `pedido` es la caja de la hoja (la hoja va en el flujo), así Zúko se apoya
+   contra su borde de abajo mida lo que mida: a la izquierda, entrando 6 px en
+   el margen de abajo de la hoja (16 px: no toca lo escrito), y a la izquierda
+   de "Ver la tienda". Cuentas a 375 × 812, 390 × 844 y 360 × 640: ~7 px de aire
+   bajo el texto y ~10 px hasta la etiqueta. */
+@media (max-width: 760px) {
+  .pedido {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 5%;
+    display: block;
+  }
+
+  .hoja {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    gap: 10px;
+    padding: 22px 18px 16px;
+    rotate: -1deg;
+  }
+
+  .campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    margin: 4px 0;
+  }
+
+  .campo {
+    font-size: 14px;
+  }
+
+  .pastilla {
+    font-size: 15px;
+  }
+
+  .etiqueta {
+    right: 5%;
+    top: auto;
+    bottom: 4%;
+    width: 50%;
+  }
+
+  .zuko {
+    left: 1%;
+    top: calc(100% - 6px);
+    bottom: auto;
+    width: 38%;
+  }
+}

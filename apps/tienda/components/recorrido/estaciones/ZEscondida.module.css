@@ -1,0 +1,84 @@
+/* La Z escondida (ADR 012, tarea 4): tres cortes de cúter en la plancha, como
+   los de la mesa usada (Rastros.module.css): una línea clara con su filo
+   oscuro. Chiquita (30 px) en un botón de 44. Al brillar, una tercera capa
+   blanco cálido se prende encima: los cortes se aclaran. Sólo opacity; con
+   "reducir movimiento" el toque la prende y la apaga de golpe, y el loop no
+   corre. El lugar lo pone la estación. */
+.z {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.z:focus-visible {
+  outline: 3px solid var(--teal-oscuro);
+  outline-offset: 3px;
+}
+
+.dibujo {
+  display: block;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+}
+
+.dibujo path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.filo {
+  stroke: rgba(23, 59, 55, 0.5);
+  stroke-width: 1;
+  translate: 0 1.2px;
+}
+
+.linea {
+  stroke: rgba(255, 250, 242, 0.6);
+  stroke-width: 1.6;
+}
+
+/* Al apagarse, despacio; al prenderse, enseguida. */
+.luz {
+  stroke: var(--blanco);
+  stroke-width: 2.4;
+  opacity: 0;
+  transition: opacity 0.9s ease-out;
+}
+
+.brilla .luz {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+
+/* Mientras el puntero o el foco siguen encima, titila en loop (zuco-paginas:
+   entrada al hover + loop); se corta al salir. Un toque, sin hover, la prende
+   una vez (`.brilla`). Sólo opacity. */
+@media (hover: hover) {
+  .z:hover .luz {
+    animation: titila 1.2s ease-in-out infinite;
+  }
+}
+
+.z:focus-visible .luz {
+  animation: titila 1.2s ease-in-out infinite;
+}
+
+@keyframes titila {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  55% {
+    opacity: 1;
+  }
+}

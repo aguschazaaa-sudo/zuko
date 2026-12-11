@@ -1,0 +1,57 @@
+/* El plano (receta "Pedido a medida"): contorno blanco cálido punteado 8 6 y
+   cota amarilla. Los trazos no se escalan con el dibujo (vector-effect), así el
+   punteado mide lo mismo en la compu y en el celular. La medida es tinta sobre
+   amarillo (~7:1). */
+.plano {
+  display: block;
+  overflow: visible;
+}
+
+.contorno {
+  fill: none;
+  stroke: var(--blanco);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 8 6;
+}
+
+.contorno * {
+  vector-effect: non-scaling-stroke;
+}
+
+.cota {
+  fill: none;
+  stroke: var(--amarillo);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.punta,
+.medida {
+  fill: var(--amarillo);
+}
+
+/* Los px del SVG son unidades del dibujo (230 × 220): la medida se ve a 14 por
+   la escala del plano. En la compu el plano mide al menos 62 % de 600 px de
+   alto (escala ≥ 1,69): 14 × 1,69 ≈ 24 px en pantalla. */
+.numero {
+  font: 700 14px var(--font-texto);
+  fill: var(--tinta);
+}
+
+/* En el celular el plano mide 25 % de la estación (Aclaraciones.module.css), y
+   la estación, al menos 640 px de alto: escala ≥ 160 / 220 ≈ 0,73. El cartel
+   crece 1,5 veces desde su centro: 14 × 1,5 × 0,73 ≈ 15,3 px, nunca menos de 14
+   (a 375 × 812, ≈ 19 px). Queda a la derecha de la figura, sin tocarla. */
+.cartel {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@media (max-width: 760px) {
+  .cartel {
+    transform: scale(1.5);
+  }
+}

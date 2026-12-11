@@ -20,6 +20,9 @@ type Props = {
   children: ReactNode;
 };
 
+/** Dónde y cómo apoya un objeto, sin su dibujo: lo que pasan los juegos (juegos/). */
+export type PropsDeObjeto = Omit<Props, 'children' | 'sombra'>;
+
 /**
  * Un objeto sobre la mesa de F2, visto desde arriba.
  * - Entra (CSS, primer pintado) desde afuera de la mesa y se acomoda con rebote;

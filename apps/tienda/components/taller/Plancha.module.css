@@ -1,6 +1,7 @@
-/* La plancha de corte del taller: la superficie de la mesa en /a-pedido.
-   Inspirada en las planchas de corte de la gente de diseño, pero sutil: la mesa
-   sigue siendo el teal de A PEDIDO y todo lo impreso es el mismo teal más claro.
+/* La plancha de corte del taller: la superficie de la mesa en el recorrido de
+   /a-pedido (ADR 012), del tamaño del mundo. Inspirada en las planchas de corte
+   de la gente de diseño, pero sutil: la mesa sigue siendo el teal de A PEDIDO
+   (el del marco) y todo lo impreso es el mismo teal más claro.
    - Lo impreso (cuadrícula, reglas, números y guías) es blanco cálido con poca
      opacidad: sobre teal da tonos de teal más claro, como las líneas impresas de
      una plancha. Las sombras de los objetos son teal oscuro: así lo impreso y
@@ -8,10 +9,12 @@
    - Cuadrícula de 20 px, con una línea más marcada cada 100 px (5 cuadritos).
    - Reglas numeradas arriba y a la izquierda, alineadas con la cuadrícula.
    - Dos guías a 45° abajo a la izquierda (una entera y una punteada).
-   - La penumbra del borde (luz de lámpara) va encima de todo lo impreso.
+   - La penumbra del borde (luz de lámpara) es del marco fijo (`Penumbra`).
    Al entrar, lo impreso aparece barriendo de derecha a izquierda (la plancha
-   llega desde la mitad teal de la home); la penumbra prende al final. Con
-   "reducir movimiento" ya está todo impreso (el estado final es el de base). */
+   llega desde la mitad teal de la home): el barrido lo hace la llegada, que
+   mide una pantalla (Recorrido.module.css), no el mundo entero, que mide
+   varias. La penumbra prende al final. Con "reducir movimiento" ya está todo
+   impreso. */
 .plancha {
   position: absolute;
   inset: 0;
@@ -25,9 +28,6 @@
 .impreso {
   position: absolute;
   inset: 0;
-  -webkit-mask: linear-gradient(to right, #0000 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
-  mask: linear-gradient(to right, #0000 40%, #000 60%) 100% 0 / 250% 100% no-repeat;
-  animation: barre 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
 }
 
 .cuadricula {
@@ -104,7 +104,7 @@
   background: repeating-linear-gradient(to right, var(--linea-fuerte) 0 10px, transparent 10px 18px);
 }
 
-/* El borde de la mesa en penumbra (estaba en HeroMesa: ahora prende después). */
+/* El borde de la mesa en penumbra: prende después de lo impreso. */
 .penumbra {
   position: absolute;
   inset: 0;
@@ -131,14 +131,6 @@
 
   .guiaPunteada {
     left: calc(var(--origen) + 300px);
-  }
-}
-
-/* De derecha a izquierda: el borde opaco de la máscara entra por la derecha. */
-@keyframes barre {
-  from {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
   }
 }
 

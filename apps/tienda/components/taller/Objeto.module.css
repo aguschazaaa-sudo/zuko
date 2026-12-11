@@ -47,8 +47,8 @@
 
 /* La sombra es el dibujo teñido: todo de teal oscuro. */
 .sombra :is(path, rect, circle, ellipse, polygon, line, text) {
-  fill: #173b37 !important;
-  stroke: #173b37 !important;
+  fill: var(--teal-oscuro) !important;
+  stroke: var(--teal-oscuro) !important;
 }
 
 .sombra img {
@@ -59,6 +59,20 @@
    se aleja y se agranda (con translate y scale, sin pisar el transform). */
 .objeto:has(a:hover) .sombra,
 .objeto:has(a:focus-visible) .sombra {
+  translate: 6px 10px;
+  scale: 1.03;
+}
+
+/* Lo mismo con un juego del recorrido (juegos/): el botón es el cuerpo entero.
+   Sólo el botón directo del cuerpo (el del boceto, adentro de la hoja, no). */
+@media (hover: hover) {
+  .objeto:has(> .entra > .cuerpo > button:hover) .sombra {
+    translate: 6px 10px;
+    scale: 1.03;
+  }
+}
+
+.objeto:has(> .entra > .cuerpo > button:focus-visible) .sombra {
   translate: 6px 10px;
   scale: 1.03;
 }

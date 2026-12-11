@@ -33,9 +33,33 @@ const trazos = [
 // Sombreado: rayitas en diagonal debajo y al costado.
 const sombreado = 'M108 316 L120 306 M120 318 L134 306 M134 318 L148 306 M184 316 L198 306 M198 316 L210 306 M204 260 L212 250 M206 274 L214 264';
 
-export default function Boceto({ className }: { className?: string }) {
+// El primer intento, borrado (sólo en la mesa usada): el mismo perro con orejas
+// paradas y la cola del otro lado, corrido. Queda apenas, por debajo del de ahora.
+const intento = [
+  'M112 98 C110 72 132 56 154 56 C178 56 196 74 194 100 C192 124 176 142 154 144 C132 146 114 128 112 106',
+  'M122 72 L112 38 L142 58 M184 72 L196 38 L166 58',
+  'M140 120 C144 110 164 110 168 120',
+  'M126 150 C108 196 106 250 114 296',
+  'M182 150 C200 196 204 250 196 296',
+  'M112 282 C84 284 74 254 86 228',
+];
+
+export default function Boceto({ className, intento: conIntento = false }: { className?: string; intento?: boolean }) {
   return (
     <svg className={[styles.boceto, className ?? ''].join(' ')} viewBox="70 30 200 300" aria-hidden focusable="false">
+      {conIntento && (
+        <g className={styles.intento}>
+          <g transform="translate(-9 7)">
+            {intento.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </g>
+          {/* Donde pasó la goma: un frotado apenas más oscuro que el papel. */}
+          <ellipse cx="104" cy="52" rx="24" ry="12" transform="rotate(-24 104 52)" />
+          <ellipse cx="104" cy="52" rx="17" ry="8" transform="rotate(-24 104 52)" />
+          <ellipse cx="82" cy="262" rx="16" ry="10" transform="rotate(32 82 262)" />
+        </g>
+      )}
       <g className={styles.guias}>
         {guias.map((d, i) => (
           <path key={i} d={d} pathLength={1} style={{ '--n': i } as CSSProperties} />

@@ -1,0 +1,49 @@
+/* La etiquetita de cartón (estación 2). La sombra es la misma forma en teal
+   oscuro, corrida: sin desenfoque (el ADR 012 cuida las sombras con blur). */
+.etiqueta {
+  position: absolute;
+  display: grid;
+  max-width: 100%;
+  rotate: var(--giro);
+}
+
+.sombra,
+.carton {
+  grid-area: 1 / 1;
+  clip-path: polygon(0 50%, 14px 0, 100% 0, 100% 100%, 14px 100%);
+}
+
+.sombra {
+  background: var(--teal-oscuro);
+  opacity: 0.4;
+  translate: 2px 3px;
+}
+
+.carton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 14px;
+  font: 400 clamp(15px, min(1.2cqw, 2cqh), 20px) / 1.05 var(--font-titulo);
+  color: var(--tinta);
+  background: var(--marron-claro);
+  text-wrap: balance;
+}
+
+/* El agujero deja ver la mesa. */
+.agujero {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: inset 0 0 0 2px rgba(184, 87, 26, 0.35);
+}
+
+@media (max-width: 760px) {
+  .carton {
+    gap: 6px;
+    padding: 5px 9px 5px 12px;
+    font-size: 15px;
+  }
+}

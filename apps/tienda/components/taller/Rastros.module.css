@@ -1,21 +1,25 @@
-/* Lo marcado en la plancha (variante "mesa usada"): cortes de cúter y grafito.
-   Va adentro de lo impreso de la Plancha (entra barriendo con ella, debajo de la
-   penumbra y de los objetos). Posiciones en % de la mesa, con 1440 × 900 de
-   referencia, como en HeroMesa.module.css.
+/* Lo marcado en la plancha (la "mesa usada"): cortes de cúter y grafito. Va en
+   la llegada del recorrido, debajo de los objetos, y entra barriendo con lo
+   impreso de la plancha (lo barre la llegada, Recorrido.module.css). Posiciones
+   en % de la llegada (una pantalla), con 1440 × 900 de referencia, como en
+   ObjetosDeLaMesa.module.css.
    - Un corte en una plancha autorregenerable es una rayita fina más clara que
      la plancha, con un filo oscuro de un lado, que se afina en las puntas.
    - El grafito sobre teal es teal más oscuro y difuso (nada de gris).
-   Pocos y en los márgenes: nada pasa por detrás de un texto. */
+   Pocos y en los márgenes: nada pasa por detrás de un texto ni de un botón.
+   En el recorrido (ADR 012) la hoja de la E2 asoma abajo (44 a 66 %; en el
+   celular, la franja de abajo) y las marcas le quedan encima: ahí no va nada. */
 .marcas {
   position: absolute;
   inset: 0;
 }
 
+/* La línea clara (2 px) y su filo oscuro (1 px). */
 .corte {
   position: absolute;
-  height: 2px;
+  height: 3px;
   transform-origin: 0 50%;
-  background: linear-gradient(to bottom, rgba(255, 250, 242, 0.3) 50%, rgba(23, 59, 55, 0.22) 50%);
+  background: linear-gradient(to bottom, rgba(255, 250, 242, 0.6) 2px, rgba(23, 59, 55, 0.5) 2px);
   -webkit-mask: linear-gradient(to right, #0000, #000 12%, #000 80%, #0000);
   mask: linear-gradient(to right, #0000, #000 12%, #000 80%, #0000);
 }
@@ -36,6 +40,14 @@
   opacity: 0.7;
 }
 
+/* Pegado al borde de abajo de la regla: el cúter corrió contra ella. */
+.c9 {
+  left: 61%;
+  top: 9.3%;
+  width: min(20vw, 290px);
+  rotate: 9deg;
+}
+
 /* Sobre una línea de la cuadrícula, entre la ficha y la hoja. */
 .c3 {
   left: 1.5%;
@@ -44,25 +56,34 @@
   rotate: -0.6deg;
 }
 
-/* Cortos que se cruzan, abajo al centro. */
+/* En escuadra con el anterior: lo cruza cerca de su punta. */
+.c10 {
+  left: 19%;
+  top: 37.5%;
+  width: 9vh;
+  rotate: 90deg;
+  opacity: 0.85;
+}
+
+/* Cortos que se cruzan, abajo a la izquierda, contra el borde. */
 .c4 {
-  left: 57%;
-  top: 92%;
+  left: 2.5%;
+  top: 93%;
   width: 70px;
   rotate: -28deg;
 }
 
 .c5 {
-  left: 58.6%;
-  top: 89%;
+  left: 4.2%;
+  top: 89.5%;
   width: 58px;
   rotate: 62deg;
   opacity: 0.8;
 }
 
 .c6 {
-  left: 56%;
-  top: 95%;
+  left: 1.6%;
+  top: 96%;
   width: 46px;
   rotate: -31deg;
   opacity: 0.6;
@@ -76,11 +97,19 @@
   rotate: 92deg;
 }
 
+/* Sobre una línea de la cuadrícula, arriba a la derecha, pasando la regla. */
+.c8 {
+  left: 87.5%;
+  top: 14.1%;
+  width: min(11vw, 160px);
+}
+
+/* Más oscuro en el centro: se ve aunque sea difuso. */
 .grafito {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(23, 59, 55, 0.3), rgba(23, 59, 55, 0));
-  filter: blur(3px);
+  background: radial-gradient(closest-side, rgba(23, 59, 55, 0.5), rgba(23, 59, 55, 0.22) 60%, rgba(23, 59, 55, 0));
+  filter: blur(2.5px);
 }
 
 /* Donde apoya la mano, abajo a la derecha de la hoja. */
@@ -90,6 +119,15 @@
   width: 150px;
   height: 56px;
   rotate: -18deg;
+}
+
+/* La otra mancha de la mano, más chica y más cargada, debajo de la primera. */
+.g3 {
+  left: 30%;
+  top: 79%;
+  width: 90px;
+  height: 34px;
+  rotate: -14deg;
 }
 
 /* Uno más tenue, un frotón corto. */
@@ -110,11 +148,12 @@
   aspect-ratio: 120 / 80;
 }
 
+/* Más grande que antes, para que se lea; termina antes de donde asoma la E2. */
 .soporte {
-  left: 63%;
+  left: 61.5%;
   top: 78%;
-  width: clamp(80px, 7.5vw, 120px);
-  aspect-ratio: 140 / 100;
+  width: clamp(110px, 10.5vw, 165px);
+  aspect-ratio: 200 / 90;
 }
 
 .filamento {
@@ -124,17 +163,11 @@
   aspect-ratio: 160 / 100;
 }
 
-/* En el celular la mesa ya está llena: queda sólo lo marcado en los bordes. */
+/* En el celular la mesa ya está llena: queda sólo lo marcado en los bordes, y
+   nada en la franja de abajo (por ahí asoman la E2 y las huellas). */
 @media (max-width: 760px) {
-  .c1,
-  .c2,
-  .c4,
-  .c5,
-  .c6,
-  .g2,
-  .migas,
-  .soporte,
-  .filamento {
+  .c1, .c2, .c4, .c5, .c6, .c8, .c9, .c10,
+  .g2, .g3, .migas, .soporte, .filamento {
     display: none;
   }
 
@@ -143,15 +176,18 @@
     width: 46%;
   }
 
+  /* Arriba a la derecha, entre la regla y la etiqueta de la tienda. */
   .c7 {
-    left: 96%;
-    top: 30%;
+    left: 95%;
+    top: 9%;
+    width: min(18vh, 150px);
   }
 
+  /* A la derecha de la hoja, a media altura (donde apoya la mano). */
   .g1 {
-    left: 50%;
-    top: 84%;
-    width: 110px;
-    height: 40px;
+    left: 61%;
+    top: 73%;
+    width: 84px;
+    height: 30px;
   }
 }

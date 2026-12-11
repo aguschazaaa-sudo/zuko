@@ -78,7 +78,8 @@
 }
 
 .linea {
-  font: 600 clamp(13px, 0.95vw, 15px) / 1.3 var(--font-texto);
+  /* Nunca menos de 14 px (zuco-refinar: texto legible), en el celular tampoco. */
+  font: 600 clamp(14px, 0.95vw, 15px) / 1.3 var(--font-texto);
 }
 
 .boton {

@@ -1,19 +1,11 @@
-/* El taller (/a-pedido): la mesa vista desde arriba, sobre la plancha de corte.
-   Trabajo del visitante: ver dónde nacen las figuras y pedir un diseño (la hoja
-   del boceto; el formulario todavía no existe). La etiqueta de la figura lleva a
-   la tienda. Recursos del castor: Zúko saluda y la huella en las dos pastillas.
-   La mesa es el teal de A PEDIDO, a pantalla entera: arranca liso (el mismo
-   color con el que termina el decantado de la home) y encima van lo impreso de
-   la plancha y la penumbra del borde (Plancha). Sin madera ni grano (lista
-   negra). Cada objeto se ubica acá; su dibujo y su sombra, en su archivo. */
-.mesa {
-  position: relative;
-  height: 100svh;
-  min-height: 600px;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--teal);
-}
+/* Dónde va cada objeto de la mesa del taller (ObjetosDeLaMesa), la llegada del
+   recorrido de /a-pedido (ADR 012). Trabajo del visitante: ver dónde nacen las
+   figuras y pedir un diseño (la hoja del boceto; el formulario todavía no
+   existe). La etiqueta de la figura lleva a la tienda. Recursos del castor:
+   Zúko saluda y la huella en las dos pastillas.
+   Las posiciones van en % de la llegada, que mide una pantalla; el teal, lo
+   impreso de la plancha y la penumbra son del recorrido. Cada objeto se ubica
+   acá; su dibujo y su sombra, en su archivo. Sin madera ni grano (lista negra). */
 
 /* La lámpara: una mancha de luz cálida arriba a la izquierda que sigue al mouse. */
 .luz {
@@ -110,11 +102,10 @@
 }
 
 /* ---- En el celular la mesa se lee de arriba hacia abajo ---- */
+/* La llegada deja libre la franja de abajo, para que se note que hay más: la
+   hoja es más corta y Zúko, más chico, se para más arriba. Por esa franja
+   asoman la hoja de la E2 y las huellas, que salen de sus patas (camino.ts). */
 @media (max-width: 760px) {
-  .mesa {
-    min-height: 640px;
-  }
-
   .ficha {
     left: 4%;
     top: 2.5%;
@@ -138,13 +129,13 @@
     left: 6%;
     top: 61.5%;
     width: 58%;
-    height: 35%;
+    height: 30%;
   }
 
   .zuko {
     right: 1%;
-    bottom: 2%;
-    width: 38%;
+    bottom: 12%;
+    width: 33%;
   }
 
   .rollo {

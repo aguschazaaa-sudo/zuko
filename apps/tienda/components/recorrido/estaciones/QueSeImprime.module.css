@@ -1,0 +1,151 @@
+/* Estación 2 · ¿Qué se puede imprimir? Trabajo del visitante: ver que entra casi
+   cualquier cosa. Una grilla sobre la mesa (así nada se pisa en ningún ancho):
+   la hoja del título y seis cosas impresas, cada una con su etiquetita.
+   En la compu la grilla arranca debajo de la hoja que asoma (arriba al medio,
+   camino.ts). Medidas en % de la estación (una pantalla) y en cq (comun.module.css). */
+.mesa {
+  position: absolute;
+  inset: 15% 5% 6%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'titulo titulo bicho engranaje'
+    'figura llavero maceta organizador';
+  gap: 3cqh 3cqw;
+}
+
+.titulo {
+  position: relative;
+  grid-area: titulo;
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6cqh, 16px);
+  max-width: 92%;
+  padding: clamp(18px, 3cqh, 34px) clamp(20px, 2.6cqw, 40px);
+  rotate: -2deg;
+}
+
+.lugar {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.figura {
+  grid-area: figura;
+}
+
+.llavero {
+  grid-area: llavero;
+}
+
+.maceta {
+  grid-area: maceta;
+}
+
+.engranaje {
+  grid-area: engranaje;
+}
+
+.organizador {
+  grid-area: organizador;
+}
+
+.bicho {
+  grid-area: bicho;
+}
+
+/* La caja del Objeto: arriba de la etiqueta. El dibujo se encaja adentro. */
+.cosa {
+  left: 6%;
+  right: 6%;
+  top: 0;
+  bottom: 30%;
+}
+
+/* La figura va sobre un papelito cuadrado: la caja mide lo que su alto. */
+.cuadrada {
+  left: 50%;
+  right: auto;
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.carta,
+.sombraCarta {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.carta {
+  padding: 5%;
+  background: var(--blanco);
+}
+
+.sombraCarta {
+  background: var(--teal-oscuro);
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Escribir "zuko" (MesaQueSalta): cada cosa da un saltito, una tras otra (por
+   `--i`). Vistas desde arriba, saltar es acercarse: crecen y vuelven con
+   rebote. Sólo `scale` (la figura ya usa `translate`). Con "reducir
+   movimiento" no hay salto: es puro movimiento, sin estado final. */
+.mesa[data-salto] .cosa {
+  animation: salto 0.6s var(--rebote) calc(var(--i, 0) * 0.09s) both;
+}
+
+@keyframes salto {
+  40% {
+    scale: 1.16;
+  }
+}
+
+/* Centrada sin translate: así el ancho disponible es la celda entera. */
+.etiqueta {
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  width: max-content;
+  margin-inline: auto;
+}
+
+/* ---- Celular: el título arriba y las cosas de a dos ---- */
+@media (max-width: 760px) {
+  .mesa {
+    inset: 6% 5% 4%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'titulo titulo'
+      'figura llavero'
+      'maceta engranaje'
+      'organizador bicho';
+    gap: 2.4cqh 4cqw;
+  }
+
+  .titulo {
+    max-width: 100%;
+    padding: 16px 18px;
+    rotate: -1.5deg;
+  }
+
+  .cosa {
+    bottom: 32%;
+  }
+
+  .etiqueta {
+    bottom: 2%;
+  }
+}

@@ -1,0 +1,138 @@
+/* Lo escrito en las hojas que asoman (Asomes.tsx). La hoja (blanco cálido, su
+   cinta y su sombra) es `.asoma` de Estacion.module.css; esto es su contenido,
+   recortado a la hoja. Tinta sobre blanco cálido, ~12:1. */
+.papel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding: 12% 10% 8%;
+  border-radius: 4px;
+  color: var(--tinta);
+  font: 600 clamp(14px, min(1.05cqw, 1.8cqh), 17px) / 1.25 var(--font-texto);
+}
+
+.encabezado {
+  font: 400 clamp(16px, min(1.6cqw, 2.6cqh), 26px) / 1 var(--font-titulo);
+}
+
+.lista {
+  display: grid;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.casilla {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+
+.tilde {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tilde path {
+  fill: none;
+  stroke: var(--naranja-sombra);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.miniatura {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.miniatura polygon {
+  fill: var(--marron-claro);
+  stroke: var(--tinta);
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+
+.corta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.barras {
+  display: block;
+  width: 70%;
+  height: 2.2em;
+  fill: var(--tinta);
+}
+
+.muestras {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.muestra {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px rgba(90, 46, 14, 0.35);
+}
+
+.naranja {
+  background: var(--naranja);
+}
+
+.amarillo {
+  background: var(--amarillo);
+}
+
+.blanco {
+  background: var(--crema);
+}
+
+.marron {
+  background: var(--marron-claro);
+}
+
+.crayon {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.crayon path {
+  fill: none;
+  stroke: var(--naranja);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* En el celular la hoja es más ancha y más baja: menos aire arriba. */
+@media (max-width: 760px) {
+  .papel {
+    gap: 0.3em;
+    padding: 9% 8% 6%;
+    font-size: 14px;
+  }
+
+  .encabezado {
+    font-size: 17px;
+  }
+}

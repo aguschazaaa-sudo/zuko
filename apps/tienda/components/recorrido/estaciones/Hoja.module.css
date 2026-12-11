@@ -1,0 +1,39 @@
+/* Una hoja del recorrido: como la hoja que asoma (Estacion.module.css) y la
+   Ficha del taller. La posición (absolute o relative: la cinta se ubica
+   contra la hoja), el tamaño y el giro los pone la estación. Acá no va
+   `position`, así no compite con la clase de la estación por el orden del CSS. */
+.hoja {
+  border-radius: 4px;
+  color: var(--tinta);
+  background: var(--blanco);
+  box-shadow: 3px 5px 4px rgba(23, 59, 55, 0.42);
+}
+
+.cinta {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: clamp(56px, 26%, 150px);
+  height: 26px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgba(237, 197, 91, 0.75);
+}
+
+.izq,
+.der {
+  top: -10px;
+  width: clamp(48px, 22%, 110px);
+  translate: none;
+}
+
+.izq {
+  left: -4%;
+  rotate: -28deg;
+}
+
+.der {
+  left: auto;
+  right: -4%;
+  rotate: 24deg;
+}

@@ -1,7 +1,8 @@
 /* El trazo de lápiz del boceto. Cada línea tiene pathLength=1: se dibuja de 1 a
    0 de dashoffset (la receta aprobada de la flecha del dibujo a la figura). La
    hoja llega a la mesa a los ~0,8 s (después de la plancha); el dibujo arranca a
-   los 1,4 s.
+   los 1,4 s. `--inicio` lo cambia el boceto que se redibuja (juegos/), que
+   vuelve a dibujar enseguida; sin él, 1,4 s como siempre.
    Con "reducir movimiento" globals.css apaga la animación y queda dibujado. */
 .boceto {
   display: block;
@@ -18,7 +19,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: traza 0.55s ease-in-out calc(1.4s + var(--n) * 0.09s) both;
+  animation: traza 0.55s ease-in-out calc(var(--inicio, 1.4s) + var(--n) * 0.09s) both;
 }
 
 .guias path {
@@ -53,7 +54,22 @@
 .relleno {
   fill: var(--tinta);
   opacity: 0.85;
-  animation: aparece 0.3s ease-out 2.7s both;
+  animation: aparece 0.3s ease-out calc(var(--inicio, 1.4s) + 1.3s) both;
+}
+
+/* El intento borrado (mesa usada): ya estaba en la hoja, no se dibuja al
+   entrar. Trazos cortados donde la goma se los llevó, y muy tenues: no compite
+   con el boceto ni con el texto. */
+.boceto .intento path {
+  stroke-width: 2;
+  stroke-dasharray: 26 6 38 9;
+  opacity: 0.14;
+  animation: none;
+}
+
+.intento ellipse {
+  fill: var(--marron-claro);
+  opacity: 0.28;
 }
 
 @keyframes traza {

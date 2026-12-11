@@ -1,9 +1,11 @@
 /* Una estación del recorrido (ADR 012). Mide lo que el mundo: una pantalla
    (W × H), así sus % son unidades de pantalla, como en camino.ts. Se ubica en
-   su (x, y) y se gira alrededor de su centro con el giro de su cámara.
-   El cartel provisorio es una hoja crema sobre la mesa, como la Ficha: blanco
-   cálido, cinta amarilla y texto tinta (~12:1). La sombra es teal oscuro, como
-   la de los objetos del taller (sobre teal, la sombra es teal más oscuro). */
+   su (x, y) y se gira alrededor de su centro con el giro de su cámara. Lo que
+   hay adentro está en estaciones/ (o es la llegada).
+   La hoja que asoma es papel blanco cálido con su cinta amarilla, como las
+   hojas de las estaciones (estaciones/Hoja.module.css). La sombra es teal
+   oscuro, como la de los objetos del taller (sobre teal, la sombra es teal más
+   oscuro). */
 .estacion {
   position: absolute;
   left: calc(var(--x) * 100%);
@@ -13,40 +15,8 @@
   rotate: var(--giro);
 }
 
-/* provisorio: el contenido entra en la tarea 3 del ADR 012 */
-.cartel {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(36vw, 520px);
-  padding: clamp(24px, 3vw, 42px) clamp(22px, 3vw, 44px);
-  translate: -50% -50%;
-  rotate: var(--inclina);
-  border-radius: 4px;
-  background: var(--blanco);
-  box-shadow: 3px 5px 4px rgba(23, 59, 55, 0.42);
-}
-
-.cinta,
-.asoma::before {
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  width: 26%;
-  height: 26px;
-  translate: -50% 0;
-  rotate: -4deg;
-  background: rgba(237, 197, 91, 0.75);
-}
-
-.titulo {
-  margin: 0;
-  font: 400 clamp(30px, 3.4vw, 52px) / 0.95 var(--font-titulo);
-  color: var(--tinta);
-  text-wrap: balance;
-}
-
-/* La hoja que asoma hacia la estación anterior (afuera de su caja, a propósito). */
+/* La hoja que asoma hacia la estación anterior (afuera de su caja, a propósito).
+   Lo escrito en ella está en estaciones/Asomes. */
 .asoma {
   position: absolute;
   left: calc(var(--ax) * 100%);
@@ -61,6 +31,15 @@
 
 .asoma::before {
   content: '';
+  position: absolute;
+  z-index: 1;
+  top: -13px;
+  left: 50%;
+  width: 26%;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgba(237, 197, 91, 0.75);
 }
 
 /* ---- Celular: el otro camino, y hojas más anchas ---- */
@@ -69,14 +48,6 @@
     left: calc(var(--xc) * 100%);
     top: calc(var(--yc) * 100%);
     rotate: var(--giroc);
-  }
-
-  .cartel {
-    width: 84%;
-  }
-
-  .titulo {
-    font-size: clamp(26px, 7.6vw, 34px);
   }
 
   .asoma {
@@ -90,8 +61,9 @@
 
 /* ---- Reducir movimiento: sin cámara, una página que baja ---- */
 /* Cada estación ocupa una pantalla, derecha y sin giro, una debajo de la otra
-   (lo que mide la mesa en /a-pedido). La hoja que asoma entra desde arriba en
-   todas: ahora la anterior está siempre arriba. */
+   (lo que mide el marco). La hoja que asoma entra desde arriba en
+   todas: ahora la anterior está siempre arriba. Baja hasta el 12 % de su
+   estación, como la de la estación 2 en la compu (el contenido cuenta con eso). */
 @media (prefers-reduced-motion: reduce) {
   .estacion {
     position: relative;
@@ -104,7 +76,7 @@
 
   .asoma {
     left: 44%;
-    top: -8%;
+    top: -18%;
     rotate: 3deg;
   }
 }

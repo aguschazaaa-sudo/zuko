@@ -1,0 +1,180 @@
+/* Los easter eggs de la llegada del recorrido (ADR 012, tarea 4). Cada uno es un
+   botón de verdad (BotonDeJuego) y lo que se mueve es la caja del Objeto entera
+   (cuerpo y sombra juntos), con `translate`, `rotate` y `scale` sueltos: se
+   suman al `transform` de adentro sin pisarlo. Sólo transform y opacity.
+   Con "reducir movimiento" globals.css apaga las transiciones: el estado cambia
+   igual, de golpe, y el final se ve bien (cada estado es un estilo, no un
+   keyframe). */
+
+/* ---- El botón: el dibujo mismo ---- */
+/* Sin especificidad: el boceto le pasa su lugar en la hoja y tiene que ganar. */
+:where(.boton) {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.boton {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* El toque mide 44 px aunque el dibujo sea más chico (el lápiz mide ~25). */
+.boton::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
+
+.boton:focus-visible {
+  outline: 3px solid var(--teal-oscuro);
+  outline-offset: 3px;
+}
+
+.boton > svg {
+  display: block;
+}
+
+/* El loop mientras el mouse o el foco siguen encima (zuco-paginas: entrada al
+   hover + loop): la hoja vieja, el lápiz, la cinta y las migas se mecen ±2°,
+   tranquilos. Va en `rotate`, así no pisa ningún transform. La entrada es la
+   sombra que se levanta (Objeto.module.css). Sutil: es un easter egg. El
+   boceto tiene el suyo (abajo). */
+@media (hover: hover) {
+  .boton:not(.boceto):hover {
+    animation: vaiven 0.8s ease-in-out infinite;
+  }
+}
+
+.boton:not(.boceto):focus-visible {
+  animation: vaiven 0.8s ease-in-out infinite;
+}
+
+@keyframes vaiven {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: 2deg;
+  }
+  75% {
+    rotate: -2deg;
+  }
+}
+
+/* ---- La hoja que se levanta ---- */
+/* Se levanta desde la esquina de arriba a la derecha (la que queda bajo la
+   regla) y se corre: debajo queda Zúko sentado. */
+.hoja {
+  transform-origin: 100% 0;
+  transition:
+    translate 0.7s var(--rebote),
+    rotate 0.7s var(--rebote),
+    scale 0.7s var(--rebote);
+}
+
+.levantada {
+  translate: 50% -4%;
+  rotate: -18deg;
+  scale: 1.04;
+}
+
+/* Mide lo que la hoja (le llega su misma clase de lugar). */
+.debajo {
+  position: absolute;
+  pointer-events: none;
+}
+
+.zuko {
+  position: absolute;
+  left: 4%;
+  top: 32%;
+  width: 46%;
+  height: auto;
+  opacity: 0;
+  scale: 0.85;
+  transition:
+    opacity 0.25s ease-out,
+    scale 0.5s var(--rebote);
+}
+
+.visible .zuko {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 0.15s;
+}
+
+/* ---- El lápiz que rueda ---- */
+/* Rueda hacia arriba a la izquierda, perpendicular a su largo (está girado
+   -24°: (-sen 24°, -cos 24°) × 44 px), y con otro toque vuelve. */
+.lapiz {
+  transition: translate 0.8s var(--rebote);
+}
+
+.rodado {
+  translate: -18px -40px;
+}
+
+/* ---- Las migas que se soplan ---- */
+/* Cada miga (en el cuerpo y en la sombra) vuela para su lado y se desvanece.
+   Al volver, sólo el opacity tiene transición: reaparecen en su lugar. */
+.migas path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.6s ease-out;
+}
+
+.soplada path {
+  opacity: 0;
+  translate: var(--vx) var(--vy);
+  rotate: var(--vr);
+  transition:
+    translate 0.8s cubic-bezier(0.15, 0.6, 0.3, 1),
+    rotate 0.8s cubic-bezier(0.15, 0.6, 0.3, 1),
+    opacity 0.5s ease-in 0.25s;
+}
+
+/* El soplido viene de la hoja (izquierda): todas se van a la derecha. */
+.soplada path:nth-child(1) { --vx: 70px; --vy: -40px; --vr: 160deg; }
+.soplada path:nth-child(2) { --vx: 90px; --vy: -60px; --vr: -120deg; }
+.soplada path:nth-child(3) { --vx: 80px; --vy: -10px; --vr: 200deg; }
+.soplada path:nth-child(4) { --vx: 60px; --vy: -50px; --vr: -90deg; }
+.soplada path:nth-child(5) { --vx: 100px; --vy: 10px; --vr: 140deg; }
+.soplada path:nth-child(6) { --vx: 50px; --vy: -30px; --vr: 240deg; }
+.soplada path:nth-child(7) { --vx: 40px; --vy: 5px; --vr: -200deg; }
+.soplada path:nth-child(8) { --vx: 110px; --vy: -30px; --vr: 120deg; }
+
+/* ---- La cinta ---- */
+/* La punta se estira de a un tirón (--tirada, de 0 a 1). Al enrollarse, sin
+   rebote: con rebote la tira se daría vuelta por un instante. */
+.rollo {
+  overflow: visible;
+}
+
+.tira {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  scale: var(--tirada, 0) 1;
+  transition: scale 0.5s var(--rebote);
+}
+
+.enrollada .tira {
+  transition: scale 0.3s ease-in;
+}
+
+/* ---- El boceto que se redibuja ---- */
+/* Va sobre el papel blanco: anillo tinta. El dibujo (cómo se borra, se
+   redibuja y tiembla) está en BocetoQueSeRedibuja.module.css. */
+.boceto:focus-visible {
+  outline-color: var(--tinta);
+}
