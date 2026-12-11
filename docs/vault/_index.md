@@ -22,10 +22,9 @@ jobs en `success` (corrida `48403584129`, después de migrar la gestión a
 2026-12-11 hay proyecto de Firebase (`zuko-3d`, Blaze) y la tienda está
 publicada** en `https://tienda--zuko-3d.us-east4.hosted.app` (App Hosting,
 [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), enmienda);
-las reglas, las functions y la gestión todavía no se desplegaron. **`/tienda`:
-en el código ya es la tienda de estantes con catálogo simulado
-([ADR 016](architecture/decisions/016-tienda-estantes.md)); lo publicado sigue
-siendo la base naranja vieja hasta que se despliegue.** Desde el 2026-12-09, la
+las reglas, las functions y la gestión todavía no se desplegaron. **`/tienda`
+es la tienda de estantes con catálogo simulado, desplegada el 2026-12-11**
+([ADR 016](architecture/decisions/016-tienda-estantes.md)). Desde el 2026-12-09, la
 tienda también tiene los assets de marca (logo, Zúko, patrones, favicons), con el
 build en verde en CI (corrida `48440344919`) y sin mirar renderizada la página de
 Next ([ADR 010](architecture/decisions/010-assets-de-marca.md)).
@@ -69,7 +68,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | Celular girado (844 × 390): entra todo salvo el final de la lista de materiales de "Aclaraciones", que se corta. Arreglarlo del todo pide composiciones propias para pantallas acostadas y bajas | Agus decide si vale la pena (pocos visitantes giran el teléfono) |
 | 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` las cuatro excepciones del [ADR 012](architecture/decisions/012-recorrido-del-taller.md): ScrollTrigger con pin + scrub; los rastros de uso (migas, filamento, soporte) aunque la lista negra diga "virutas"; los cortes, el grafito y la cuadrícula detrás de las figuras; las sombras teal oscuro sobre la mesa | Agus edita las excepciones |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
-| 2026-12-11 | **Desplegar `/tienda`** (carril A, con su propia tarea; [ADR 016](architecture/decisions/016-tienda-estantes.md)). Producción sigue con la base naranja vieja ("Estamos armando la tienda."). **Antes, Agus decide lo de las fotos de Wikimedia Commons:** `/tienda` las carga por URL, son de terceros, con licencias sin revisar, y Agus dijo que eran para pruebas internas. O se publican así, o se esperan fotos reales, o se usan sólo los renders de Zúko. Al desplegar se lee [`_pendiente_deploy.md`](_pendiente_deploy.md): el front arrastra todo lo mergeado | Agus decide lo de las fotos de Commons |
+| 2026-12-11 | **Las fotos de Wikimedia Commons están publicadas** en `/tienda` (desplegada a pedido de Agus el 2026-12-11; [ADR 016](architecture/decisions/016-tienda-estantes.md), "Abierto"). Son de terceros, con licencias sin revisar (Commons pide atribución en muchas), y Agus las había pedido para pruebas internas. O se quedan hasta las fotos reales, o se revisan sus licencias, o mientras tanto se usan sólo los renders de Zúko | Agus decide |
+| 2026-12-11 | `scripts/revisar_sonar.py:165`: SonarQube marca en ATENDER (`pythonsecurity:S6350`) que la revisión que devuelve la API de Sonar se le pasa a `git` sin validar: si empezara con `--`, git la tomaría como opción. Arreglo chico: aceptar sólo un hash hexadecimal antes de llamar a `git`. Carril E | una sesión de mantenimiento lo toma |
 | 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"), las cuatro que quedan para T2 (las otras de la revisión en frío se fueron con las variantes descartadas): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) Zúko contento "asomando" sobre la card del cierre (no es el asomado roto, conviene mirarlo); (d) en la compu un estante de 2 piezas queda medio vacío. Más **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla (antes la base era naranja y la entrada era un solo movimiento). Lo que se elija puede pedir una excepción en [`zuco-excepciones.md`](../../.claude/skills/zuco-excepciones.md) (la escribe Agus) | Agus recorre `/tienda` en su teléfono (o en `next dev`) y decide |
 | 2026-12-11 | **El carrito.** "Agregar" en `/tienda` no agrega: dice "Sin carrito todavía" (`components/tienda/BotonMordida.tsx`). Es otra tarea, y al tocar el total y el stock es carril D | arranca la tarea del carrito o del checkout |
 | 2026-12-11 | **El catálogo real reemplaza el simulado.** Se borra `apps/tienda/lib/catalogo-simulado.ts` (todo inventado: `TODO(dato)`), con las fotos de Commons que carga por URL (ninguna está en el repo). Si las fotos reales entran al repo, rehacer la cuenta de descarga del ADR 016 | hay catálogo real en Firestore ([ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)) y fotos reales |
@@ -121,7 +121,8 @@ A; ahí están lo descartado y el costo).
 - **Fotos:** las de Zúko son los renders de `@/marca`; las demás se cargan por
   URL desde Wikimedia Commons, sin bajarlas ni commitearlas (repo público,
   [ADR 007](architecture/decisions/007-repo-publico.md)).
-- **Sin desplegar.** Producción sigue con la base vieja.
+- **Desplegada el mismo día** (Agus: "ah y deploy, reescribí el chanel"), con
+  las fotos de Commons a la vista (pendiente arriba).
 - Costo en cuota de Firebase: cero (no lee ni escribe en Firestore).
 
 **Cómo se verificó (2026-12-11), en `next dev` local y el navegador
@@ -138,12 +139,19 @@ integrado** (detalle en el ADR 016, "Cómo se verificó"):
   lectura, contra `zuco-paginas` y sus excepciones) arregló, en las piezas que
   sobrevivieron, un `TODO(dato)` visible, el botón de agregar (un timer sin
   limpiar y ya no finge agregar) y la cola invisible sobre teal oscuro.
-- **No se verificó:** build, lint ni tipos (van en CI y todavía no corrieron
-  con este código), un teléfono real, Safari, "reducir movimiento" en vivo, ni
-  producción: no se desplegó.
+- **CI** (corrida `48871574541` sobre `f819dc7`): los cinco jobs en `success`,
+  ninguno salteado ni cancelado; el build de la tienda compiló y listó `/tienda`.
+  `revisar_sonar.py --nuevo`: un ATENDER, pero en `scripts/revisar_sonar.py`, no
+  en este cambio (pendiente arriba).
+- **En producción** (después de `firebase deploy --only apphosting`): `/tienda`
+  da 200 con "Pocas piezas. Todas elegidas." y "Agregar la caja"; el texto de la
+  base vieja y uno inventado dan 0; `/exploracion/*` y una ruta inventada, 404.
+  Con un clic real en "Ver la tienda" de la home, en el navegador integrado:
+  `/tienda` nueva, 6 colas, 50 imágenes y ninguna rota, consola limpia.
+- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo.
 
-**Qué sigue:** que Agus decida lo de las fotos de Commons para poder desplegar,
-y que mire las decisiones de marca abiertas (pendientes de arriba).
+**Qué sigue:** que Agus decida lo de las fotos de Commons y mire las decisiones
+de marca abiertas (pendientes de arriba).
 
 ### SonarQube Cloud analiza el código en el CI (2026-12-11)
 

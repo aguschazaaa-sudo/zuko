@@ -1,10 +1,10 @@
 # ADR 016 — `/tienda` son estantes por colección, con un catálogo simulado
 
 - **Fecha:** 2026-12-11
-- **Estado:** **aceptada como punto de partida y hecha en el código.** **Sin
-  desplegar:** producción sigue sirviendo la base naranja vieja hasta que se
-  despliegue `/tienda` (pendiente en el índice, atado a lo de las fotos de
-  Wikimedia Commons).
+- **Estado:** **aceptada como punto de partida, hecha y desplegada** el
+  2026-12-11 (commit `f819dc7`). Agus pidió el deploy ("ah y deploy, reescribí el
+  chanel"), así que `/tienda` se publicó **con** las fotos de Wikimedia Commons:
+  ver "Abierto".
 - **Carril:** A (capacidad nueva: `/tienda` pasa de ser una base provisoria a una
   tienda navegable; [workflows](../../workflows.md)). **No toca cobros, precios,
   stock ni datos de quien compra:** los precios y el stock que se ven son
@@ -100,8 +100,8 @@ juguete en el índice).
 - **Tope de 200 líneas de `ui-chica`.** Para respetarlo se sacaron `Secreta` de
   `CajaSerie` y `Cola` de `Estante`; el hook bloqueó `Estante` en 202 líneas. Si
   una pieza vuelve a crecer, se parte, no se sube el tope.
-- **`/tienda` ya no es provisoria en el código, sí en producción** hasta
-  desplegar. Lo publicado hoy es la base vieja.
+- **`/tienda` ya no es provisoria**, ni en el código ni en producción (desplegada
+  el 2026-12-11). La base naranja vieja ya no existe.
 - **Quién abre qué** (grep, 2026-12-11): `app/tienda/page.tsx` abre `Llegada`,
   `Tienda` y `Cierre`; `Tienda` abre `CajaSerie`, `CardProducto`, `Estante`,
   `TicketDrop` y `datos`; `CajaSerie` abre `Foto`, `BotonMordida` y `Secreta`;
@@ -133,11 +133,12 @@ Agus).
 
 Y además:
 
-- **Las fotos de Wikimedia Commons.** `/tienda` las carga hoy por URL. Agus dijo
-  que eran **para pruebas internas**. Son de terceros y sus licencias **no se
-  revisaron**. Antes de desplegar `/tienda` a producción, Agus decide: o se
-  publican así (con las licencias revisadas), o se esperan fotos reales, o se usan
-  sólo los renders de Zúko. **No se desplegó.**
+- **Las fotos de Wikimedia Commons están publicadas.** `/tienda` las carga por
+  URL, y desde el deploy del 2026-12-11 las ve cualquiera. Agus las había pedido
+  "para pruebas internas" y después pidió desplegar. Son de terceros y sus
+  licencias **no se revisaron**. Queda decidir si se quedan hasta que haya fotos
+  reales, si se revisan sus licencias (Commons pide atribución en muchas) o si
+  mientras tanto se usan sólo los renders de Zúko.
 - **El decantado de la home.** "Ver la tienda" cubre la pantalla de naranja y la
   llegada de `/tienda` es amarilla. Antes la base era naranja y la entrada era un
   solo movimiento; ahora hay un cambio de color. Lo mira Agus.
@@ -163,7 +164,21 @@ a 375 × 812 (reporte de la sesión que lo hizo):
   `components/tienda/` y `lib/catalogo-simulado.ts` existen, la cadena de
   imports de "Quién abre qué" es la de arriba, la llegada usa `var(--amarillo)`
   y `app/exploracion/tienda/` no tiene archivos.
-- **No se verificó:** build, lint ni tipos (van en CI y todavía no corrieron con
-  este código), un teléfono real, Safari, "reducir movimiento" en vivo, el
-  decantado de la home mirado de punta a punta, **ni producción: no se
-  desplegó.**
+
+**En producción, 2026-12-11**, después de `firebase deploy --only apphosting
+--project zuko-3d` desde `f819dc7` (con `apps/tienda` sin cambios sin commitear;
+lo único nuevo de la tienda desde el deploy anterior era este cambio):
+
+- **Control positivo** (curl a `https://tienda--zuko-3d.us-east4.hosted.app`):
+  `/tienda` da 200 y su HTML trae "Pocas piezas. Todas elegidas." y "Agregar la
+  caja". `/` y `/a-pedido`, 200.
+- **Control negativo:** el texto de la base vieja ("Estamos armando la tienda") y
+  uno inventado dan 0; ningún `TODO` en el HTML; `/exploracion/tienda`,
+  `/exploracion/juguete` y una ruta inventada, 404.
+- **Renderizado en la URL pública**, en el navegador integrado con el celular
+  emulado: un clic real en "Ver la tienda" de la home lleva a `/tienda` con el
+  `h1` nuevo, 6 colas, 50 imágenes cargadas y ninguna rota (las de Commons
+  incluidas), sin desborde horizontal y con la consola limpia.
+- **No se verificó:** build, lint ni tipos en CI con este código (se pushearon
+  junto con el deploy), un teléfono real, Safari, "reducir movimiento" en vivo y
+  el decantado de la home mirado a mitad de camino.

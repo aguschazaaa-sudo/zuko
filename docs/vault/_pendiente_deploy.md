@@ -58,3 +58,10 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
 Quedan las reglas, las functions y la gestión, que todavía no se desplegaron
 nunca. El primero que despliegue cada objetivo se lleva sus líneas y las pasa
 al changelog con el id de ese deploy.
+
+**2026-12-11, segundo deploy de la tienda** (App Hosting, desde `f819dc7`,
+[ADR 016](architecture/decisions/016-tienda-estantes.md)): `/tienda` pasó a ser
+la tienda de estantes. Antes se comprobó que no había nada más de `apps/tienda`
+sin desplegar (`git diff --stat cd202f0 HEAD -- apps/tienda` daba vacío) y que
+`apps/tienda` no tenía cambios sin commitear. Ninguna línea de arriba es de la
+tienda: no se movió ninguna.
