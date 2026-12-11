@@ -1,7 +1,8 @@
 # ADR 014 — SonarQube Cloud analiza el código desde el CI
 
 - **Fecha:** 2026-12-11
-- **Estado:** **aceptada** (Agus pidió conectar SonarQube Cloud, gratis, "con
+- **Estado:** **aceptada y hecha**, verificada con una corrida real (abajo)
+  (Agus pidió conectar SonarQube Cloud, gratis, "con
   una linda configuración" al CI). La configuración la propuso Claude.
 - **Carril:** E ([workflows](../workflows.md)). Toca el CI y un archivo de la
   raíz que ningún deploy sube. No toca cobros, precios, stock ni datos de quien
@@ -75,6 +76,29 @@ Con una corrida real del CI sobre el commit que trae esto:
   inventado en la misma API da error.
 - **El secreto:** `gh secret list` muestra `SONAR_TOKEN` (sólo el nombre; el
   valor no se lee nunca).
+
+## Cómo se verificó (2026-12-11)
+
+Corrida `48852971814` del CI sobre `2f7f2c1`, el commit que trae esto:
+
+- **Jobs:** `hooks`, `functions`, `tienda`, `gestion` y `sonar`, los cinco en
+  `success`; ninguno `skipped` ni `cancelled`. `sonar` tardó 49 s.
+- **Log de `sonar`:** 280 archivos indexados, 6 lenguajes detectados, corrieron
+  `Sensor Dart` y `Sensor JavaScript/TypeScript/CSS analysis`, "ANALYSIS
+  SUCCESSFUL" y "EXECUTION SUCCESS".
+- **API pública de SonarQube Cloud (positivo):** un análisis con `revision`
+  `2f7f2c1`, después del automático sobre `cd202f0`. Líneas: CSS 4370, TS 3251,
+  shell 942, **Dart 28**, JS 14. 160 archivos: 144 de `apps/tienda`, 3 de
+  `apps/gestion` (dos de `lib/` y el test), 1 de `functions/src` y 13 de
+  `scripts/`.
+- **Negativo:** ningún archivo de `node_modules`, `public/`, `.next`,
+  `next-env.d.ts`, `build/` ni `functions/lib` entre los analizados; un
+  proyecto inventado en la misma API da "not found".
+- **La gate:** `OK`, con las cuatro condiciones sobre código nuevo en `OK`.
+  Sobre el código entero: 0 bugs, 0 vulnerabilidades, 0 security hotspots, 140
+  avisos de mantenibilidad y 0,2 % de líneas duplicadas.
+- **No se verificó:** el comentario en un pull request (no hubo ninguno) y el
+  `skipped` de un pull request desde un fork.
 
 ## Abierto
 

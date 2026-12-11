@@ -106,13 +106,23 @@ guardó la clave como secreto `SONAR_TOKEN`; la clave no pasó por Claude.
 - **La regla de calidad avisa y no frena**, hasta que Agus vea el primer
   resultado.
 
-**Cómo se verificó:** pendiente de la primera corrida del CI con este commit
-(qué se mira, en el ADR 014, "Cómo se verifica"). Antes del push: el YAML
-parsea con los cinco jobs; el secreto existe (`gh secret list`, sólo el
-nombre); el tripwire da vacío, con control positivo (`apps/tienda/…`,
-`firebase.json` y un `sonar-project.properties` en una subcarpeta salen).
+**Cómo se verificó (2026-12-11), con la corrida real** `48852971814` sobre
+`2f7f2c1` (detalle en el [ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md)):
+- Los cinco jobs en `success`, ninguno `skipped` ni cancelado; `sonar` tardó
+  49 s. En su log, el sensor de Dart y el de TypeScript corrieron, y "ANALYSIS
+  SUCCESSFUL".
+- En la API pública de SonarQube Cloud: un análisis nuevo con la revisión
+  `2f7f2c1`, y **Dart** en la distribución de líneas (el análisis automático
+  no lo había medido). 160 archivos, ninguno de `node_modules`, `public/`,
+  `.next` ni builds. Control negativo: un proyecto inventado da "not found".
+- La gate da **OK** sobre el código nuevo. El código viejo trae 140 avisos de
+  mantenibilidad, 0 bugs y 0 vulnerabilidades.
+- Antes del push: el tripwire, vacío, con control positivo; el secreto existe
+  (sólo el nombre).
+- **No se verificó:** el comentario en un pull request (todavía no hubo
+  ninguno) ni el `skipped` de un pull request desde un fork.
 
-**Qué sigue:** mirar el primer resultado y decidir si la gate frena.
+**Qué sigue:** que Agus mire los 140 avisos y decida si la gate frena.
 
 ### El proyecto de Firebase existe y la tienda está publicada (2026-12-11)
 
