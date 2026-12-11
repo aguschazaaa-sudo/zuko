@@ -165,8 +165,14 @@ export function useCamara(
 
       medir();
       pintar();
+      // Que ScrollTrigger vuelva a medir en el cuadro siguiente. En producción,
+      // con la página en caché, el `load` llega antes de que React arme la
+      // cámara (medido el 2026-12-11: load a los 239 ms) y el pin quedaba con
+      // largo 0: /a-pedido no se podía scrollear. En next dev no pasa.
+      const remedir = requestAnimationFrame(() => ScrollTrigger.refresh());
 
       return () => {
+        cancelAnimationFrame(remedir);
         armada.current = null;
         mundo.style.transform = '';
         mundo.style.willChange = '';
