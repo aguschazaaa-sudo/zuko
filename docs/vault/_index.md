@@ -22,15 +22,18 @@ jobs en `success` (corrida `48403584129`, después de migrar la gestión a
 2026-12-11 hay proyecto de Firebase (`zuko-3d`, Blaze) y la tienda está
 publicada** en `https://tienda--zuko-3d.us-east4.hosted.app` (App Hosting,
 [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), enmienda);
-las reglas, las functions y la gestión todavía no se desplegaron. Desde el 2026-12-09, la
+las reglas, las functions y la gestión todavía no se desplegaron. **`/tienda`:
+en el código ya es la tienda de estantes con catálogo simulado
+([ADR 016](architecture/decisions/016-tienda-estantes.md)); lo publicado sigue
+siendo la base naranja vieja hasta que se despliegue.** Desde el 2026-12-09, la
 tienda también tiene los assets de marca (logo, Zúko, patrones, favicons), con el
 build en verde en CI (corrida `48440344919`) y sin mirar renderizada la página de
 Next ([ADR 010](architecture/decisions/010-assets-de-marca.md)).
 
 Zuco (o Zuco 3D) es una tienda propia de figuras impresas en 3D, con diseño a
-pedido. Las decisiones que tomó Agus están en los ADR, desde el
-[001](architecture/decisions/001-forma-del-monorepo.md) hasta el
-[010](architecture/decisions/010-assets-de-marca.md); el lenguaje del negocio, en
+pedido. Las decisiones que tomó Agus están en los ADR de
+[`architecture/decisions/`](architecture/decisions/001-forma-del-monorepo.md)
+(del 001 en adelante); el lenguaje del negocio, en
 el [glosario](domain/glossary.md); los carriles de trabajo, en
 [workflows](workflows.md). El contexto de negocio está en `docs/privado/` (no
 versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
@@ -52,21 +55,25 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Un tope de gasto**, ahora que el proyecto está en Blaze: una alerta de presupuesto en la cuenta de facturación (la crea Agus; se propuso USD 5) y, para la tienda, `maxInstances` en un `apphosting.yaml` (hoy no hay: vale el máximo por defecto). Costos de App Hosting en el [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md) | Agus crea la alerta y decide el máximo de instancias |
 | 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
 | 2026-12-11 | La ubicación de Firestore — TODO(dato), no se cambia después. Conviene `us-east4`, la misma región de App Hosting, o cada lectura cruza de región ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): verificar en la documentación que Firestore la ofrezca | antes de crear la base, en la tarea de reglas del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) |
-| 2026-12-11 | Al entrar directo a `/tienda` en producción, la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor | Agus lo mira en su teléfono; si molesta, se mide |
+| 2026-12-11 | Al entrar directo a `/tienda` en producción (la base vieja), la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor. La `/tienda` nueva no se miró en producción | Agus lo mira en su teléfono, ya con la `/tienda` nueva desplegada; si molesta, se mide |
 | 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
 | 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
 | 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
-| 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/` | Agus elige el lugar |
+| 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/juguete` y, con él, `app/exploracion/` entera: desde el 2026-12-11 el laboratorio de la tienda ya no existe ([ADR 016](architecture/decisions/016-tienda-estantes.md)) y el juguete es lo único que queda ahí | Agus elige el lugar |
 | 2026-12-10 | **Refinar el contenido inventado del recorrido** de `/a-pedido` ([ADR 012](architecture/decisions/012-recorrido-del-taller.md), "Abierto"): ejemplos de impresos, sitios y licencias de archivos, boceto, precio y aprobación antes de imprimir, materiales, tamaño, colores, plazos, canal de respuesta y envío de encargos. Todo marcado `TODO(dato): inventado`; `grep -rn "TODO(dato): inventado" apps/tienda/components` lo lista | Agus lo revisa en la página |
 | 2026-12-10 | Decisiones de marca del recorrido (ADR 012, "Abierto"): cuántos recursos del castor van en la llegada y en el cierre, si la huella va en los botones de navegar, la pose de Zúko escondido bajo la hoja, y si en el celular se muestran la hoja vieja y las migas (hoy no: esos dos juegos no existen ahí) | Agus lo decide mirándolo |
 | 2026-12-11 | Lo abierto del [ADR 013](architecture/decisions/013-recorrido-adaptativo.md): la llegada del celular y la tablet parada sin "La tienda" (sólo queda en el cierre), y el largo del recorrido vertical (10,65 pantallas; se acorta en `components/recorrido/tomas.ts`) | Agus lo recorre en su teléfono |
 | 2026-12-11 | Celular girado (844 × 390): entra todo salvo el final de la lista de materiales de "Aclaraciones", que se corta. Arreglarlo del todo pide composiciones propias para pantallas acostadas y bajas | Agus decide si vale la pena (pocos visitantes giran el teléfono) |
 | 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` las cuatro excepciones del [ADR 012](architecture/decisions/012-recorrido-del-taller.md): ScrollTrigger con pin + scrub; los rastros de uso (migas, filamento, soporte) aunque la lista negra diga "virutas"; los cortes, el grafito y la cuadrícula detrás de las figuras; las sombras teal oscuro sobre la mesa | Agus edita las excepciones |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
-| 2026-12-10 | **La tienda es una base naranja provisoria** (`/tienda`: logo, Zúko sentado y "Estamos armando la tienda."). Agus la explora después; ahí van los productos que la home promociona (hoy, las dos polaroids de la vitrina, provisorias: TODO(dato)) | Agus arranca la exploración de la tienda |
+| 2026-12-11 | **Desplegar `/tienda`** (carril A, con su propia tarea; [ADR 016](architecture/decisions/016-tienda-estantes.md)). Producción sigue con la base naranja vieja ("Estamos armando la tienda."). **Antes, Agus decide lo de las fotos de Wikimedia Commons:** `/tienda` las carga por URL, son de terceros, con licencias sin revisar, y Agus dijo que eran para pruebas internas. O se publican así, o se esperan fotos reales, o se usan sólo los renders de Zúko. Al desplegar se lee [`_pendiente_deploy.md`](_pendiente_deploy.md): el front arrastra todo lo mergeado | Agus decide lo de las fotos de Commons |
+| 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"), las cuatro que quedan para T2 (las otras de la revisión en frío se fueron con las variantes descartadas): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) Zúko contento "asomando" sobre la card del cierre (no es el asomado roto, conviene mirarlo); (d) en la compu un estante de 2 piezas queda medio vacío. Más **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla (antes la base era naranja y la entrada era un solo movimiento). Lo que se elija puede pedir una excepción en [`zuco-excepciones.md`](../../.claude/skills/zuco-excepciones.md) (la escribe Agus) | Agus recorre `/tienda` en su teléfono (o en `next dev`) y decide |
+| 2026-12-11 | **El carrito.** "Agregar" en `/tienda` no agrega: dice "Sin carrito todavía" (`components/tienda/BotonMordida.tsx`). Es otra tarea, y al tocar el total y el stock es carril D | arranca la tarea del carrito o del checkout |
+| 2026-12-11 | **El catálogo real reemplaza el simulado.** Se borra `apps/tienda/lib/catalogo-simulado.ts` (todo inventado: `TODO(dato)`), con las fotos de Commons que carga por URL (ninguna está en el repo). Si las fotos reales entran al repo, rehacer la cuenta de descarga del ADR 016 | hay catálogo real en Firestore ([ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)) y fotos reales |
+| 2026-12-10 | Las dos polaroids de la vitrina de la home promocionan productos y siguen siendo provisorias (TODO(dato)): que promocionen productos de `/tienda` que existan | hay catálogo real y Agus elige qué promocionar |
 | 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido` (también el vertical del ADR 013, 2026-12-11): medido en celular y tablet emulados, falta un teléfono y una tablet de verdad, y Safari | Agus lo mira en su teléfono |
 | 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. El mismo día, la home con el hero nuevo se miró en `next dev` en la máquina de Agus (navegador integrado). Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
 
@@ -91,6 +98,52 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### `/tienda` son estantes por colección, con un catálogo simulado (2026-12-11)
+
+**Qué cambió.** Agus pidió explorar `/tienda` sin catálogo real (todavía no
+tiene la impresora): se simuló uno y se armaron tres variantes (T1 vitrina, T2
+estantes, T3 feed) en un laboratorio sólo de `next dev`. Agus eligió **la T2,
+"casi por descarte": un punto de partida, no la versión final**; las otras dos
+se descartaron ([ADR 016](architecture/decisions/016-tienda-estantes.md), carril
+A; ahí están lo descartado y el costo).
+- **`/tienda` ya no es la base naranja.** Cada colección es un estante que se
+  desliza de costado, con la caja cerrada como panel protagonista (y su
+  secreta, con un easter egg), tickets de drop para las series y filtros. Las
+  piezas viven en `apps/tienda/components/tienda/`; la página, en
+  [`app/tienda/page.tsx`](../../apps/tienda/app/tienda/page.tsx).
+- **El catálogo es inventado** (`apps/tienda/lib/catalogo-simulado.ts`,
+  `TODO(dato): inventado`; sus precios y su stock **no** se copian acá). Lo
+  reemplaza el catálogo real de Firestore y entonces se borra.
+- **Sin carrito:** "Agregar" dice "Sin carrito todavía".
+- **El laboratorio se borró** (T1, T3, su índice y `_lab`); `app/exploracion/`
+  sólo guarda el juguete.
+- **Fotos:** las de Zúko son los renders de `@/marca`; las demás se cargan por
+  URL desde Wikimedia Commons, sin bajarlas ni commitearlas (repo público,
+  [ADR 007](architecture/decisions/007-repo-publico.md)).
+- **Sin desplegar.** Producción sigue con la base vieja.
+- Costo en cuota de Firebase: cero (no lee ni escribe en Firestore).
+
+**Cómo se verificó (2026-12-11), en `next dev` local y el navegador
+integrado** (detalle en el ADR 016, "Cómo se verificó"):
+- Con el celular emulado a 375 × 812: título "Tienda · Zuco" y un `h1`; 6 colas
+  y la secreta; ninguna foto rota; sin desborde horizontal; consola sin errores.
+  Con toques reales, la secreta responde al 3º, 5º y 10º y reinicia al 11º, y
+  la cola corre el estante.
+- Control negativo: `/exploracion/tienda` da 404 y `/exploracion/juguete`, 200.
+- Quién abre qué (grep): la cadena de imports llega desde `app/tienda/page.tsx` a
+  cada pieza, y nada referencia el laboratorio borrado.
+- Antes de elegir, mirándolo aparecieron y se arreglaron dos cosas en las
+  variantes que se descartaron, y una revisión en frío (un subagente de sólo
+  lectura, contra `zuco-paginas` y sus excepciones) arregló, en las piezas que
+  sobrevivieron, un `TODO(dato)` visible, el botón de agregar (un timer sin
+  limpiar y ya no finge agregar) y la cola invisible sobre teal oscuro.
+- **No se verificó:** build, lint ni tipos (van en CI y todavía no corrieron
+  con este código), un teléfono real, Safari, "reducir movimiento" en vivo, ni
+  producción: no se desplegó.
+
+**Qué sigue:** que Agus decida lo de las fotos de Commons para poder desplegar,
+y que mire las decisiones de marca abiertas (pendientes de arriba).
 
 ### SonarQube Cloud analiza el código en el CI (2026-12-11)
 
@@ -263,52 +316,5 @@ derecho como una página normal y desde la tercera estación vuela de costado.
 
 **Qué sigue:** que Agus lo recorra y refine el contenido inventado, decida lo
 de marca y escriba las cuatro excepciones (pendientes arriba).
-
-### El hero elegido llega a la home, con el taller y la tienda (2026-12-10)
-
-**Qué cambió.** Agus eligió una mezcla de la ronda 2: la base es E4, con el
-plano punteado de E1 en lugar del dibujo que se vuelve figura, y sólo dos
-polaroids en la vitrina (contento y se ríe; en el futuro, los productos que se
-promocionen). Está en `app/page.tsx` (`components/inicio/`), y arregla que Zúko
-tapaba la "A" de A PEDIDO. **En el celular** (sin hover) el hero se anima solo:
-llama a la tienda (las patitas caminan, las figuras giran) y a pedido (caen
-gotitas en el agua), alternando; se pausa al tocar, fuera de la vista y con
-"reducir movimiento". **Los botones decantan**: al tocar "Pedir un diseño", la
-mitad teal cubre la pantalla y se vuelve la mesa del taller (ex F2) en
-`/a-pedido`, ahora sobre una plancha de corte teal con cuadrícula suave, reglas
-y guías a 45°; "Ver la tienda" hace lo mismo en naranja hacia `/tienda`, una
-base provisoria. El texto de la hoja del taller es "Contanos qué figura querés y
-la diseñamos." (Agus). El resto de la exploración se borró, salvo el juguete
-(ex F4, `components/juguete/`), que queda como base de un footer. Carril B: sin
-ADR, la decisión está en el commit.
-
-**Cómo se verificó (2026-12-10), en `next dev` local y el navegador integrado:**
-- **Renderizado, con clics de verdad**, a 1440×900 y 375×812 (celular
-  emulado, `hover: none`): la home, el decantado a `/a-pedido` y a `/tienda`, y
-  el botón "atrás", que deja la home limpia. La primera entrada al taller tardó
-  en compilar; la segunda, ~1,5 s hasta la mesa completa.
-- **Celular:** un registro cada 0,7 s del estado de las puertas: tienda
-  llamada con pisadas, a los 5,6 s pedido con gotas, a los 9,1 s otra vez la
-  tienda. Control negativo: en 1440×900 (con mouse) ninguna puerta se llama sola.
-- **La "A":** con la puerta de pedido llamada, la caja de Zúko termina en
-  y=404 y el título empieza en y=445 (a 1142×682): no se tocan.
-- `/`, `/tienda` y `/a-pedido` dan 200; una ruta inventada, 404. Una carga
-  limpia: sin errores de consola ni 404 de red, sin desborde horizontal, un
-  solo `h1` (el segundo que aparece tras navegar es la home que Next guarda
-  oculta para el "atrás").
-- La luz del taller sigue al mouse (`--mx` −0,75 y `--my` 0,89 con el puntero
-  abajo a la izquierda) después de sacarle el scroll de F1.
-- Imports: 0 rotos en `app/` y `components/` (con control negativo). Arnés de
-  hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos.
-- `cazador-de-puertas`: todo archivo nuevo tiene quien lo abra; el juguete,
-  sólo por `/exploracion/juguete` (404 en producción). La única acción sin
-  destino es la pastilla del formulario (pendiente, arriba).
-- **No se verificó:** el decantado a mitad de camino (las capturas llegan
-  tarde: se ve el color entero y después la mesa), un teléfono real, Safari,
-  "reducir movimiento" en vivo, el build (lo hace el CI) y nada desplegado (no
-  hay proyecto de Firebase).
-
-**Qué sigue:** el formulario de pedido (carril A), explorar la tienda y ubicar
-el juguete.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

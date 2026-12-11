@@ -1,0 +1,107 @@
+/* Ticket de drop, tal cual la receta: muescas con mask a la altura del troquel
+   (62 %), troquel punteado, cabecera 10 px 800 con tracking (el único lugar donde
+   se permite), y abajo el talón con nombre y precio. Hover: jiggle ±2,5° 0,6 s en
+   loop. La foto pasa por el mismo encuadre que las cards (copia cuadrada sobre
+   pared de color), así un drop y un estante se leen de la misma tienda.
+   Alto fijo: la muesca y el troquel tienen que caer en el mismo 62 %. */
+.ticket {
+  position: relative;
+  height: 430px;
+  background: var(--blanco);
+  border-radius: 18px;
+  -webkit-mask:
+    radial-gradient(circle 14px at 0 62%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 62%, #0000 96%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 0 62%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 62%, #0000 96%, #000) right / 51% 100% no-repeat;
+}
+
+.cabecera {
+  margin: 0;
+  padding: 14px 18px 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+/* La parte de arriba termina antes del troquel. */
+.pared {
+  position: absolute;
+  top: 38px;
+  left: 14px;
+  right: 14px;
+  height: calc(62% - 54px);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.copia {
+  height: 84%;
+  aspect-ratio: 1;
+  padding: 6px;
+  background: var(--blanco);
+  border-radius: 10px;
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.2);
+  transform: rotate(-2deg);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--marron-claro);
+}
+
+.troquel {
+  position: absolute;
+  top: 62%;
+  left: 20px;
+  right: 20px;
+  border-top: 3px dashed rgba(90, 46, 14, 0.35);
+  translate: 0 -50%;
+}
+
+.talon {
+  position: absolute;
+  top: calc(62% + 16px);
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nombre {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.detalle {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.pie {
+  margin: auto 0 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+@media (hover: hover) {
+  .ticket:hover {
+    animation: jiggle 0.6s ease-in-out infinite;
+  }
+}
+
+@keyframes jiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2.5deg); }
+  75% { transform: rotate(2.5deg); }
+}

@@ -245,3 +245,85 @@ ADR, la decisión está en los commits. La home (`app/page.tsx`) no cambió.
   intermedios y nada desplegado (no hay proyecto de Firebase).
 
 **Qué sigue:** que Agus elija; corregir lo elegido y llevarlo a la home.
+
+## 2026-12-11 — Sale del índice: el hero elegido llega a la home (2026-12-10)
+
+Entró la exploración de la tienda y esta entrada salió de `_index.md` por el
+tope de 5. Va tal como estaba:
+
+### El hero elegido llega a la home, con el taller y la tienda (2026-12-10)
+
+**Qué cambió.** Agus eligió una mezcla de la ronda 2: la base es E4, con el
+plano punteado de E1 en lugar del dibujo que se vuelve figura, y sólo dos
+polaroids en la vitrina (contento y se ríe; en el futuro, los productos que se
+promocionen). Está en `app/page.tsx` (`components/inicio/`), y arregla que Zúko
+tapaba la "A" de A PEDIDO. **En el celular** (sin hover) el hero se anima solo:
+llama a la tienda (las patitas caminan, las figuras giran) y a pedido (caen
+gotitas en el agua), alternando; se pausa al tocar, fuera de la vista y con
+"reducir movimiento". **Los botones decantan**: al tocar "Pedir un diseño", la
+mitad teal cubre la pantalla y se vuelve la mesa del taller (ex F2) en
+`/a-pedido`, ahora sobre una plancha de corte teal con cuadrícula suave, reglas
+y guías a 45°; "Ver la tienda" hace lo mismo en naranja hacia `/tienda`, una
+base provisoria. El texto de la hoja del taller es "Contanos qué figura querés y
+la diseñamos." (Agus). El resto de la exploración se borró, salvo el juguete
+(ex F4, `components/juguete/`), que queda como base de un footer. Carril B: sin
+ADR, la decisión está en el commit.
+
+**Cómo se verificó (2026-12-10), en `next dev` local y el navegador integrado:**
+- **Renderizado, con clics de verdad**, a 1440×900 y 375×812 (celular
+  emulado, `hover: none`): la home, el decantado a `/a-pedido` y a `/tienda`, y
+  el botón "atrás", que deja la home limpia. La primera entrada al taller tardó
+  en compilar; la segunda, ~1,5 s hasta la mesa completa.
+- **Celular:** un registro cada 0,7 s del estado de las puertas: tienda
+  llamada con pisadas, a los 5,6 s pedido con gotas, a los 9,1 s otra vez la
+  tienda. Control negativo: en 1440×900 (con mouse) ninguna puerta se llama sola.
+- **La "A":** con la puerta de pedido llamada, la caja de Zúko termina en
+  y=404 y el título empieza en y=445 (a 1142×682): no se tocan.
+- `/`, `/tienda` y `/a-pedido` dan 200; una ruta inventada, 404. Una carga
+  limpia: sin errores de consola ni 404 de red, sin desborde horizontal, un
+  solo `h1` (el segundo que aparece tras navegar es la home que Next guarda
+  oculta para el "atrás").
+- La luz del taller sigue al mouse (`--mx` −0,75 y `--my` 0,89 con el puntero
+  abajo a la izquierda) después de sacarle el scroll de F1.
+- Imports: 0 rotos en `app/` y `components/` (con control negativo). Arnés de
+  hooks: 78 ok · 0 fallos. `verificar_marca.sh`: 0 fallos.
+- `cazador-de-puertas`: todo archivo nuevo tiene quien lo abra; el juguete,
+  sólo por `/exploracion/juguete` (404 en producción). La única acción sin
+  destino es la pastilla del formulario (pendiente, arriba).
+- **No se verificó:** el decantado a mitad de camino (las capturas llegan
+  tarde: se ve el color entero y después la mesa), un teléfono real, Safari,
+  "reducir movimiento" en vivo, el build (lo hace el CI) y nada desplegado (no
+  hay proyecto de Firebase).
+
+**Qué sigue:** el formulario de pedido (carril A), explorar la tienda y ubicar
+el juguete.
+
+## 2026-12-11 — La exploración de `/tienda` se vuelve decisión (ADR 016)
+
+La entrada del índice "Tres maneras de armar `/tienda`, exploradas con un
+catálogo simulado" **no salió por el tope: se reescribió** como "`/tienda` son
+estantes por colección" cuando Agus eligió la T2. Lo que contaba de las tres
+variantes, para que no se pierda (lo descartado y por qué está en el
+[ADR 016](../architecture/decisions/016-tienda-estantes.md)):
+
+- **T1 · Vitrina curada:** salas de color, piezas numeradas con cartela y de
+  tamaños desparejos, figuras propias que dan la vuelta con el mouse. Easter
+  eggs: "Apagar la luz" (linterna que sigue al puntero; Escape prende) y el
+  pedestal vacío "La que sigue" con Zúko sentado.
+- **T3 · Feed:** una pieza por pantalla con snap en el celular, cards de varios
+  tipos (que se voltea, etiqueta con hilo, ticket), una card de pedido a medida
+  hacia `/a-pedido` y barra flotante; dos columnas en zigzag en la compu. Easter
+  eggs: doble toque en una foto ("¡Buen ojo!"), el final que cuenta cuántas
+  piezas miraste y la secreta tocada varias veces.
+- **Lo que se vio mirándolas (2026-12-11, `next dev` y navegador integrado):** en
+  T3 los renders de Zúko iban con `mix-blend: multiply` y sobre teal quedaban
+  oliva con la panza teal (se pasaron a blanco); en T1, el fondo cuadrado de los
+  renders sobre color; el contraste del número del chip de sala en T1. Las tres
+  se vieron a 375 × 812 y a 1024 × 768 (las capturas de compu salían recortadas
+  por el ancho del panel: el armado de compu se verificó en parte por geometría).
+- **Revisión en frío:** de las cinco decisiones de marca que marcó, dos
+  sobreviven (las de T2: la caja cerrada como panel y el texto blanco sobre teal
+  oscuro) y se suman otras dos sobre T2; las cuatro están en el índice y en el
+  ADR 016.
+
+- **Salió de `_index.md` por el tope:** nada; la entrada se reescribió en su lugar.

@@ -1,0 +1,179 @@
+/* Zúko · Serie 1, la caja cerrada. Franja naranja: título con veta oscura
+   (títulos grandes sobre naranja); todo el texto chico va adentro del panel
+   blanco cálido, nunca sobre naranja (zuco-excepciones, "Contraste").
+   Recurso de la sección: los dientes (= sorpresa), medianos, anclados a la celda
+   de la secreta (Secreta.module.css). Nada más: las figuras son producto.
+   - Las 4 poses: misma copia impresa que las cards, sobre el color de su pose. */
+.seccion {
+  background: var(--naranja);
+  padding: clamp(48px, 7vw, 88px) 0;
+  scroll-margin-top: 64px;
+}
+
+.contenido {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Receta "veta oscura": background-clip SIEMPRE después del background. */
+.titulo {
+  margin: 0 0 clamp(20px, 3vw, 32px);
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6.4vw, 4.6rem);
+  line-height: 0.85;
+  color: transparent;
+  background: repeating-radial-gradient(ellipse 150% 28% at 60% 140%, #5A2E0E 0 8px, #7A4219 8px 11px, #4A250B 11px 18px, #7A4219 18px 20px);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.panel {
+  display: grid;
+  gap: clamp(22px, 3vw, 40px);
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 28px;
+  background: var(--blanco);
+  box-shadow: 0 14px 24px rgba(90, 46, 14, 0.18);
+}
+
+@media (min-width: 900px) {
+  .panel {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+  }
+}
+
+.compra {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  line-height: 0.95;
+}
+
+.bajada {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.reglas {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 8px;
+}
+
+.precio {
+  font-weight: 700;
+  font-size: 1.7rem;
+}
+
+.suelta {
+  align-self: flex-start;
+  margin-top: 4px;
+  color: var(--tinta);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+  transition: transform 0.35s var(--rebote);
+}
+
+/* Con el foco, lo mismo que con el hover: entrada y loop (zuco-excepciones). */
+.suelta:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  border-radius: 6px;
+  transform: translateY(-2px);
+  animation: asiente 1.4s ease-in-out 0.35s infinite;
+}
+
+@media (hover: hover) {
+  .suelta:hover {
+    transform: translateY(-2px);
+    animation: asiente 1.4s ease-in-out 0.35s infinite;
+  }
+}
+
+@keyframes asiente {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(1px); }
+}
+
+/* Lo que puede salir: 2 columnas en el celular (la secreta abajo, entera);
+   3 en pantalla ancha (la secreta a la derecha, alta). */
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.secretaCelda {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .lineup {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .secretaCelda {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+.pose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+}
+
+.copia {
+  width: 82%;
+  aspect-ratio: 1;
+  padding: 5px;
+  background: var(--blanco);
+  border-radius: 10px;
+  box-shadow: 0 10px 16px rgba(90, 46, 14, 0.2);
+}
+
+.pose:nth-child(odd) .copia { transform: rotate(-2deg); }
+.pose:nth-child(even) .copia { transform: rotate(2deg); }
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.nombre {
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.1;
+  text-align: center;
+}

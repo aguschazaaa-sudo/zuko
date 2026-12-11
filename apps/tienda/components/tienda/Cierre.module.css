@@ -1,0 +1,64 @@
+/* Cierre de /tienda:franja crema, una card blanca cálida con Zúko contento asomando
+   por arriba del borde (anclado a la card; no es "asomado", que está roto: es
+   el sticker contento apoyado). Texto tinta, precio Inter 700. */
+.cierre {
+  padding: clamp(72px, 10vw, 128px) 20px clamp(56px, 8vw, 96px);
+  background: var(--crema);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 26px clamp(20px, 4vw, 40px);
+  border-radius: 28px;
+  background: var(--blanco);
+  box-shadow: 0 14px 24px rgba(90, 46, 14, 0.14);
+}
+
+@media (min-width: 700px) {
+  .card {
+    grid-template-columns: 200px 1fr;
+    align-items: end;
+  }
+}
+
+.zuko {
+  width: clamp(130px, 34vw, 200px);
+  height: auto;
+  margin-top: -84px;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 0.95;
+}
+
+.bajada {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 6px;
+}
+
+.precio {
+  font-weight: 700;
+  font-size: 1.6rem;
+}

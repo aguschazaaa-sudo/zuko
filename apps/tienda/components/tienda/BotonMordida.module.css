@@ -1,0 +1,60 @@
+.boton {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 26px 12px 22px;
+  /* naranja-sombra + blanco: 4,58:1 (zuco-excepciones, contraste). */
+  background: var(--naranja-sombra);
+  color: var(--blanco);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform .35s var(--rebote);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.boton:disabled {
+  background: var(--marron-claro);
+  color: var(--tinta);
+  cursor: not-allowed;
+}
+
+.boton:active:not(:disabled) { transform: scale(.94); }
+
+.mordisco {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--detras);
+  transform: scale(0);
+}
+
+.mordisco:nth-of-type(2) { top: -7px; right: 14px; }
+.mordisco:nth-of-type(3) { top: 3px; right: -7px; animation-delay: .12s; }
+
+@media (hover: hover) {
+  .boton:not(:disabled):hover .mordisco,
+  .boton:not(:disabled):focus-visible .mordisco {
+    animation: morder 3.2s ease-in-out infinite;
+  }
+  .boton:not(:disabled):hover .mordisco:nth-of-type(3),
+  .boton:not(:disabled):focus-visible .mordisco:nth-of-type(3) {
+    animation-delay: .12s;
+  }
+}
+
+@keyframes morder {
+  0%, 15% { transform: scale(0); }
+  25%, 85% { transform: scale(1); }
+  100% { transform: scale(0); }
+}

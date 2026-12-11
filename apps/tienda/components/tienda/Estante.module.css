@@ -1,0 +1,117 @@
+/* Estante: una franja de color plano; las cards blancas cortan el color (nunca
+   una sección de un solo color total). Sin patrones: atrás hay productos.
+   - Título Bagel en tinta; sobre naranja, con veta oscura (títulos grandes sobre
+     naranja). Sobre teal oscuro (de noche), en blanco cálido.
+   - La bajada va en 1,17 rem bold: sobre naranja sólo entra texto grande en
+     tinta (zuco-excepciones, "Contraste"); se deja igual en todas las franjas.
+   - La cuenta de piezas va en una pastilla blanca: texto chico, nunca sobre color.
+   - La fila hace scroll-snap y arranca alineada al contenido pero sangra hasta
+     el borde: se ve que sigue.
+   - Recurso mediano: la cola, anclada al extremo de la tabla. Hover/foco: se
+     levanta (entrada) y menea en loop. El golpe (easter egg) sale de su raíz. */
+.estante {
+  --margen: max(20px, calc((100vw - 1200px) / 2));
+  position: relative;
+  padding: clamp(44px, 7vw, 84px) 0 clamp(40px, 6vw, 72px);
+  color: var(--tinta);
+  scroll-margin-top: 64px;
+}
+
+.naranja { background: var(--naranja); }
+.amarillo { background: var(--amarillo); }
+.teal { background: var(--teal); }
+.marron-claro { background: var(--marron-claro); }
+.crema { background: var(--crema); }
+.teal-oscuro { background: var(--teal-oscuro); color: var(--blanco); }
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding: 0 var(--margen);
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+.titulo {
+  flex: 1 1 100%;
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 5.4vw, 3.8rem);
+  line-height: 0.9;
+}
+
+/* Receta "veta oscura": background-clip SIEMPRE después del background. */
+.veta {
+  line-height: 0.85;
+  color: transparent;
+  background: repeating-radial-gradient(ellipse 150% 28% at 60% 140%, #5A2E0E 0 8px, #7A4219 8px 11px, #4A250B 11px 18px, #7A4219 18px 20px);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bajada {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.17rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cuenta {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.fila {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 12px var(--margen) 22px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--margen);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(90, 46, 14, 0.35) transparent;
+}
+
+.teal-oscuro .fila {
+  scrollbar-color: rgba(255, 250, 242, 0.35) transparent;
+}
+
+.fila > li {
+  flex: 0 0 clamp(232px, 72vw, 290px);
+  scroll-snap-align: start;
+}
+
+/* La tabla del estante: una línea plana, sin textura de madera (lista negra). */
+.tabla {
+  position: relative;
+  height: 10px;
+  margin: 0 var(--margen);
+  border-radius: 999px;
+  background: rgba(90, 46, 14, 0.22);
+}
+
+.teal-oscuro .tabla {
+  background: rgba(255, 250, 242, 0.22);
+}
+
+/* La cola (deslizá) va en el extremo de la tabla: Cola.tsx. */
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

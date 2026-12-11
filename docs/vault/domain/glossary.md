@@ -158,6 +158,35 @@ documento `admins/{uid}` creado a mano en la consola. Tener cuenta sola no da
 acceso a nada ([ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md),
 sección 9).
 
+## En la página de la tienda
+
+Términos de cómo se ve `/tienda` ([ADR 016](../architecture/decisions/016-tienda-estantes.md)),
+con el catálogo todavía simulado.
+
+### Estante — `Estante`
+
+Una colección mostrada en una franja que se desliza de costado, con su **cola**
+(la huella que dice "deslizá") al final. Es de la página, no del negocio: una
+colección se vende igual con o sin estante.
+
+### Caja cerrada
+
+Cómo se llama en la página el panel de una colección que se vende "a caja
+cerrada" (la expresión es de Agus; ver **Colección**). En `/tienda` es el panel
+protagonista, con el botón de agregar.
+
+- TODO(dato): qué significa la compra a caja cerrada (si se elige la figura o
+  no) y cuántas figuras trae; lo que hoy muestra `/tienda` es inventado.
+
+### La secreta
+
+La figura que, en la caja cerrada de `/tienda`, se muestra como una silueta
+reservada con su chance. Tocarla es un easter egg.
+
+- TODO(dato): si de verdad habrá una secreta y con qué probabilidad (ver **Caja
+  sorpresa**). Hoy existe sólo en el catálogo simulado, con una chance
+  inventada.
+
 ## Palabras que todavía no son términos
 
 | Palabra | Por qué no |

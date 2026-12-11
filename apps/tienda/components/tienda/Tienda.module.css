@@ -1,0 +1,150 @@
+/* Barra de filtros y estado vacío de /tienda.
+   - La barra queda pegada arriba mientras bajás por los estantes, sobre crema.
+     En el celular las pastillas se deslizan de costado (no se parten en dos
+     renglones): el corte entre QUÉ y CUÁNDO es un poco más de aire.
+   - Pastilla: blanco cálido con texto tinta; apretada, tinta con texto crema
+     (10,4:1). Hover/foco: sube con rebote y respira en loop.
+   - Vacío: Zúko sentado (= espera), sobre crema; un solo recurso grande. */
+.tienda {
+  position: relative;
+}
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px max(20px, calc((100vw - 1200px) / 2));
+  background: var(--crema);
+  box-shadow: 0 6px 14px rgba(90, 46, 14, 0.08);
+}
+
+.pastillas {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 2px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pastillas::-webkit-scrollbar {
+  display: none;
+}
+
+.corte {
+  margin-left: 10px;
+}
+
+.pastilla {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 1.5px rgba(90, 46, 14, 0.22);
+  color: var(--tinta);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--rebote),
+    background-color 0.2s ease;
+}
+
+.pastilla[aria-pressed='true'] {
+  background: var(--tinta);
+  box-shadow: none;
+  color: var(--crema);
+}
+
+.pastilla:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+  transform: translateY(-2px);
+  animation: respira 1.6s ease-in-out 0.35s infinite;
+}
+
+@media (hover: hover) {
+  .pastilla:hover {
+    transform: translateY(-2px);
+    animation: respira 1.6s ease-in-out 0.35s infinite;
+  }
+}
+
+@keyframes respira {
+  0%, 100% { transform: translateY(-2px) scale(1); }
+  50% { transform: translateY(-3px) scale(1.04); }
+}
+
+.cuenta {
+  flex: none;
+  margin: 0 0 0 auto;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .cuenta {
+    display: none;
+  }
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(48px, 8vw, 96px) 20px;
+  background: var(--crema);
+  text-align: center;
+}
+
+.zuko {
+  width: clamp(150px, 30vw, 220px);
+  height: auto;
+}
+
+.vacioTitulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1;
+}
+
+.vacioTexto {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.limpiar {
+  margin-top: 6px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--crema);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.35s var(--rebote);
+}
+
+.limpiar:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  transform: translateY(-3px);
+  animation: respira 1.6s ease-in-out 0.35s infinite;
+}
+
+@media (hover: hover) {
+  .limpiar:hover {
+    transform: translateY(-3px);
+    animation: respira 1.6s ease-in-out 0.35s infinite;
+  }
+}

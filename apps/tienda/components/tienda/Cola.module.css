@@ -1,0 +1,89 @@
+/* La cola (Cola.tsx): apoyada en el extremo derecho de la tabla del estante, con
+   la raíz hacia adentro. Hover o foco: se levanta (entrada) y menea en loop. El
+   golpe (easter egg) sale de su raíz. */
+.cola {
+  position: absolute;
+  right: -6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+/* Sobre teal oscuro la cola (tinta) no se ve: ahí va sobre una pastilla blanca. */
+.noche { background: var(--blanco); }
+
+.cola > span:first-child {
+  display: block;
+  transform-origin: 6% 55%;
+}
+
+.colaImg {
+  width: 84px;
+  height: auto;
+  transform-origin: 6% 55%;
+  transition: transform 0.4s var(--rebote);
+}
+
+.cola:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.cola:focus-visible .colaImg {
+  transform: rotate(-10deg);
+  animation: menea 0.9s ease-in-out 0.4s infinite;
+}
+
+@media (hover: hover) {
+  .cola:hover .colaImg {
+    transform: rotate(-10deg);
+    animation: menea 0.9s ease-in-out 0.4s infinite;
+  }
+}
+
+@keyframes menea {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* El golpe: se levanta y pega contra la tabla. */
+.golpe {
+  animation: golpe 0.7s var(--rebote) both;
+}
+
+@keyframes golpe {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-38deg); }
+  60% { transform: rotate(6deg) translateY(2px); }
+  100% { transform: rotate(0deg); }
+}
+
+.plaf {
+  position: absolute;
+  right: 70px;
+  bottom: 46px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-family: var(--font-titulo);
+  font-size: 1.1rem;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: salpica 1.2s var(--rebote) both;
+}
+
+@keyframes salpica {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  30% { opacity: 1; transform: translateY(-6px) scale(1.05); }
+  75% { opacity: 1; transform: translateY(-10px) scale(1); }
+  100% { opacity: 0; transform: translateY(-16px) scale(1); }
+}

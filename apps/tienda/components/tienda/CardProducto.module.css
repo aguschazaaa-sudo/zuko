@@ -1,0 +1,200 @@
+/* Card de estante: blanco cálido, radio 22, texto tinta, precio Inter 700. Fotos
+   dispares → un solo encuadre: la "copia" (cuadrado con cover y borde blanco)
+   sobre la "pared" del color de la pose. Hover o foco: se levanta y flota en loop. */
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--blanco);
+  overflow: hidden;
+  box-shadow: 0 10px 18px rgba(90, 46, 14, 0.12);
+}
+
+.pared {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  padding: 18px 18px 26px;
+}
+
+.copia {
+  position: relative;
+  z-index: 1;
+  width: 70%;
+  aspect-ratio: 1;
+  padding: 7px;
+  background: var(--blanco);
+  border-radius: 12px;
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.2);
+  transform: rotate(-1.5deg);
+}
+
+/* Una inclinación distinta cada dos, como la polaroid: copias colgadas a mano. */
+:global(li):nth-child(odd) .copia {
+  transform: rotate(1.5deg);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 7px;
+  background: var(--marron-claro);
+}
+
+/* Sombra de contacto: la misma para todas, ancla la copia a la pared. */
+.contacto {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 52%;
+  height: 12px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: rgba(90, 46, 14, 0.18);
+  filter: blur(4px);
+}
+
+/* "Elegido por Zúko" / "Nuevo": etiqueta chica, minúscula, sin tracking. */
+.marca {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* La agotada no se apaga: sigue en color, con la cinta de la polaroid cruzada. */
+.cinta {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 42%;
+  padding: 8px 10px;
+  background: rgba(237, 197, 91, 0.9);
+  color: var(--tinta);
+  font-family: var(--font-titulo);
+  font-size: 1.05rem;
+  line-height: 1;
+  text-align: center;
+  transform: rotate(-6deg);
+  box-shadow: 0 6px 10px rgba(90, 46, 14, 0.15);
+}
+
+.cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px 18px;
+}
+
+.nombre {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.detalle {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.estado {
+  align-self: flex-start;
+  margin: 4px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--crema);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* naranja-sombra + blanco: 4,58:1 (zuco-excepciones). */
+.urgente {
+  background: var(--naranja-sombra);
+  color: var(--blanco);
+}
+
+.pie {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.precio {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.cerrada {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* La tirada: 30 marquitas. Las que quedan, naranja sombra; las vendidas, huecas. */
+.tirada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.tirada span {
+  width: 5px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.queda {
+  background: var(--naranja-sombra);
+}
+
+.vendida {
+  box-shadow: inset 0 0 0 1.5px rgba(90, 46, 14, 0.35);
+}
+
+@media (hover: hover) {
+  .card:hover .copia {
+    animation:
+      levanta 0.45s var(--rebote) both,
+      flota 2.4s ease-in-out 0.45s infinite;
+  }
+}
+
+/* El teclado también existe en pantallas táctiles. */
+.card:has(:focus-visible) .copia {
+  animation:
+    levanta 0.45s var(--rebote) both,
+    flota 2.4s ease-in-out 0.45s infinite;
+}
+
+@keyframes levanta {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-8px) rotate(0deg); }
+}
+
+@keyframes flota {
+  0%, 100% { transform: translateY(-8px) rotate(0deg); }
+  50% { transform: translateY(-13px) rotate(0.8deg); }
+}
