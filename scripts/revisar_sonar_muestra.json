@@ -1,0 +1,129 @@
+{
+  "_que_es": "Casos inventados para scripts/revisar_sonar.py --autoprueba: la forma de /api/issues/search y /api/hotspots/search, con el nivel que tiene que dar cada uno (ADR 015). Un criterio nuevo entra con su caso.",
+  "avisos": [
+    {
+      "_caso": "el ruido real del primer análisis: [ en vez de [[ en un script",
+      "_espera": "RUIDO",
+      "key": "m1", "rule": "shell:S7688", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:scripts/verificar_marca.sh", "line": 21,
+      "message": "Use '[[' instead of '['",
+      "impacts": [{"softwareQuality": "RELIABILITY", "severity": "HIGH"}]
+    },
+    {
+      "_caso": "una regla de ruido que además toca seguridad: gana seguridad",
+      "_espera": "ATENDER",
+      "key": "m2", "rule": "shell:S7688", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:scripts/hooks/guardia.sh", "line": 3,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "SECURITY", "severity": "LOW"}]
+    },
+    {
+      "_caso": "un secreto, aunque Sonar le ponga severidad baja",
+      "_espera": "ATENDER",
+      "key": "m3", "rule": "secrets:S6290", "type": "VULNERABILITY",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/app/page.tsx", "line": 1,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "SECURITY", "severity": "LOW"}]
+    },
+    {
+      "_caso": "vulnerabilidad baja en la tienda",
+      "_espera": "ATENDER",
+      "key": "m4", "rule": "typescript:S5247", "type": "VULNERABILITY",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/inicio/Hero.tsx", "line": 9,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "SECURITY", "severity": "LOW"}]
+    },
+    {
+      "_caso": "estilo en functions: zona de riesgo",
+      "_espera": "ATENDER",
+      "key": "m5", "rule": "typescript:S1128", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:functions/src/index.ts", "line": 2,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "LOW"}]
+    },
+    {
+      "_caso": "estilo en un componente de pedido (el que se cobra): zona de riesgo",
+      "_espera": "ATENDER",
+      "key": "m6", "rule": "typescript:S1128", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/pedido/Resumen.tsx", "line": 2,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "MEDIUM"}]
+    },
+    {
+      "_caso": "estilo en /a-pedido: la página del taller NO es zona de riesgo",
+      "_espera": "RUIDO",
+      "key": "m7", "rule": "typescript:S1128", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/app/a-pedido/page.tsx", "line": 2,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "MEDIUM"}]
+    },
+    {
+      "_caso": "estilo en un componente cualquiera",
+      "_espera": "RUIDO",
+      "key": "m8", "rule": "typescript:S1128", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/taller/HojaBoceto.tsx", "line": 2,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "LOW"}]
+    },
+    {
+      "_caso": "confiabilidad alta fuera de la lista de ruido: puede ser un bug",
+      "_espera": "ATENDER",
+      "key": "m9", "rule": "typescript:S2259", "type": "BUG",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/recorrido/Recorrido.tsx", "line": 40,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "RELIABILITY", "severity": "HIGH"}]
+    },
+    {
+      "_caso": "confiabilidad media",
+      "_espera": "MIRAR",
+      "key": "m10", "rule": "typescript:S3923", "type": "BUG",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/recorrido/Recorrido.tsx", "line": 41,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "RELIABILITY", "severity": "MEDIUM"}]
+    },
+    {
+      "_caso": "complejidad alta",
+      "_espera": "MIRAR",
+      "key": "m11", "rule": "typescript:S3776", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/recorrido/tomas.ts", "line": 1,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "HIGH"}]
+    },
+    {
+      "_caso": "Dart de la gestión, estilo",
+      "_espera": "RUIDO",
+      "key": "m12", "rule": "dart:S1128", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:apps/gestion/lib/main.dart", "line": 1,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "MEDIUM"}]
+    },
+    {
+      "_caso": "estilo en las reglas de Firestore: zona de riesgo",
+      "_espera": "ATENDER",
+      "key": "m13", "rule": "x:S1", "type": "CODE_SMELL",
+      "component": "aguschazaaa-sudo_zuko:firestore.rules", "line": 1,
+      "message": "inventado",
+      "impacts": [{"softwareQuality": "MAINTAINABILITY", "severity": "LOW"}]
+    }
+  ],
+  "hotspots": [
+    {
+      "_caso": "hotspot alto en la tienda",
+      "_espera": "ATENDER",
+      "key": "h1", "ruleKey": "typescript:S5332", "vulnerabilityProbability": "HIGH",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/app/page.tsx", "line": 3, "message": "inventado"
+    },
+    {
+      "_caso": "hotspot bajo en la tienda",
+      "_espera": "MIRAR",
+      "key": "h2", "ruleKey": "typescript:S2245", "vulnerabilityProbability": "LOW",
+      "component": "aguschazaaa-sudo_zuko:apps/tienda/components/juguete/Juguete.tsx", "line": 3, "message": "inventado"
+    },
+    {
+      "_caso": "hotspot bajo en functions: zona de riesgo",
+      "_espera": "ATENDER",
+      "key": "h3", "ruleKey": "typescript:S2245", "vulnerabilityProbability": "LOW",
+      "component": "aguschazaaa-sudo_zuko:functions/src/index.ts", "line": 3, "message": "inventado"
+    }
+  ]
+}

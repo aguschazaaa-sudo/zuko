@@ -22,7 +22,9 @@ verificaste.**
    estado → `_index.md` (tope 5).
 6. Commit con la skill `commit`, leyendo el diff.
 7. **Deploy.** Un cambio commiteado NO es un cambio entregado.
-8. **Verificar producción y decir CÓMO** lo verificaste.
+8. **Verificar producción y decir CÓMO** lo verificaste. Si la tarea tocó
+   código, `python scripts/revisar_sonar.py --nuevo` después del CI: lo que
+   salga en ATENDER se arregla o se explica.
 
 **El último paso escrito es lo que el sistema produce.** Si el proceso termina
 en "commit", produce commits sin deploys, de forma fiable.
@@ -72,6 +74,7 @@ Windows 10, i7-7500U (2 núcleos), 7,9 GB de RAM con ~2 GB libres (medido el
 | `bash scripts/hooks/probar_hooks.sh` | Que los hooks sigan midiendo |
 | `bash scripts/auditar_arranque.sh` | Documentos que nombran lo que no existe |
 | `bash scripts/verificar_marca.sh` | Un asset de `@/marca` que falta, o que está y nadie nombra |
+| `python scripts/revisar_sonar.py` (`--nuevo`, `--pr N`) | Lo que SonarQube Cloud encontró, separado en ATENDER / MIRAR / RUIDO con los criterios del [ADR 015](docs/vault/architecture/decisions/015-criterios-de-sonar.md). Lee lo ya pusheado: corrélo después de que el CI analice |
 
 ## Deploy — orden: reglas e índices → functions → front
 

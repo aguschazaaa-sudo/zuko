@@ -122,7 +122,17 @@ guardó la clave como secreto `SONAR_TOKEN`; la clave no pasó por Claude.
 - **No se verificó:** el comentario en un pull request (todavía no hubo
   ninguno) ni el `skipped` de un pull request desde un fork.
 
-**Qué sigue:** que Agus mire los 140 avisos y decida si la gate frena.
+**Después, el mismo día: cómo lo lee Claude**
+([ADR 015](architecture/decisions/015-criterios-de-sonar.md)). Los 140 avisos
+eran todos la misma regla de estilo de bash, marcada por Sonar como
+confiabilidad alta: la severidad de Sonar no sirve para filtrar.
+`scripts/revisar_sonar.py` los separa en ATENDER / MIRAR / RUIDO con criterios
+propios (seguridad, secretos y la zona de los cobros siempre suben; el ruido va
+por regla y con motivo). Hoy da ATENDER 0, MIRAR 0, RUIDO 140. Lo abren
+`CLAUDE.md` (paso 8 del checklist) y el CI (`--autoprueba`, 16 casos).
+
+**Qué sigue:** decidir si la gate frena (Agus); los criterios se ajustan con el
+primer aviso real en ATENDER o MIRAR.
 
 ### El proyecto de Firebase existe y la tienda está publicada (2026-12-11)
 

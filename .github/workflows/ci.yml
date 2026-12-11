@@ -43,6 +43,10 @@ jobs:
       # @/marca mal escrito pasa tsc. Esto lo ve antes que el build.
       - name: Assets de marca (índice y archivos)
         run: bash scripts/verificar_marca.sh
+      # Los criterios con que Claude lee a SonarQube Cloud (ADR 015), contra una
+      # muestra fija: sin red, en segundos.
+      - name: Criterios de revisar_sonar (autoprueba)
+        run: python3 scripts/revisar_sonar.py --autoprueba
 
   # Cloud Functions (TypeScript, Node 24). Compila a functions/lib. Todavía no
   # hay tests: --if-present los corre el día que exista el script "test".
