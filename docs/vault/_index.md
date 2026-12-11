@@ -113,7 +113,15 @@ B; decisiones en la enmienda del
   control negativo, un ID inventado da error. Blaze: `billingEnabled: True`.
 - **Lo que se subió:** 9,5 MiB (sin `node_modules`), desde `cd202f0`, con
   `apps/tienda` sin cambios sin commitear. Rollout `build-2026-12-11-001`
-  en `SUCCEEDED`.
+  en `SUCCEEDED`. **Corrección, el mismo día:** se subió todo el repo, no sólo
+  la tienda, a un bucket privado del proyecto. Sin claves (escaneado); el
+  `ignore` ahora es una lista blanca, verificada con un simulacro
+  ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), "NO
+  REVERTIR").
+- **Auditoría de secretos (pedida por Agus):** ninguna clave en los 29 commits,
+  en el árbol, en los archivos sin rastrear ni en lo que sirve la tienda
+  pública (3 páginas y 17 JS/CSS, sin source maps). Cada búsqueda, con control
+  positivo de claves falsas.
 - **Rutas:** `/`, `/a-pedido` y `/tienda` dan 200; `/exploracion/juguete` y una
   ruta inventada, 404. En `/tienda` aparece "Estamos armando la tienda." y un
   texto inventado no.

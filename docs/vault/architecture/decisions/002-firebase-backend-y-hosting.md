@@ -72,10 +72,32 @@ Agus pidió crearlo "que se llame zuko" (carril B).
     que quede en la misma región, o cada lectura de la tienda cruza de región.
 - **Se despliega desde la copia local, sin GitHub.** El backend se creó con
   `--non-interactive` y no tiene repositorio vinculado (la API del backend no
-  devuelve `codebase`). En `firebase.json`, la entrada `apphosting` sube
-  `apps/tienda` sin `node_modules`, `.git` ni `.next` (más lo que ignore el
-  `.gitignore` de la tienda) y **compila en la nube** (`localBuild: false`): acá
-  no se compila ([ADR 008](008-esqueleto.md)).
+  devuelve `codebase`). La entrada `apphosting` de `firebase.json` **compila en
+  la nube** (`localBuild: false`): acá no se compila
+  ([ADR 008](008-esqueleto.md)).
+
+### Por qué el `ignore` de `apphosting` es una lista blanca (NO REVERTIR)
+
+**2026-12-11, primer deploy.** Con `rootDir: "apps/tienda"` y un `ignore` de
+cinco nombres, la CLI subió **todo el repo** (353 archivos) a un bucket del
+proyecto. Al compilar en la nube, la CLI (15.10.0,
+`lib/deploy/apphosting/util.js`) zipea la **carpeta del proyecto**, no el
+`rootDir`, y respeta sólo el `.gitignore` de la raíz. Así entraron
+`.claude/launch.json` y la configuración del editor de la gestión, que ignora
+un `.gitignore` interno. `docs/privado/` se salvó porque lo ignora la raíz.
+**Ninguna clave se filtró:** el bucket lo leen sólo los miembros del proyecto
+(un pedido anónimo da 403), y lo subido no tenía claves (escaneado). Es la
+tercera vez que conectar Firebase deja algo expuesto o a punto de estarlo
+(Agus), y esto se cerró antes de que lo fuera.
+
+El arreglo: el `ignore` arranca con `/*`, `!/apps`, `/apps/*`, `!/apps/tienda`
+(todo afuera salvo la tienda; **sin barra final**: con `!/apps/` el zip quedó
+vacío) y suma los patrones de claves (`.env*`, `*.pem`, `*.key`, cuentas de
+servicio). **Cómo se verifica**, sin desplegar: un simulacro que llama a
+`createArchive` de la CLI con esta configuración, con un `.env`, una `.pem` y
+una clave de cuenta de servicio falsos dentro de la tienda. Dio 268 archivos,
+exactamente los que git rastrea en `apps/tienda`, y ninguno de los falsos.
+El simulacro se repite si se toca el `ignore` o se actualiza la CLI.
 
 ### Las dos verificaciones, cerradas
 
