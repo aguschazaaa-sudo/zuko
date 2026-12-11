@@ -57,10 +57,12 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/` | Agus elige el lugar |
 | 2026-12-10 | **Refinar el contenido inventado del recorrido** de `/a-pedido` ([ADR 012](architecture/decisions/012-recorrido-del-taller.md), "Abierto"): ejemplos de impresos, sitios y licencias de archivos, boceto, precio y aprobación antes de imprimir, materiales, tamaño, colores, plazos, canal de respuesta y envío de encargos. Todo marcado `TODO(dato): inventado`; `grep -rn "TODO(dato): inventado" apps/tienda/components` lo lista | Agus lo revisa en la página |
 | 2026-12-10 | Decisiones de marca del recorrido (ADR 012, "Abierto"): cuántos recursos del castor van en la llegada y en el cierre, si la huella va en los botones de navegar, la pose de Zúko escondido bajo la hoja, y si en el celular se muestran la hoja vieja y las migas (hoy no: esos dos juegos no existen ahí) | Agus lo decide mirándolo |
+| 2026-12-11 | Lo abierto del [ADR 013](architecture/decisions/013-recorrido-adaptativo.md): la llegada del celular y la tablet parada sin "La tienda" (sólo queda en el cierre), y el largo del recorrido vertical (10,65 pantallas; se acorta en `components/recorrido/tomas.ts`) | Agus lo recorre en su teléfono |
+| 2026-12-11 | Celular girado (844 × 390): entra todo salvo el final de la lista de materiales de "Aclaraciones", que se corta. Arreglarlo del todo pide composiciones propias para pantallas acostadas y bajas | Agus decide si vale la pena (pocos visitantes giran el teléfono) |
 | 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` las cuatro excepciones del [ADR 012](architecture/decisions/012-recorrido-del-taller.md): ScrollTrigger con pin + scrub; los rastros de uso (migas, filamento, soporte) aunque la lista negra diga "virutas"; los cortes, el grafito y la cuadrícula detrás de las figuras; las sombras teal oscuro sobre la mesa | Agus edita las excepciones |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
 | 2026-12-10 | **La tienda es una base naranja provisoria** (`/tienda`: logo, Zúko sentado y "Estamos armando la tienda."). Agus la explora después; ahí van los productos que la home promociona (hoy, las dos polaroids de la vitrina, provisorias: TODO(dato)) | Agus arranca la exploración de la tienda |
-| 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido`: medido en celular emulado, falta un teléfono de verdad y Safari | Agus lo mira en su teléfono |
+| 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido` (también el vertical del ADR 013, 2026-12-11): medido en celular y tablet emulados, falta un teléfono y una tablet de verdad, y Safari | Agus lo mira en su teléfono |
 | 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. El mismo día, la home con el hero nuevo se miró en `next dev` en la máquina de Agus (navegador integrado). Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
 
 ### Piezas del sistema de IA que todavía no entraron
@@ -84,6 +86,43 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### `/a-pedido` se adapta a la forma de la pantalla (2026-12-11)
+
+**Qué cambió.** Agus: el recorrido "en PC está hermoso", en el celular "se
+siente como una adaptación", "no respira" y "todo el scroll se siente muy
+vertical"; pidió un canvas adaptativo de verdad, también para tablets
+([ADR 013](architecture/decisions/013-recorrido-adaptativo.md), carril C y
+después B).
+- **El formato lo elige la forma de la pantalla**, no el ancho: compu,
+  notebook y tablet acostada hacen el camino de siempre (sin cambios);
+  celular y tablet parada, uno propio, con la letra que crece con el ancho.
+- **Cada estación es un pedazo de mesa con varias tomas**, una idea por
+  pantalla. En vertical: la fila de cosas impresas se recorre de costado, el
+  camino se abre en dos hacia "Ya existe" y "Lo diseñamos", "Cómo pedir" va un
+  paso por toma hacia la izquierda y en "Aclaraciones" la cámara da un cuarto
+  de vuelta alrededor del plano.
+- La llegada en vertical va sin la etiqueta "La tienda" (queda en el cierre).
+- El celular girado ya no deja "Pedir un diseño" fuera de la vista.
+
+**Cómo se verificó (2026-12-11), en `next dev` local y el navegador
+integrado** (detalle en el ADR, "Cómo se verificó"):
+- **La compu, idéntica:** cámara, títulos y hojas que asoman en las 6 paradas,
+  y el largo de la página, contra una línea de base tomada antes de tocar
+  nada. Control negativo: un título corrido 1 px se detecta.
+- **Renderizado toma por toma** a 390 × 844, 375 × 812, 360 × 640 y 768 ×
+  1024; vistazo a 1024 × 768 y 844 × 390.
+- Teclado (Tab y Shift+Tab llevan la cámara a la Z y a "Ver la tienda"), 58,9
+  cuadros/s en el celular emulado, `cazador-de-puertas` limpio y revisión en
+  frío con las skills de Zuco (sus puntos menores, arreglados).
+- Arnés de hooks sin fallos, `verificar_marca`: 0 fallos, `auditar_arranque`:
+  0 fallos.
+- **No se verificó:** un teléfono y una tablet de verdad, Safari, "reducir
+  movimiento" en vivo, el build (lo hace el CI) y nada desplegado (no hay
+  proyecto de Firebase).
+
+**Qué sigue:** que Agus lo recorra en su teléfono y decida lo abierto del ADR
+013 (pendientes arriba).
 
 ### `/a-pedido` es un recorrido por la mesa del taller (2026-12-10)
 
@@ -235,50 +274,5 @@ la tarea 1.
 - **No hay nada desplegable:** es documentación (carril E).
 
 **Qué sigue:** la tarea 1 del ADR 011, en una sesión de código.
-
-### Los assets de marca entran a la tienda (2026-12-09)
-
-**Qué cambió.** Agus pasó el kit de marca (un zip de 207 MB) y lo que va a la web
-entró a `apps/tienda`: los assets como imports estáticos con un índice tipado
-(`@/marca`) y su guía, [`LEEME.md`](../../apps/tienda/marca/LEEME.md); la órbita
-de cámara en `public/`; los favicons; y la página provisoria, que ahora muestra
-el logo horizontal y a Zúko sentado animado en vez del texto "Zuco". Los modelos
-3D y otros archivos pesados quedaron afuera: se explica en el
-[ADR 010](architecture/decisions/010-assets-de-marca.md), con lo descartado. Las
-vistas 3D son 16 recortes provisorios (no se abrió ningún modelo). **Zúko asomado
-está roto** y una regla de guardia nueva, `asomado-roto`, impide usarlo. Se sumó
-`scripts/verificar_marca.sh`, que revisa que el índice y los archivos coincidan,
-y corre en el CI (job `hooks`). Las skills `zuco-paginas` y `zuco-refinar` y
-`CLAUDE.md` ya mandan a importar de `@/marca`.
-
-**Cómo se verificó (2026-12-09):**
-- `bash scripts/verificar_marca.sh`: 0 fallos. Control negativo, en una copia: un
-  import mal escrito, un video borrado y un asset sin nombrar, los tres
-  detectados. Además encontró un favicon copiado dos veces.
-- Arnés de hooks (`--estricto`, como en CI): 0 fallos y 0 avisos, con los cuatro
-  controles nuevos de `asomado-roto` (dos bloquean, dos pasan) en ok.
-- Los 16 recortes: ninguno toca el borde, revisado por píxeles y con una hoja de
-  contacto.
-- La paleta del kit y los tokens de `globals.css`: los 10 hex iguales (con un hex
-  cambiado a propósito, el `diff` lo marca).
-- **Renderizado, en una réplica:** un HTML suelto con los mismos archivos y el
-  mismo CSS, en el navegador integrado. Se ven el logo, Zúko sentado, stickers,
-  animados y vistas sobre fondos de la paleta, y el patrón de huellas. El
-  sentado tiene 14 animaciones corriendo; el logo, que es quieto, 0.
-- `cazador-de-puertas`: la única puerta de `@/marca` es la página provisoria
-  (`logo`, `animados`, `poseSegun`); el resto es catálogo sin consumidor, como se
-  esperaba. `asomadoRoto` no se usa en ningún lado.
-- **CI, después del push** (corrida `48440344919`, commit `48900a7`): los
-  cuatro jobs en `success`, ninguno salteado. En el log: `verificar_marca` con 0
-  fallos; `next build` dice "Compiled successfully" y genera `/`, `/icon.svg` y
-  `/apple-icon.png` (la tabla de Next no lista `/favicon.ico`: lo filtra
-  `next/dist/build/utils.js`). Los 6 avisos del auditor en CI son los de siempre:
-  `docs/privado/` no viaja al checkout.
-- **No se verificó:** la página de Next renderizada, reducir movimiento en vivo
-  (el navegador integrado no lo emula), ni el deploy (no hay proyecto de
-  Firebase).
-
-**Qué sigue:** los pendientes de marca de arriba (el asomado, las fotos, la
-órbita final) y mirar la página renderizada.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

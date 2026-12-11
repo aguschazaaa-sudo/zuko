@@ -134,3 +134,48 @@ compila ni se testea nada: todo va en CI. Detalle y descartes en el
 
 **Qué sigue:** que Agus aplique los pendientes de `deny` y `CLAUDE.md`, y el
 primer push para ver el CI.
+
+## 2026-12-11 — Sale del índice: los assets de marca entran a la tienda (2026-12-09)
+
+**Qué cambió.** Agus pasó el kit de marca (un zip de 207 MB) y lo que va a la web
+entró a `apps/tienda`: los assets como imports estáticos con un índice tipado
+(`@/marca`) y su guía, [`LEEME.md`](../../../apps/tienda/marca/LEEME.md); la órbita
+de cámara en `public/`; los favicons; y la página provisoria, que ahora muestra
+el logo horizontal y a Zúko sentado animado en vez del texto "Zuco". Los modelos
+3D y otros archivos pesados quedaron afuera: se explica en el
+[ADR 010](../architecture/decisions/010-assets-de-marca.md), con lo descartado. Las
+vistas 3D son 16 recortes provisorios (no se abrió ningún modelo). **Zúko asomado
+está roto** y una regla de guardia nueva, `asomado-roto`, impide usarlo. Se sumó
+`scripts/verificar_marca.sh`, que revisa que el índice y los archivos coincidan,
+y corre en el CI (job `hooks`). Las skills `zuco-paginas` y `zuco-refinar` y
+`CLAUDE.md` ya mandan a importar de `@/marca`.
+
+**Cómo se verificó (2026-12-09):**
+- `bash scripts/verificar_marca.sh`: 0 fallos. Control negativo, en una copia: un
+  import mal escrito, un video borrado y un asset sin nombrar, los tres
+  detectados. Además encontró un favicon copiado dos veces.
+- Arnés de hooks (`--estricto`, como en CI): 0 fallos y 0 avisos, con los cuatro
+  controles nuevos de `asomado-roto` (dos bloquean, dos pasan) en ok.
+- Los 16 recortes: ninguno toca el borde, revisado por píxeles y con una hoja de
+  contacto.
+- La paleta del kit y los tokens de `globals.css`: los 10 hex iguales (con un hex
+  cambiado a propósito, el `diff` lo marca).
+- **Renderizado, en una réplica:** un HTML suelto con los mismos archivos y el
+  mismo CSS, en el navegador integrado. Se ven el logo, Zúko sentado, stickers,
+  animados y vistas sobre fondos de la paleta, y el patrón de huellas. El
+  sentado tiene 14 animaciones corriendo; el logo, que es quieto, 0.
+- `cazador-de-puertas`: la única puerta de `@/marca` es la página provisoria
+  (`logo`, `animados`, `poseSegun`); el resto es catálogo sin consumidor, como se
+  esperaba. `asomadoRoto` no se usa en ningún lado.
+- **CI, después del push** (corrida `48440344919`, commit `48900a7`): los
+  cuatro jobs en `success`, ninguno salteado. En el log: `verificar_marca` con 0
+  fallos; `next build` dice "Compiled successfully" y genera `/`, `/icon.svg` y
+  `/apple-icon.png` (la tabla de Next no lista `/favicon.ico`: lo filtra
+  `next/dist/build/utils.js`). Los 6 avisos del auditor en CI son los de siempre:
+  `docs/privado/` no viaja al checkout.
+- **No se verificó:** la página de Next renderizada, reducir movimiento en vivo
+  (el navegador integrado no lo emula), ni el deploy (no hay proyecto de
+  Firebase).
+
+**Qué sigue:** los pendientes de marca de arriba (el asomado, las fotos, la
+órbita final) y mirar la página renderizada.

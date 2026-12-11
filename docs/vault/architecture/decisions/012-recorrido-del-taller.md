@@ -10,6 +10,10 @@
   quien compra.
 - **Decide:** Agus, el recorrido y el contenido. El diseño técnico lo propone
   Claude.
+- **Enmendada por el [ADR 013](013-recorrido-adaptativo.md)** (2026-12-11): el
+  formato lo elige la forma de la pantalla, no el ancho, y en el celular y la
+  tablet parada cada estación tiene varias tomas. La fila "Celular" de abajo y
+  lo "Abierto" del celular quedan reemplazados por ese ADR.
 
 ## Contexto
 
