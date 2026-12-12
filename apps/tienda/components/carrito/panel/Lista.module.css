@@ -1,0 +1,104 @@
+/* La zona que scrollea. `relative` es para medir: las filas se ubican contra ella
+   (useAcomodo). Sin el ancla de scroll del navegador, que movería lo que ya se mide. */
+.zona {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 16px 20px;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+
+.zona:focus { outline: none; }
+
+.lista {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lo que quedó en el lugar de la fila. */
+.sacada {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 20px;
+  background: var(--marron-claro);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  animation: entra 0.35s var(--rebote);
+}
+
+.sacada p { margin: 0; }
+
+/* Hover/foco: se levanta (entrada) y la flecha vuelve para atrás (loop). */
+.boton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blanco);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.35s var(--rebote);
+}
+
+.boton svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.boton:active { transform: scale(0.95); }
+
+.boton:focus-visible {
+  transform: translateY(-2px);
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+.boton:focus-visible svg { animation: vuelve 0.9s ease-in-out infinite; }
+
+@media (hover: hover) {
+  .boton:hover { transform: translateY(-2px); }
+  .boton:hover svg { animation: vuelve 0.9s ease-in-out infinite; }
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 32px 12px;
+  text-align: center;
+  animation: entra 0.4s var(--rebote);
+}
+
+.zuko { width: 150px; height: auto; }
+
+.vacio p {
+  max-width: 17em;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+@keyframes entra {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+@keyframes vuelve {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}

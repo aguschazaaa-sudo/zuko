@@ -1,0 +1,66 @@
+/* La cantidad en pill (receta "Ítem de carrito"). Botones de 44 px (objetivo táctil).
+   Hover/foco: se llena de amarillo (entrada) y el signo late (loop). */
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--crema);
+  color: var(--tinta);
+}
+
+.boton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.3s var(--rebote);
+}
+
+.boton svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.boton:active { transform: scale(0.86); }
+.boton[aria-disabled] { opacity: 0.35; cursor: default; }
+
+.boton:focus-visible {
+  background: var(--amarillo);
+  outline: 3px solid var(--tinta);
+  outline-offset: -3px;
+}
+
+.boton:focus-visible svg { animation: late 0.9s ease-in-out infinite; }
+
+@media (hover: hover) {
+  .boton:hover:not([aria-disabled]) { background: var(--amarillo); }
+  .boton:hover:not([aria-disabled]) svg { animation: late 0.9s ease-in-out infinite; }
+}
+
+.numero {
+  min-width: 1.6em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.numero > span {
+  display: inline-block;
+  animation: salta 0.35s var(--rebote);
+}
+
+@keyframes late {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.28); }
+}
+
+@keyframes salta {
+  from { transform: translateY(-10px) scale(1.4); }
+}

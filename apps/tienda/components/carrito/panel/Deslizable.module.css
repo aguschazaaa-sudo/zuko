@@ -1,0 +1,42 @@
+/* Lo que se corre de costado para sacarlo. Lo de atrás sólo existe mientras se corre.
+   pan-y: el scroll vertical es del navegador, nunca de acá. */
+.hueco {
+  position: relative;
+  border-radius: 20px;
+}
+
+.hoja {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  transition: translate 0.3s var(--rebote);
+}
+
+.hoja[data-arrastra] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.detras {
+  position: absolute;
+  inset: 1px;
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-radius: 20px;
+  background: var(--tinta);
+  color: var(--blanco);
+  font-weight: 700;
+  visibility: hidden;
+}
+
+.detras > span { transition: transform 0.3s var(--rebote); }
+
+.hoja[data-lado] + .detras { visibility: visible; }
+.hoja[data-lado='izq'] + .detras { justify-content: flex-end; }
+
+/* Pasó el umbral: si soltás ahora, se va. Blanco cálido sobre naranja-sombra: 4,58. */
+.hoja[data-listo] + .detras { background: var(--naranja-sombra); }
+.hoja[data-listo] + .detras > span { transform: scale(1.25); }

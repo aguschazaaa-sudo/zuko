@@ -1,4 +1,4 @@
-import BotonMordida from './BotonMordida';
+import BotonAgregar from '@/components/carrito/BotonAgregar';
 import Tirada from './Tirada';
 import { decirDisponibilidad, formatearPrecio, type Producto } from '@/lib/catalogo-simulado';
 import styles from './DorsoProducto.module.css';
@@ -33,7 +33,7 @@ export default function DorsoProducto({ producto: p }: { producto: Producto }) {
           // TODO(dato): inventado.
           <span className={styles.cerrada}>Tirada cerrada, no se reimprime</span>
         ) : (
-          <BotonMordida fondo="var(--blanco)" nombre={p.nombre} className={styles.agregar} />
+          <BotonAgregar id={p.id} fondo="var(--blanco)" nombre={p.nombre} className={styles.agregar} />
         )}
       </div>
     </div>

@@ -1,0 +1,21 @@
+/* Por encima de todo y sin atajar ningún toque. */
+.capa {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.copia {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--blanco);
+  box-shadow: 0 12px 20px rgba(90, 46, 14, 0.25);
+  object-fit: cover;
+}

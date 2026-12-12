@@ -415,3 +415,50 @@ integrado** (detalle en el ADR, "Cómo se verificó"):
 
 **Qué sigue:** que Agus lo recorra en su teléfono y decida lo abierto del ADR
 013 (pendientes arriba).
+
+## 2026-12-11 — El proyecto de Firebase existe y la tienda está publicada
+
+**Qué cambió.** Agus pidió crear el proyecto "zuko" y subir la tienda (carril
+B; decisiones en la enmienda del
+[ADR 002](../architecture/decisions/002-firebase-backend-y-hosting.md)).
+- **Proyecto `zuko-3d`, nombre visible "zuko".** `zuko` no se pudo: Google pide
+  6 caracteres como mínimo. Va en `.firebaserc`.
+- **La tienda está en App Hosting** (backend `tienda`, región `us-east4`):
+  `https://tienda--zuko-3d.us-east4.hosted.app`. Pide Blaze, y Agus pasó el
+  proyecto. La región se razonó (no hay en Sudamérica), sin medir.
+- **Los "canales" de vista previa se descartaron:** son de Firebase Hosting,
+  la tienda va en App Hosting (que no los tiene), y subir Next a un canal pedía
+  compilar acá. Agus eligió App Hosting directo.
+- **El deploy sube la copia local**, sin GitHub: un push a `main` no despliega,
+  y `firebase deploy --only apphosting` sube lo que haya en `apps/tienda`,
+  commiteado o no ([workflows](../workflows.md), paso 3a).
+
+**Cómo se verificó (2026-12-11), contra producción:**
+- **El proyecto:** `gcloud projects describe zuko-3d` → `zuko`, `ACTIVE`;
+  control negativo, un ID inventado da error. Blaze: `billingEnabled: True`.
+- **Lo que se subió:** 9,5 MiB (sin `node_modules`), desde `cd202f0`, con
+  `apps/tienda` sin cambios sin commitear. Rollout `build-2026-12-11-001`
+  en `SUCCEEDED`. **Corrección, el mismo día:** se subió todo el repo, no sólo
+  la tienda, a un bucket privado del proyecto. Sin claves (escaneado); el
+  `ignore` ahora es una lista blanca, verificada con un simulacro
+  ([ADR 002](../architecture/decisions/002-firebase-backend-y-hosting.md), "NO
+  REVERTIR").
+- **Auditoría de secretos (pedida por Agus):** ninguna clave en los 29 commits,
+  en el árbol, en los archivos sin rastrear ni en lo que sirve la tienda
+  pública (3 páginas y 17 JS/CSS, sin source maps). Cada búsqueda, con control
+  positivo de claves falsas.
+- **Rutas:** `/`, `/a-pedido` y `/tienda` dan 200; `/exploracion/juguete` y una
+  ruta inventada, 404. En `/tienda` aparece "Estamos armando la tienda." y un
+  texto inventado no.
+- **Renderizado en la URL pública**, en el navegador integrado: la home (con el
+  mouse sobre "Ver la tienda" giran las figuras de las polaroids), el clic en
+  "Pedir un diseño" lleva a la mesa de `/a-pedido`, el scroll llega a "¿Qué se
+  puede imprimir?", y `/tienda` muestra a Zúko sentado. Las 12 imágenes de la
+  home cargan, ningún pedido de red falla, la consola está limpia.
+- **No se verificó:** un teléfono de verdad ni Safari, los minutos de
+  compilación (costo), y `auditor-produccion` y `verificar_release.sh` no
+  existen todavía (el disparador se cumplió: pendiente abajo).
+
+**Qué sigue:** el tope de gasto (alerta de presupuesto y máximo de instancias),
+que Agus recorra la tienda publicada en su teléfono, y la ubicación de Firestore
+antes de crear la base.

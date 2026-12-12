@@ -74,7 +74,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla | Agus recorre `/tienda` en su teléfono y decide |
 | 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
 | 2026-12-11 | **Elegir entre las tres propuestas del taller experimental** (la caja de práctica, el calibre, la mezcladora: [ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda). La elegida se muda a `/tienda`; el resto se borra con `app/exploracion/taller-experimental` y `components/experimentos/` | Agus las prueba en `next dev` |
-| 2026-12-11 | **El carrito.** "Agregar" en `/tienda` no agrega: dice "Sin carrito todavía" (`components/tienda/BotonMordida.tsx`). El botón está en el dorso de cada card. Es otra tarea, y al tocar el total y el stock es carril D | arranca la tarea del carrito o del checkout |
+| 2026-12-12 | **El carrito no vende** ([ADR 017](architecture/decisions/017-carrito.md), tareas 4 y 5): falta el stock real y el paso de datos, envío y pago. Hasta entonces el panel dice "Todavía no se puede comprar" (`components/carrito/panel/Pie.tsx`, `TODO(ruta)`) | hay catálogo real en Firestore y arranca la tarea del checkout |
 | 2026-12-11 | **El catálogo real reemplaza el simulado.** Se borra `apps/tienda/lib/catalogo-simulado.ts` (todo inventado: `TODO(dato)`), con las fotos de Commons que carga por URL (ninguna está en el repo). Si las fotos reales entran al repo, rehacer la cuenta de descarga del ADR 016 | hay catálogo real en Firestore ([ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)) y fotos reales |
 | 2026-12-10 | Las dos polaroids de la vitrina de la home promocionan productos y siguen siendo provisorias (TODO(dato)): que promocionen productos de `/tienda` que existan | hay catálogo real y Agus elige qué promocionar |
 | 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido` (también el vertical del ADR 013, 2026-12-11): medido en celular y tablet emulados, falta un teléfono y una tablet de verdad, y Safari | Agus lo mira en su teléfono |
@@ -101,6 +101,21 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### `/tienda` tiene carrito: un panel al costado (2026-12-12)
+
+**Qué cambió** (carril D, primera parte; [ADR 017](architecture/decisions/017-carrito.md)).
+Agus probó tres formas en un laboratorio y eligió el panel; las otras se borraron.
+- **Lo que agregás vuela a Zúko**, abajo a la derecha, y se guarda en el navegador. Sacar
+  es inmediato, con "Deshacer".
+- **Todavía no se puede comprar, y el panel lo dice.** Precios y stock siguen simulados.
+- **La lógica** está en `apps/tienda/lib/carrito/`, con los primeros tests de la tienda
+  (`npm test`, en CI).
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué no:** en el ADR, "Cómo se verificó".
+
+**Qué sigue:** que Agus lo use en su teléfono.
 
 ### `/tienda`, la primera devolución de Agus (2026-12-11)
 
@@ -259,52 +274,5 @@ por regla y con motivo). Hoy da ATENDER 0, MIRAR 0, RUIDO 140. Lo abren
 
 **Qué sigue:** decidir si la gate frena (Agus); los criterios se ajustan con el
 primer aviso real en ATENDER o MIRAR.
-
-### El proyecto de Firebase existe y la tienda está publicada (2026-12-11)
-
-**Qué cambió.** Agus pidió crear el proyecto "zuko" y subir la tienda (carril
-B; decisiones en la enmienda del
-[ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)).
-- **Proyecto `zuko-3d`, nombre visible "zuko".** `zuko` no se pudo: Google pide
-  6 caracteres como mínimo. Va en `.firebaserc`.
-- **La tienda está en App Hosting** (backend `tienda`, región `us-east4`):
-  `https://tienda--zuko-3d.us-east4.hosted.app`. Pide Blaze, y Agus pasó el
-  proyecto. La región se razonó (no hay en Sudamérica), sin medir.
-- **Los "canales" de vista previa se descartaron:** son de Firebase Hosting,
-  la tienda va en App Hosting (que no los tiene), y subir Next a un canal pedía
-  compilar acá. Agus eligió App Hosting directo.
-- **El deploy sube la copia local**, sin GitHub: un push a `main` no despliega,
-  y `firebase deploy --only apphosting` sube lo que haya en `apps/tienda`,
-  commiteado o no ([workflows](workflows.md), paso 3a).
-
-**Cómo se verificó (2026-12-11), contra producción:**
-- **El proyecto:** `gcloud projects describe zuko-3d` → `zuko`, `ACTIVE`;
-  control negativo, un ID inventado da error. Blaze: `billingEnabled: True`.
-- **Lo que se subió:** 9,5 MiB (sin `node_modules`), desde `cd202f0`, con
-  `apps/tienda` sin cambios sin commitear. Rollout `build-2026-12-11-001`
-  en `SUCCEEDED`. **Corrección, el mismo día:** se subió todo el repo, no sólo
-  la tienda, a un bucket privado del proyecto. Sin claves (escaneado); el
-  `ignore` ahora es una lista blanca, verificada con un simulacro
-  ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), "NO
-  REVERTIR").
-- **Auditoría de secretos (pedida por Agus):** ninguna clave en los 29 commits,
-  en el árbol, en los archivos sin rastrear ni en lo que sirve la tienda
-  pública (3 páginas y 17 JS/CSS, sin source maps). Cada búsqueda, con control
-  positivo de claves falsas.
-- **Rutas:** `/`, `/a-pedido` y `/tienda` dan 200; `/exploracion/juguete` y una
-  ruta inventada, 404. En `/tienda` aparece "Estamos armando la tienda." y un
-  texto inventado no.
-- **Renderizado en la URL pública**, en el navegador integrado: la home (con el
-  mouse sobre "Ver la tienda" giran las figuras de las polaroids), el clic en
-  "Pedir un diseño" lleva a la mesa de `/a-pedido`, el scroll llega a "¿Qué se
-  puede imprimir?", y `/tienda` muestra a Zúko sentado. Las 12 imágenes de la
-  home cargan, ningún pedido de red falla, la consola está limpia.
-- **No se verificó:** un teléfono de verdad ni Safari, los minutos de
-  compilación (costo), y `auditor-produccion` y `verificar_release.sh` no
-  existen todavía (el disparador se cumplió: pendiente abajo).
-
-**Qué sigue:** el tope de gasto (alerta de presupuesto y máximo de instancias),
-que Agus recorra la tienda publicada en su teléfono, y la ubicación de Firestore
-antes de crear la base.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

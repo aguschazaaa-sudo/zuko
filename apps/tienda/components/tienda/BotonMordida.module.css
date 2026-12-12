@@ -13,6 +13,15 @@
   transition: transform .35s var(--rebote);
 }
 
+/* No quedan más para agregar: sigue legible (tinta sobre marrón claro), sin morder. */
+.boton[aria-disabled] {
+  background: var(--marron-claro);
+  color: var(--tinta);
+  cursor: default;
+}
+
+.boton[aria-disabled] .mordisco { display: none; }
+
 .oculto {
   position: absolute;
   width: 1px;

@@ -1,52 +1,42 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
+import type { MouseEventHandler } from 'react';
 import styles from './BotonMordida.module.css';
 
 // El botón de agregar, con la receta "Botón mordida" de zuco-paginas: al pasar el
 // mouse pierde dos mordiscos arriba a la derecha y los recupera, en loop. La
-// mordida significa comprar (la otra es la de la secreta: Mordisco). Todavía no hay
-// carrito: el clic lo dice tal cual, en vez de fingir que agregó algo. `fondo` es el color de lo que hay detrás (los
-// mordiscos se pintan de ese color). `nombre` completa lo que oye un lector de
-// pantalla ("Agregar Zúko saluda").
+// mordida significa comprar (la otra es la de la secreta: Mordisco). Es sólo la forma:
+// qué pasa al tocarlo lo pone components/carrito/BotonAgregar. `fondo` es el color de lo
+// que hay detrás (los mordiscos se pintan de ese color). `nombre` completa lo que oye un
+// lector de pantalla ("Agregar Dragón articulado").
 export default function BotonMordida({
   fondo,
-  texto = 'Agregar',
+  texto,
   nombre,
   className,
+  lleno = false,
+  onClick,
 }: {
   fondo: string;
-  texto?: string;
+  texto: string;
   nombre?: string;
   className?: string;
+  /** No entra otra: se sigue pudiendo enfocar y leer, pero no hace nada. */
+  lleno?: boolean;
+  onClick: MouseEventHandler<HTMLButtonElement>;
 }) {
-  const [aviso, setAviso] = useState(false);
-  const reloj = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(reloj.current), []);
-
   return (
-    <>
-      <button
-        type="button"
-        className={[styles.boton, className].filter(Boolean).join(' ')}
-        style={{ ['--detras' as string]: fondo }}
-        onClick={() => {
-          setAviso(true);
-          window.clearTimeout(reloj.current);
-          reloj.current = window.setTimeout(() => setAviso(false), 1800);
-        }}
-      >
-        <span>
-          {aviso ? 'Sin carrito todavía' : texto}
-          {nombre && <span className={styles.oculto}> {nombre}</span>}
-        </span>
-        <span className={styles.mordisco} aria-hidden />
-        <span className={styles.mordisco} aria-hidden />
-      </button>
-      <span className={styles.oculto} aria-live="polite">
-        {aviso ? 'El carrito todavía no existe: esto es una maqueta.' : ''}
+    <button
+      type="button"
+      className={[styles.boton, className].filter(Boolean).join(' ')}
+      style={{ ['--detras' as string]: fondo }}
+      aria-disabled={lleno || undefined}
+      onClick={lleno ? undefined : onClick}
+    >
+      <span>
+        {texto}
+        {nombre && <span className={styles.oculto}> {nombre}</span>}
       </span>
-    </>
+      <span className={styles.mordisco} aria-hidden />
+      <span className={styles.mordisco} aria-hidden />
+    </button>
   );
 }

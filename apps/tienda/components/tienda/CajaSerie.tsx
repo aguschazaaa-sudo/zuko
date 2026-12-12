@@ -1,7 +1,7 @@
-import BotonMordida from './BotonMordida';
+import BotonAgregar from '@/components/carrito/BotonAgregar';
 import PoseDeLaCaja from './PoseDeLaCaja';
 import Secreta from './Secreta';
-import { coleccionDe, formatearPrecio, productosDe } from '@/lib/catalogo-simulado';
+import { coleccionDe, formatearPrecio, idCajaSerie1, productosDe } from '@/lib/catalogo-simulado';
 import styles from './CajaSerie.module.css';
 
 // Zúko · Serie 1 como caja cerrada: la protagonista de la tienda, y la ÚNICA forma de
@@ -33,7 +33,7 @@ export default function CajaSerie() {
             </p>
             <div className={styles.pie}>
               <span className={styles.precio}>{formatearPrecio(caja.precio)}</span>
-              <BotonMordida fondo="var(--blanco)" texto="Agregar la caja" />
+              <BotonAgregar id={idCajaSerie1} fondo="var(--blanco)" texto="Agregar la caja" />
             </div>
           </div>
 

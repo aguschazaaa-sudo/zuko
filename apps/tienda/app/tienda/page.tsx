@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import CarritoProvider from '@/components/carrito/CarritoProvider';
+import Panel from '@/components/carrito/panel/Panel';
 import AnclasSuaves from '@/components/tienda/AnclasSuaves';
 import Llegada from '@/components/tienda/Llegada';
 import Tienda from '@/components/tienda/Tienda';
@@ -16,7 +18,8 @@ import styles from './page.module.css';
 // - Estantes (franjas de color plano): la cola (deslizá) al extremo de cada tabla.
 // - De series (teal oscuro): tickets de drop, con su fecha.
 // - El último estante (teal, A pedido): vacío; Zúko sentado espera, y el pie de página.
-// Todavía no hay carrito: "Agregar" lo dice (components/tienda/BotonMordida).
+// - El carrito (ADR 017): un panel al costado, que abre Zúko desde el botón flotante. Guarda
+//   lo elegido en el navegador; todavía no hay pago, y el panel lo dice.
 export const metadata: Metadata = {
   title: 'Tienda · Zuco',
   description: puertaTienda.linea,
@@ -24,9 +27,12 @@ export const metadata: Metadata = {
 
 export default function PaginaTienda() {
   return (
-    <AnclasSuaves className={styles.pagina}>
-      <Llegada />
-      <Tienda />
-    </AnclasSuaves>
+    <CarritoProvider>
+      <AnclasSuaves className={styles.pagina}>
+        <Llegada />
+        <Tienda />
+      </AnclasSuaves>
+      <Panel />
+    </CarritoProvider>
   );
 }

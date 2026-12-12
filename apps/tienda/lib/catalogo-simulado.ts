@@ -61,6 +61,9 @@ const commons = (ruta: string) => `https://upload.wikimedia.org/wikipedia/common
 const thumb = (ruta: string, nombre: string) =>
   `https://upload.wikimedia.org/wikipedia/commons/thumb/${ruta}/${nombre}/960px-${nombre}`;
 
+/** La Serie 1 se agrega como caja, no por pieza: éste es su id en el carrito (ADR 017). */
+export const idCajaSerie1 = 'caja-zuko-serie-1';
+
 const colecciones: Coleccion[] = [
   {
     id: 'zuko-serie-1',

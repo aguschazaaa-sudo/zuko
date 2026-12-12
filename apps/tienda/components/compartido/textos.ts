@@ -8,7 +8,6 @@ export const puertaTienda = {
   // "en 3D" con espacio duro: que no quede "en" colgando al final de un renglón.
   linea: 'Figuras impresas en 3D, para elegir la tuya.',
   accion: 'Ver la tienda',
-  // /tienda es, por ahora, la base naranja provisoria (app/tienda/page.tsx).
   href: '/tienda',
 } as const;
 

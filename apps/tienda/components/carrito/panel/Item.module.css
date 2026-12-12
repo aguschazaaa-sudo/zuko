@@ -1,0 +1,149 @@
+/* Receta "Ítem de carrito" (zuco-paginas): fila blanca radio 20, 80px 1fr auto, miniatura
+   radio 14 sobre el color de la pose y sin mordida, nombre Bagel, detalle Inter, cantidad en
+   pill y total Bagel 22 px. El pill y el total van debajo del texto: los dos al lado del
+   nombre lo aplastarían en 420 px.
+   Hover/foco: la miniatura crece (entrada) y se hamaca (loop). */
+.fila {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 8px 12px;
+  align-items: start;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--blanco);
+  box-shadow: 0 6px 12px rgba(90, 46, 14, 0.12);
+  /* Crece desde la miniatura: el vuelo mide su centro y no se corre. */
+  transform-origin: 50px 50px;
+  animation: entra 0.45s var(--rebote) var(--espera) backwards;
+}
+
+.mini {
+  grid-row: 1 / span 2;
+  width: 80px;
+  height: 80px;
+  padding: 6px;
+  border-radius: 14px;
+  transition: scale 0.35s var(--rebote);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+  pointer-events: none; /* el arrastre es de la fila, no de la imagen */
+}
+
+.texto { min-width: 0; padding-top: 4px; }
+
+.nombre {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.detalle, .dice {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.dice { font-weight: 700; }
+
+.aviso {
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--naranja-sombra);
+  color: var(--blanco);
+}
+
+.cuentas {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.total {
+  margin-left: auto;
+  padding-right: 6px;
+  font-family: var(--font-titulo);
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.total > span { display: inline-block; animation: late 0.35s var(--rebote); }
+
+.cruz, .sacar {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.3s var(--rebote);
+}
+
+.cruz { display: grid; place-items: center; margin: -4px -4px 0 0; padding: 0; }
+.sacar { padding: 8px 20px; background: var(--crema); font-weight: 700; }
+
+.cruz svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.sacar > span { display: inline-block; }
+.cruz:active, .sacar:active { transform: scale(0.9); }
+
+.cruz:focus-visible, .sacar:focus-visible {
+  background: var(--amarillo);
+  outline: 3px solid var(--tinta);
+  outline-offset: -3px;
+}
+
+.cruz:focus-visible svg, .sacar:focus-visible > span { animation: niega 0.7s ease-in-out infinite; }
+.fila:has(:focus-visible) .mini { scale: 1.06; }
+.fila:has(:focus-visible) .foto { animation: hamaca 1.3s ease-in-out infinite; }
+
+@media (hover: hover) {
+  .cruz:hover, .sacar:hover { background: var(--amarillo); }
+  .cruz:hover svg, .sacar:hover > span { animation: niega 0.7s ease-in-out infinite; }
+  .fila:hover .mini { scale: 1.06; }
+  .fila:hover .foto { animation: hamaca 1.3s ease-in-out infinite; }
+}
+
+/* En el celular angosto, el pill y el total usan todo el ancho de la fila. */
+@media (max-width: 380px) {
+  .fila { grid-template-columns: 64px 1fr auto; column-gap: 10px; transform-origin: 42px 42px; }
+  .mini { grid-row: 1; width: 64px; height: 64px; }
+  .cuentas { grid-column: 1 / -1; }
+}
+
+@keyframes entra {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
+@keyframes hamaca {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes niega {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+
+@keyframes late {
+  from { transform: scale(1.2); }
+}
