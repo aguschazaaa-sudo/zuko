@@ -71,7 +71,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` las cuatro excepciones del [ADR 012](architecture/decisions/012-recorrido-del-taller.md): ScrollTrigger con pin + scrub; los rastros de uso (migas, filamento, soporte) aunque la lista negra diga "virutas"; los cortes, el grafito y la cuadrícula detrás de las figuras; las sombras teal oscuro sobre la mesa | Agus edita las excepciones |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
 | 2026-12-11 | **Las fotos de Wikimedia Commons están publicadas** en `/tienda` (desplegada a pedido de Agus el 2026-12-11; [ADR 016](architecture/decisions/016-tienda-estantes.md), "Abierto"). Son de terceros, con licencias sin revisar (Commons pide atribución en muchas), y Agus las había pedido para pruebas internas. O se quedan hasta las fotos reales, o se revisan sus licencias, o mientras tanto se usan sólo los renders de Zúko | Agus decide |
-| 2026-12-12 | **Las cabeceras de seguridad de la tienda** (carril B): faltan todas las básicas y ZAP las marca en cada corrida. Las simples primero; la `Content-Security-Policy` aparte, porque puede bloquear los scripts de Next y las fotos de Commons ([ADR 018](architecture/decisions/018-dependabot-y-zap.md), "Abierto") | Agus lo aprueba |
+| 2026-12-12 | **La `Content-Security-Policy` de la tienda** (carril B). Las cabeceras simples ya están en `apps/tienda/next.config.ts` ([ADR 018](architecture/decisions/018-dependabot-y-zap.md), enmienda). Ésta va aparte: mal puesta, bloquea los scripts de Next y las fotos de Commons | hay fotos reales propias (las de Commons salen de otro sitio) o arranca el checkout |
 | 2026-12-12 | `apps/gestion/pubspec.lock` no está en el repo: sin él, Dependabot no mira las dependencias de la gestión ([ADR 018](architecture/decisions/018-dependabot-y-zap.md)) | se actualiza el Flutter local (fila de arriba) o el CI lo genera |
 | 2026-12-11 | `scripts/revisar_sonar.py` (línea 165): SonarQube marca en ATENDER (`pythonsecurity:S6350`) que la revisión que devuelve la API de Sonar se le pasa a `git` sin validar: si empezara con `--`, git la tomaría como opción. Arreglo chico: aceptar sólo un hash hexadecimal antes de llamar a `git`. Carril E | una sesión de mantenimiento lo toma |
 | 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla | Agus recorre `/tienda` en su teléfono y decide |
@@ -132,7 +132,8 @@ Agus pidió investigar SAST y DAST gratis para el CI y eligió dos de tres.
 
 **Cómo se verificó:** en el ADR.
 
-**Qué sigue:** las cabeceras de seguridad de la tienda (pendiente arriba).
+**Qué sigue:** la `Content-Security-Policy` (pendiente arriba). Las cabeceras
+simples que marcó ZAP entraron el mismo día (enmienda del ADR).
 
 ### `/tienda` tiene carrito: un panel al costado (2026-12-12)
 

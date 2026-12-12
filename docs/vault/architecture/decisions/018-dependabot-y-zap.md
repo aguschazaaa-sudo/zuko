@@ -100,10 +100,27 @@ siguiente. Vale la de ese push, `49007049700` sobre `06c18f6`, que no tocó
 entero da `success`. Si `zap` no puede bajar su imagen, frena un deploy; se
 vuelve a correr el job.
 
+## Enmienda (2026-12-12): las cabeceras simples
+
+Agus aprobó agregarlas. Carril B, en `apps/tienda/next.config.ts`, para todas las
+rutas: `Strict-Transport-Security` (un año, sin `includeSubDomains` ni `preload`:
+alcanzarían a subdominios que todavía no existen), `X-Content-Type-Options`,
+`X-Frame-Options: DENY`, `Referrer-Policy` y `Permissions-Policy` (cámara,
+micrófono y ubicación, que la tienda no usa). Se fue `X-Powered-By`.
+
+**No entraron** las `Cross-Origin-*` que ZAP marca como bajas: pueden romper la
+ventana de un login o de un pago. Se miran con el checkout.
+
+- **Costo en cuota de Firebase:** cero.
+- **Verificado en `next dev`** con `curl -I`: las cinco salen en `/`, `/tienda`,
+  `/a-pedido`, un ícono y un 404, y `X-Powered-By` no está. Control de que
+  antes faltaban: producción, el mismo día.
+- **Falta:** ZAP y el canal de prueba, después del push.
+
 ## Abierto
 
-- **Las cabeceras de seguridad de la tienda**: es carril B (se publica). ZAP las
-  va a marcar en cada corrida hasta que entren.
+- **La `Content-Security-Policy`** (pendiente en el [índice](../../_index.md)).
+  Hasta que entre, ZAP la marca en cada corrida.
 - **Que ZAP frene**, o qué avisos se ignoran: Agus lo decide con el primer
   reporte a la vista.
 - **La gestión queda sin Dependabot**: `apps/gestion/pubspec.lock` no está en el
