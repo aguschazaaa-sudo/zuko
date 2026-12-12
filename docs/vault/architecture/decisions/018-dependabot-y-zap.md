@@ -75,6 +75,31 @@ Con una corrida real del CI sobre el commit que trae esto:
 - **Dependabot:** la API de GitHub da 204 para las alertas (404 antes de
   prenderlas) y lista las de `functions/`.
 
+## Cómo se verificó (2026-12-12)
+
+La corrida del commit que trajo esto (`46ae2c0`) quedó **cancelada** por el push
+siguiente. Vale la de ese push, `49007049700` sobre `06c18f6`, que no tocó
+`ci.yml`:
+
+- **Jobs:** los seis en `success`. `zap` tardó 1 min 55 s.
+- **Positivo:** `zap_tienda` existe; ZAP recorrió 276 direcciones. Marca la
+  `Content-Security-Policy` en `/` y `/tienda`. `/a-pedido` figura en el reporte,
+  pero en otros avisos, no en ése: no se averiguó por qué.
+- **Negativo:** una ruta inventada no aparece, y no se abrió ningún issue.
+- **El primer reporte:** ningún aviso alto. Medios: la CSP, la protección contra
+  que metan la tienda en otra página, y `Sub Resource Integrity`. El resto son
+  cabeceras de prioridad baja e informativos.
+- **Dependabot:** 204 en las alertas; encontró `uuid` en `functions/` y abrió
+  solo un pull request que sube `firebase-admin` de 13 a 14. En su corrida
+  (`49007067994`), `sonar` dio `skipped`, como se esperaba, y los otros cinco
+  `success`.
+- **Lo que ZAP no ve así:** `Strict-Transport-Security`, porque en el runner la
+  tienda va por `http`. Eso se mira en producción.
+
+**Ojo con el CD** ([ADR 019](019-cd-de-la-tienda.md)): publica sólo si el CI
+entero da `success`. Si `zap` no puede bajar su imagen, frena un deploy; se
+vuelve a correr el job.
+
 ## Abierto
 
 - **Las cabeceras de seguridad de la tienda**: es carril B (se publica). ZAP las
