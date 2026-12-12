@@ -115,7 +115,17 @@ ventana de un login o de un pago. Se miran con el checkout.
 - **Verificado en `next dev`** con `curl -I`: las cinco salen en `/`, `/tienda`,
   `/a-pedido`, un ícono y un 404, y `X-Powered-By` no está. Control de que
   antes faltaban: producción, el mismo día.
-- **Falta:** ZAP y el canal de prueba, después del push.
+- **ZAP** (corrida `49014991813` sobre `fc29436`, los seis jobs en `success`): se
+  fueron los avisos de `X-Frame-Options`, `X-Content-Type-Options`,
+  `Permissions-Policy` y `X-Powered-By`. Quedan la CSP, `Sub Resource Integrity`
+  y las `Cross-Origin-*`.
+- **Canal de prueba:** sirve `fc29436` con las cinco cabeceras en las tres
+  páginas; producción, sin aprobar, sigue sin ellas (control negativo).
+  Renderizado en el navegador integrado a 800 px: `/`, `/tienda` y `/a-pedido`
+  sin imágenes rotas (18 de Commons) ni errores de consola, y la portada y
+  `/a-pedido` iguales a producción.
+- **No se verificó:** producción (espera la aprobación de Agus), el carrito en
+  este canal, un teléfono ni Safari.
 
 ## Abierto
 
