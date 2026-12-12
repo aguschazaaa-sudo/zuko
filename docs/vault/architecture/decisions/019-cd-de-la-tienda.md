@@ -117,4 +117,20 @@ Cuando entren, van **antes** que la tienda, con `needs:`, en el orden de
   `backendId`; el CD lo exige en cada corrida.
 - La cuenta `cd-github` no tiene claves, y sus permisos son los de arriba.
 
-**Con la corrida real:** falta — se completa después del primer push.
+**Con la corrida real, 2026-12-12**, CD `49007296884` sobre `06c18f6`:
+- **Llegó solo a prueba:** CI en verde (seis jobs) → `Canal de prueba` en `success`
+  en 3 min 39 s → `Producción` en `waiting`, sin publicar nada.
+- **Es ese commit:** `verificar_release.sh` corrido también desde la máquina de Agus
+  da todo bien contra la URL de prueba.
+- **Se subió sólo la tienda** (la CLI es otra: había que repetir la prueba del
+  `ignore` del [ADR 002](002-firebase-backend-y-hosting.md)): el paquete bajado del
+  bucket tiene los 346 archivos que git rastrea en `apps/tienda`, más `version.txt`
+  y `robots.txt`. Ni el archivo de acceso de la corrida ni nada de afuera.
+- **Mirada** en el navegador integrado: `/tienda` y la portada se ven, sin errores en
+  la consola. En `/tienda`, ninguna foto rota; 8 de 36 no habían terminado de cargar.
+- **Control negativo:** el CI del commit anterior quedó `cancelled` y su CD
+  (`49007077082`) se salteó entero. Producción siguió igual: `/version.txt` da 404.
+- Aparece el aviso esperado de la CLI sobre los permisos, y el deploy sigue.
+
+**No se verificó todavía:** el tramo de producción (espera la aprobación de Agus),
+que una aprobación vieja se retire sola, ni el disparo a mano.

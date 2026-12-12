@@ -12,7 +12,7 @@
 # nadie lo aprobó, el push siguiente lo arrastra igual, aunque sea de documentación.
 #
 # "no" también cuando lo publicado es MÁS NUEVO que el commit: una corrida vieja
-# aprobada tarde no puede volver la tienda para atrás (ADR 018).
+# aprobada tarde no puede volver la tienda para atrás (ADR 019).
 
 set -u
 [ $# -eq 2 ] || { echo "uso: que_desplegar.sh <url> <commit>" >&2; exit 2; }
