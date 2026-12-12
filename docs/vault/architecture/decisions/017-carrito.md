@@ -122,6 +122,13 @@ piezas; el botón no pisa "Series"; consola sin errores.
   cuidan el carrito: el carrito de otra pestaña que se pisaba, "Deshacer" que se perdía al
   agregar otra cosa, y el foco del teclado.
 - **El vuelo** sale del botón y cae en el carrito (posición medida cuadro a cuadro).
+- **CI** (corrida `49003467810` sobre `8c041b6`): los cinco jobs en `success`, y en el log,
+  los tests del carrito sin fallos. `revisar_sonar.py --nuevo`: nada de este cambio.
+- **En producción** (`firebase deploy --only apphosting` desde `8c041b6`, única novedad de
+  la tienda): "Tu carrito" aparece en el HTML (antes del deploy, 0); "Sin carrito todavía"
+  y un texto inventado dan 0; `/exploracion/carrito` y una ruta inventada, 404. Usado en la
+  URL pública a 375 × 812: agregar, sumar, sacar, deshacer, recargar, e ir a `/a-pedido` y
+  volver; ninguna imagen rota, sin desborde, consola limpia.
 - **No se verificó:** un dedo
   de verdad, Safari, "reducir movimiento" en vivo ni dos pestañas a la vez.
 

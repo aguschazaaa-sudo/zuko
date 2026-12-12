@@ -71,3 +71,10 @@ tienda: no se movió ninguna.
 de la primera devolución de Agus. Antes se comprobó que no había nada más de
 `apps/tienda` sin desplegar (`git diff --stat 6b26f04 HEAD~1 -- apps/tienda` daba
 vacío) ni sin commitear. Ninguna línea de arriba es de la tienda: no se movió ninguna.
+
+**2026-12-12, deploy de la tienda desde `8c041b6`** (App Hosting,
+[ADR 017](architecture/decisions/017-carrito.md)): el carrito en `/tienda`. Antes se
+comprobó que era lo único de `apps/tienda` sin desplegar desde `7b488e5`, y que no había
+nada sin commitear ahí. Ninguna línea de arriba es de la tienda: no se movió ninguna.
+Cuando Agus dice "el channel" habla de esta misma URL: en Firebase Hosting no hay ningún
+canal con contenido (mirado ese día).

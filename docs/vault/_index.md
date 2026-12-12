@@ -113,6 +113,7 @@ Agus probó tres formas en un laboratorio y eligió el panel; las otras se borra
   (`npm test`, en CI).
 - Costo en cuota de Firebase: cero.
 
+**Desplegado el mismo día** desde `8c041b6`, con el CI en verde, y usado en la URL pública.
 **Cómo se verificó y qué no:** en el ADR, "Cómo se verificó".
 
 **Qué sigue:** que Agus lo use en su teléfono.
