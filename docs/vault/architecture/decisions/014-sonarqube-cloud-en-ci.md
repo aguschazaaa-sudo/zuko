@@ -4,7 +4,7 @@
 - **Estado:** **aceptada y hecha**, verificada con una corrida real (abajo)
   (Agus pidió conectar SonarQube Cloud, gratis, "con
   una linda configuración" al CI). La configuración la propuso Claude.
-- **Carril:** E ([workflows](../workflows.md)). Toca el CI y un archivo de la
+- **Carril:** E ([workflows](../../workflows.md)). Toca el CI y un archivo de la
   raíz que ningún deploy sube. No toca cobros, precios, stock ni datos de quien
   compra.
 - **Decide:** Agus, el pedido y la cuenta; Claude, la configuración.
@@ -99,6 +99,11 @@ Corrida `48852971814` del CI sobre `2f7f2c1`, el commit que trae esto:
   avisos de mantenibilidad y 0,2 % de líneas duplicadas.
 - **No se verificó:** el comentario en un pull request (no hubo ninguno) y el
   `skipped` de un pull request desde un fork.
+
+## Enmienda (2026-12-12)
+
+Hay un segundo `skipped` esperado: los pull requests que abre Dependabot, que
+tampoco reciben secretos ([ADR 018](018-dependabot-y-zap.md)).
 
 ## Abierto
 

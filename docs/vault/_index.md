@@ -70,6 +70,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` las cuatro excepciones del [ADR 012](architecture/decisions/012-recorrido-del-taller.md): ScrollTrigger con pin + scrub; los rastros de uso (migas, filamento, soporte) aunque la lista negra diga "virutas"; los cortes, el grafito y la cuadrícula detrás de las figuras; las sombras teal oscuro sobre la mesa | Agus edita las excepciones |
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
 | 2026-12-11 | **Las fotos de Wikimedia Commons están publicadas** en `/tienda` (desplegada a pedido de Agus el 2026-12-11; [ADR 016](architecture/decisions/016-tienda-estantes.md), "Abierto"). Son de terceros, con licencias sin revisar (Commons pide atribución en muchas), y Agus las había pedido para pruebas internas. O se quedan hasta las fotos reales, o se revisan sus licencias, o mientras tanto se usan sólo los renders de Zúko | Agus decide |
+| 2026-12-12 | **Las cabeceras de seguridad de la tienda** (carril B): faltan todas las básicas y ZAP las marca en cada corrida. Las simples primero; la `Content-Security-Policy` aparte, porque puede bloquear los scripts de Next y las fotos de Commons ([ADR 018](architecture/decisions/018-dependabot-y-zap.md), "Abierto") | Agus lo aprueba |
+| 2026-12-12 | `apps/gestion/pubspec.lock` no está en el repo: sin él, Dependabot no mira las dependencias de la gestión ([ADR 018](architecture/decisions/018-dependabot-y-zap.md)) | se actualiza el Flutter local (fila de arriba) o el CI lo genera |
 | 2026-12-11 | `scripts/revisar_sonar.py` (línea 165): SonarQube marca en ATENDER (`pythonsecurity:S6350`) que la revisión que devuelve la API de Sonar se le pasa a `git` sin validar: si empezara con `--`, git la tomaría como opción. Arreglo chico: aceptar sólo un hash hexadecimal antes de llamar a `git`. Carril E | una sesión de mantenimiento lo toma |
 | 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla | Agus recorre `/tienda` en su teléfono y decide |
 | 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
@@ -101,6 +103,22 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### Dependabot y ZAP: las dependencias y la tienda andando (2026-12-12)
+
+**Qué cambió** (carril E; [ADR 018](architecture/decisions/018-dependabot-y-zap.md)).
+Agus pidió investigar SAST y DAST gratis para el CI y eligió dos de tres.
+- **Dependabot** avisa cuando una dependencia tiene una falla conocida y abre un
+  pull request con el arreglo. No mergea solo.
+- **Un job `zap` en el CI** levanta la tienda ahí adentro y la recorre sin
+  atacarla. Avisa y no frena; nunca apunta a producción.
+- **El job `sonar` se saltea** en los pull requests de Dependabot (no reciben
+  secretos).
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó:** en el ADR.
+
+**Qué sigue:** las cabeceras de seguridad de la tienda (pendiente arriba).
 
 ### `/tienda` tiene carrito: un panel al costado (2026-12-12)
 
@@ -233,47 +251,5 @@ integrado** (detalle en el ADR 016, "Cómo se verificó"):
 
 **Qué sigue:** que Agus decida lo de las fotos de Commons y mire las decisiones
 de marca abiertas (pendientes de arriba).
-
-### SonarQube Cloud analiza el código en el CI (2026-12-11)
-
-**Qué cambió.** Agus pidió conectar SonarQube Cloud (gratis) al CI, "con una
-linda configuración" ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md),
-carril E). Agus hizo la cuenta, importó el repo, apagó el análisis automático y
-guardó la clave como secreto `SONAR_TOKEN`; la clave no pasó por Claude.
-- **Un job `sonar` en el CI**, en cada push a `main` y en cada pull request, con
-  la acción de SonarSource fijada por commit (recibe el secreto).
-- **`sonar-project.properties`** en la raíz: la tienda, las functions, la UI de
-  la gestión (Dart) y los scripts; afuera, dependencias y lo que se genera solo.
-  Entró a la lista blanca del tripwire con su nombre.
-- **La regla de calidad avisa y no frena**, hasta que Agus vea el primer
-  resultado.
-
-**Cómo se verificó (2026-12-11), con la corrida real** `48852971814` sobre
-`2f7f2c1` (detalle en el [ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md)):
-- Los cinco jobs en `success`, ninguno `skipped` ni cancelado; `sonar` tardó
-  49 s. En su log, el sensor de Dart y el de TypeScript corrieron, y "ANALYSIS
-  SUCCESSFUL".
-- En la API pública de SonarQube Cloud: un análisis nuevo con la revisión
-  `2f7f2c1`, y **Dart** en la distribución de líneas (el análisis automático
-  no lo había medido). 160 archivos, ninguno de `node_modules`, `public/`,
-  `.next` ni builds. Control negativo: un proyecto inventado da "not found".
-- La gate da **OK** sobre el código nuevo. El código viejo trae 140 avisos de
-  mantenibilidad, 0 bugs y 0 vulnerabilidades.
-- Antes del push: el tripwire, vacío, con control positivo; el secreto existe
-  (sólo el nombre).
-- **No se verificó:** el comentario en un pull request (todavía no hubo
-  ninguno) ni el `skipped` de un pull request desde un fork.
-
-**Después, el mismo día: cómo lo lee Claude**
-([ADR 015](architecture/decisions/015-criterios-de-sonar.md)). Los 140 avisos
-eran todos la misma regla de estilo de bash, marcada por Sonar como
-confiabilidad alta: la severidad de Sonar no sirve para filtrar.
-`scripts/revisar_sonar.py` los separa en ATENDER / MIRAR / RUIDO con criterios
-propios (seguridad, secretos y la zona de los cobros siempre suben; el ruido va
-por regla y con motivo). Hoy da ATENDER 0, MIRAR 0, RUIDO 140. Lo abren
-`CLAUDE.md` (paso 8 del checklist) y el CI (`--autoprueba`, 16 casos).
-
-**Qué sigue:** decidir si la gate frena (Agus); los criterios se ajustan con el
-primer aviso real en ATENDER o MIRAR.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

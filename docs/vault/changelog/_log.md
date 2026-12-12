@@ -462,3 +462,47 @@ B; decisiones en la enmienda del
 **Qué sigue:** el tope de gasto (alerta de presupuesto y máximo de instancias),
 que Agus recorra la tienda publicada en su teléfono, y la ubicación de Firestore
 antes de crear la base.
+
+## 2026-12-11 — SonarQube Cloud analiza el código en el CI
+
+**Qué cambió.** Agus pidió conectar SonarQube Cloud (gratis) al CI, "con una
+linda configuración" ([ADR 014](../architecture/decisions/014-sonarqube-cloud-en-ci.md),
+carril E). Agus hizo la cuenta, importó el repo, apagó el análisis automático y
+guardó la clave como secreto `SONAR_TOKEN`; la clave no pasó por Claude.
+- **Un job `sonar` en el CI**, en cada push a `main` y en cada pull request, con
+  la acción de SonarSource fijada por commit (recibe el secreto).
+- **`sonar-project.properties`** en la raíz: la tienda, las functions, la UI de
+  la gestión (Dart) y los scripts; afuera, dependencias y lo que se genera solo.
+  Entró a la lista blanca del tripwire con su nombre.
+- **La regla de calidad avisa y no frena**, hasta que Agus vea el primer
+  resultado.
+
+**Cómo se verificó (2026-12-11), con la corrida real** `48852971814` sobre
+`2f7f2c1` (detalle en el [ADR 014](../architecture/decisions/014-sonarqube-cloud-en-ci.md)):
+- Los cinco jobs en `success`, ninguno `skipped` ni cancelado; `sonar` tardó
+  49 s. En su log, el sensor de Dart y el de TypeScript corrieron, y "ANALYSIS
+  SUCCESSFUL".
+- En la API pública de SonarQube Cloud: un análisis nuevo con la revisión
+  `2f7f2c1`, y **Dart** en la distribución de líneas (el análisis automático
+  no lo había medido). 160 archivos, ninguno de `node_modules`, `public/`,
+  `.next` ni builds. Control negativo: un proyecto inventado da "not found".
+- La gate da **OK** sobre el código nuevo. El código viejo trae 140 avisos de
+  mantenibilidad, 0 bugs y 0 vulnerabilidades.
+- Antes del push: el tripwire, vacío, con control positivo; el secreto existe
+  (sólo el nombre).
+- **No se verificó:** el comentario en un pull request (todavía no hubo
+  ninguno) ni el `skipped` de un pull request desde un fork.
+
+**Después, el mismo día: cómo lo lee Claude**
+([ADR 015](../architecture/decisions/015-criterios-de-sonar.md)). Los 140 avisos
+eran todos la misma regla de estilo de bash, marcada por Sonar como
+confiabilidad alta: la severidad de Sonar no sirve para filtrar.
+`scripts/revisar_sonar.py` los separa en ATENDER / MIRAR / RUIDO con criterios
+propios (seguridad, secretos y la zona de los cobros siempre suben; el ruido va
+por regla y con motivo). Hoy da ATENDER 0, MIRAR 0, RUIDO 140. Lo abren
+`CLAUDE.md` (paso 8 del checklist) y el CI (`--autoprueba`, 16 casos).
+
+**Qué sigue:** decidir si la gate frena (Agus); los criterios se ajustan con el
+primer aviso real en ATENDER o MIRAR.
+
+- **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 018](../architecture/decisions/018-dependabot-y-zap.md).

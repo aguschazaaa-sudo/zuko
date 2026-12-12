@@ -1,5 +1,5 @@
-# CI de Zuco: compila, testea, lintea y analiza (SonarQube Cloud) cada push a
-# main y cada pull request.
+# CI de Zuco: compila, testea, lintea y analiza (SonarQube Cloud y ZAP) cada
+# push a main y cada pull request.
 # NO despliega nada: el deploy se pregunta y va por otro camino (CLAUDE.md).
 #
 # Por qué existe: en la máquina de Agus no se compila ni se testea nada (ADR 008,
@@ -115,6 +115,51 @@ jobs:
       - run: flutter test
       - run: flutter build web --release
 
+  # ZAP Baseline (ADR 018): mira la tienda ANDANDO, como la ve un navegador. Es
+  # pasivo: recorre los links y lee las respuestas, no ataca. La tienda se levanta
+  # acá adentro; nunca apunta a producción.
+  #
+  # AVISA y no frena (fail_action: false): el reporte queda en el resumen de la
+  # corrida y en el artifact zap_tienda. Sólo falla si no pudo escanear.
+  zap:
+    name: ZAP (la tienda andando, pasivo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/tienda/package-lock.json
+      - run: npm ci
+        working-directory: apps/tienda
+      - run: npm run build
+        working-directory: apps/tienda
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      # Queda en segundo plano hasta que termina el job. Si en 60 s no contesta,
+      # falla acá, y no con un escaneo vacío en verde.
+      - name: Levantar la tienda
+        working-directory: apps/tienda
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: |
+          nohup npm start -- -p 3000 > "$RUNNER_TEMP/tienda.log" 2>&1 &
+          curl -fsS -o /dev/null --retry 30 --retry-delay 2 --retry-max-time 60 --retry-all-errors http://localhost:3000/ \
+            || { cat "$RUNNER_TEMP/tienda.log"; exit 1; }
+      # Fijada por commit: es código de terceros. v0.15.0 (2025-10-24). Se sube a
+      # propósito, con su tarea. allow_issue_writing va en false: el repo es
+      # público y el issue que abriría también.
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: http://localhost:3000
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: zap_tienda
+      - name: El reporte, en el resumen de la corrida
+        run: cat report_md.md >> "$GITHUB_STEP_SUMMARY"
+
   # SonarQube Cloud (ADR 014): calidad, seguridad y duplicados de las tres apps.
   # Qué analiza, en sonar-project.properties. Corre en paralelo con los demás y
   # no instala nada: lee el código tal cual.
@@ -124,11 +169,12 @@ jobs:
   # request, pero este job da success aunque la gate falle. Para que frene, se
   # agrega `-Dsonar.qualitygate.wait=true` a `args`, con su decisión en el ADR.
   #
-  # En un pull request desde un fork no hay secretos: el job queda `skipped` a
-  # propósito, y ése es el único caso en que skipped es lo esperado.
+  # En un pull request desde un fork, o que abre Dependabot (ADR 018), no hay
+  # secretos: el job queda `skipped` a propósito, y ésos son los dos únicos casos
+  # en que skipped es lo esperado. Al mergear, el push a main sí se analiza.
   sonar:
     name: SonarQube Cloud (análisis)
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

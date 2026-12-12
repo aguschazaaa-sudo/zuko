@@ -1,0 +1,86 @@
+# ADR 018 — Dependabot mira las dependencias y ZAP mira la tienda andando
+
+- **Fecha:** 2026-12-12
+- **Estado:** **aceptada**. Agus pidió investigar herramientas gratuitas de
+  SAST y DAST para el CI, y de las tres propuestas eligió dos: "prendé
+  Dependabot y ZAP".
+- **Carril:** E ([workflows](../../workflows.md)). Toca el CI y la configuración
+  del repo en GitHub. No toca cobros, precios, stock ni datos de quien compra.
+- **Decide:** Agus, qué herramientas; Claude, la configuración.
+- **Sigue a:** [ADR 014](014-sonarqube-cloud-en-ci.md), que ya cubre el SAST
+  (leer el código buscando fallas).
+
+## Contexto
+
+SonarQube Cloud lee el código propio, pero el 2026-12-12 nadie miraba otras dos
+cosas:
+
+- **Las dependencias.** Las alertas de Dependabot estaban apagadas. Medido ese
+  día con `npm audit --package-lock-only`: la tienda, sin vulnerabilidades
+  conocidas; `functions/`, moderadas, todas arrastradas por `uuid` a través de
+  `firebase-admin` (no hay ninguna function escrita: no son urgentes).
+- **La tienda andando** (DAST). En producción, `curl -I` mostró que faltan las
+  cabeceras de seguridad básicas (`Content-Security-Policy`,
+  `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`) y que se anuncia `X-Powered-By: Next.js`.
+
+## Decisión
+
+| Pieza | Qué queda | Por qué |
+|---|---|---|
+| Alertas de Dependabot | Prendidas, en la configuración del repo | Avisan cuando una dependencia tiene una falla conocida |
+| Actualizaciones de seguridad | Prendidas: Dependabot abre un pull request con el arreglo | Es el aviso con la solución puesta. No mergea solo |
+| Actualizaciones de versión (`.github/dependabot.yml`) | **No entran** | Son pull requests por cada versión nueva, sin falla detrás: ruido, y cada uno corre el CI entero |
+| ZAP | Un job `zap` en `ci.yml`: compila la tienda, la levanta en el runner y la recorre | Escanea lo que se está por publicar, sin tocar producción |
+| Tipo de escaneo | **Baseline: pasivo**. Recorre links y lee respuestas, no ataca | Un escaneo que ataca crearía pedidos falsos y gastaría cuota el día que haya backend. **Nunca contra producción** |
+| ¿Frena? | **Avisa y no frena** (`fail_action: false`). Falla sólo si no pudo escanear | Igual que Sonar: primero se ve el primer resultado |
+| El reporte | En el resumen de la corrida y en el artifact `zap_tienda` | ZAP, por defecto, abre un issue: en un repo público sería público. Va apagado |
+| La acción | `zaproxy/action-baseline` v0.15.0, fijada por commit | Es código de terceros. La imagen de ZAP que baja sí es la estable del día: trae las reglas nuevas |
+| El job `sonar` | Se saltea en los pull requests de Dependabot | GitHub no les da los secretos: sin `SONAR_TOKEN` fallaría siempre. Es el segundo `skipped` esperado |
+
+## Lo que se descartó, y por qué
+
+| Alternativa | Por qué no |
+|---|---|
+| CodeQL (SAST de GitHub) | Propuesto y no elegido por Agus. Gratis en un repo público, con modelos de Next.js, React, Firebase y Express; no lee Dart. Se reabre con los cobros |
+| Semgrep gratis | Sigue un dato sólo dentro de una función, y Dart es experimental. Sonar ya cubre más: 49 reglas activas que siguen datos en TypeScript |
+| StackHawk (DAST) | Sin plan gratis: 14 días de prueba |
+| Nuclei (DAST) | Busca sobre todo fallas conocidas en software de terceros |
+| OSV-Scanner, Gitleaks | Repiten lo de Dependabot y el escaneo de secretos de GitHub, que ya está prendido |
+| ZAP contra producción | Mediría lo ya publicado, con visitas falsas. Contra el runner se ve antes |
+
+## Lo que esto NO cubre
+
+Las reglas de Firestore, que alguien cambie un precio o que falsifique un aviso
+de Mercado Pago. Eso se prueba con tests en el emulador
+([ADR 011](011-productos-stock-y-pedidos.md)) y con los cuatro tests del carril
+D. Un ZAP en silencio no dice nada sobre los cobros.
+
+## Costo en el recurso escaso — campo obligatorio
+
+- **Cuota de Firebase:** cero. La tienda se levanta en el runner.
+- **RAM de la máquina:** cero. Corre en GitHub.
+- **Minutos de CI:** un job más, que vuelve a compilar la tienda, en cada push y
+  pull request, más una corrida por cada pull request de Dependabot. En un repo
+  público no escasean (a verificar, [ADR 007](007-repo-publico.md)).
+
+## Cómo se verifica
+
+Con una corrida real del CI sobre el commit que trae esto:
+
+- **Positivo:** `zap` en `success`, el artifact `zap_tienda` existe, y su
+  reporte nombra lo que ya se sabe que falta (la `Content-Security-Policy`) en
+  `/`, `/tienda` y `/a-pedido`.
+- **Negativo:** una ruta inventada no aparece en el reporte.
+- **Dependabot:** la API de GitHub da 204 para las alertas (404 antes de
+  prenderlas) y lista las de `functions/`.
+
+## Abierto
+
+- **Las cabeceras de seguridad de la tienda**: es carril B (se publica). ZAP las
+  va a marcar en cada corrida hasta que entren.
+- **Que ZAP frene**, o qué avisos se ignoran: Agus lo decide con el primer
+  reporte a la vista.
+- **La gestión queda sin Dependabot**: `apps/gestion/pubspec.lock` no está en el
+  repo. Generarlo pide el Flutter nuevo (pendiente en el índice) o el CI.
+- **Un escaneo que ataca**, sólo contra el emulador, cuando exista el checkout.
