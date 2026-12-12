@@ -1,7 +1,7 @@
 # ADR 019 — El CD de la tienda: a prueba solo, a producción con la aprobación de Agus
 
 - **Fecha:** 2026-12-12
-- **Estado:** aceptada y escrita. Qué corrió de verdad, en "Cómo se verificó".
+- **Estado:** **aceptada y hecha**: el circuito entero corrió el 2026-12-12.
 - **Carril:** B ([workflows](../../workflows.md)): decide qué se publica, no toca
   cobros.
 - **Decide:** Agus (el canal de prueba, la aprobación y crear el acceso en Google
@@ -132,5 +132,15 @@ Cuando entren, van **antes** que la tienda, con `needs:`, en el orden de
   (`49007077082`) se salteó entero. Producción siguió igual: `/version.txt` da 404.
 - Aparece el aviso esperado de la CLI sobre los permisos, y el deploy sigue.
 
-**No se verificó todavía:** el tramo de producción (espera la aprobación de Agus),
-que una aprobación vieja se retire sola, ni el disparo a mano.
+**El circuito entero, el mismo día**, CD `49015162689` sobre `fc29436` (con las
+cabeceras de seguridad del [ADR 018](018-dependabot-y-zap.md)):
+- **Prueba, aprobación y producción:** los cuatro jobs en `success`; la aprobación de
+  `produccion` la dio Agus. El job de producción tardó casi 7 minutos (el de prueba, 3).
+- **Producción sirve ese commit:** `verificar_release.sh` desde esta máquina da todo
+  bien. Control negativo: pidiéndole el commit anterior, falla.
+- **La aprobación vieja se retiró sola:** la corrida `49007296884`, que esperaba,
+  quedó `cancelled` cuando la nueva estuvo lista.
+- **Un push de documentación no publica:** `que_desplegar.sh` con el HEAD siguiente,
+  que sólo tiene documentación, da "no" en los dos canales.
+
+**No se verificó:** el disparo a mano desde Actions, ni volver atrás con un `revert`.
