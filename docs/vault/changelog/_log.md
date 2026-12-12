@@ -506,3 +506,59 @@ por regla y con motivo). Hoy da ATENDER 0, MIRAR 0, RUIDO 140. Lo abren
 primer aviso real en ATENDER o MIRAR.
 
 - **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 018](../architecture/decisions/018-dependabot-y-zap.md).
+
+## 2026-12-11 — `/tienda` son estantes por colección, con un catálogo simulado
+
+**Qué cambió.** Agus pidió explorar `/tienda` sin catálogo real (todavía no
+tiene la impresora): se simuló uno y se armaron tres variantes (T1 vitrina, T2
+estantes, T3 feed) en un laboratorio sólo de `next dev`. Agus eligió **la T2,
+"casi por descarte": un punto de partida, no la versión final**; las otras dos
+se descartaron ([ADR 016](../architecture/decisions/016-tienda-estantes.md), carril
+A; ahí están lo descartado y el costo).
+- **`/tienda` ya no es la base naranja.** Cada colección es un estante que se
+  desliza de costado, con la caja cerrada como panel protagonista (y su
+  secreta, con un easter egg), tickets de drop para las series y filtros. Las
+  piezas viven en `apps/tienda/components/tienda/`; la página, en
+  [`app/tienda/page.tsx`](../../../apps/tienda/app/tienda/page.tsx).
+- **El catálogo es inventado** (`apps/tienda/lib/catalogo-simulado.ts`,
+  `TODO(dato): inventado`; sus precios y su stock **no** se copian acá). Lo
+  reemplaza el catálogo real de Firestore y entonces se borra.
+- **Sin carrito:** "Agregar" dice "Sin carrito todavía".
+- **El laboratorio se borró** (T1, T3, su índice y `_lab`); `app/exploracion/`
+  sólo guarda el juguete.
+- **Fotos:** las de Zúko son los renders de `@/marca`; las demás se cargan por
+  URL desde Wikimedia Commons, sin bajarlas ni commitearlas (repo público,
+  [ADR 007](../architecture/decisions/007-repo-publico.md)).
+- **Desplegada el mismo día** (Agus: "ah y deploy, reescribí el chanel"), con
+  las fotos de Commons a la vista (pendiente arriba).
+- Costo en cuota de Firebase: cero (no lee ni escribe en Firestore).
+
+**Cómo se verificó (2026-12-11), en `next dev` local y el navegador
+integrado** (detalle en el ADR 016, "Cómo se verificó"):
+- Con el celular emulado a 375 × 812: título "Tienda · Zuco" y un `h1`; 6 colas
+  y la secreta; ninguna foto rota; sin desborde horizontal; consola sin errores.
+  Con toques reales, la secreta responde al 3º, 5º y 10º y reinicia al 11º, y
+  la cola corre el estante.
+- Control negativo: `/exploracion/tienda` da 404 y `/exploracion/juguete`, 200.
+- Quién abre qué (grep): la cadena de imports llega desde `app/tienda/page.tsx` a
+  cada pieza, y nada referencia el laboratorio borrado.
+- Antes de elegir, mirándolo aparecieron y se arreglaron dos cosas en las
+  variantes que se descartaron, y una revisión en frío (un subagente de sólo
+  lectura, contra `zuco-paginas` y sus excepciones) arregló, en las piezas que
+  sobrevivieron, un `TODO(dato)` visible, el botón de agregar (un timer sin
+  limpiar y ya no finge agregar) y la cola invisible sobre teal oscuro.
+- **CI** (corrida `48871574541` sobre `f819dc7`): los cinco jobs en `success`,
+  ninguno salteado ni cancelado; el build de la tienda compiló y listó `/tienda`.
+  `revisar_sonar.py --nuevo`: un ATENDER, pero en `scripts/revisar_sonar.py`, no
+  en este cambio (pendiente arriba).
+- **En producción** (después de `firebase deploy --only apphosting`): `/tienda`
+  da 200 con "Pocas piezas. Todas elegidas." y "Agregar la caja"; el texto de la
+  base vieja y uno inventado dan 0; `/exploracion/*` y una ruta inventada, 404.
+  Con un clic real en "Ver la tienda" de la home, en el navegador integrado:
+  `/tienda` nueva, 6 colas, 50 imágenes y ninguna rota, consola limpia.
+- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo.
+
+**Qué sigue:** que Agus decida lo de las fotos de Commons y mire las decisiones
+de marca abiertas (pendientes de arriba).
+
+- **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 019](../architecture/decisions/019-cd-de-la-tienda.md).

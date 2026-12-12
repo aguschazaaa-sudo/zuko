@@ -256,7 +256,7 @@ marque: `.mcp.json`, `skills-lock.json`.
 - cualquier `package.json`, `package-lock.json` o `pubspec.yaml`. Si sólo cambió
   la versión, sigue siendo E; si cambiaron dependencias o scripts, es B sin
   discusión;
-- un workflow de GitHub Actions que despliega (y cualquier otro archivo de
+- `.github/workflows/cd.yml`, que despliega (y cualquier otro archivo de
   `.github/` que no sea `ci.yml`).
 
 ### El polizón (paso 7)
@@ -269,11 +269,10 @@ deploy que haga otro. Se anota en [`_pendiente_deploy.md`](_pendiente_deploy.md)
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
-**Verificado el 2026-12-11** ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md),
-enmienda): el backend de la tienda **no** está vinculado a GitHub, así que un
-push de E no dispara ningún rollout. Si algún día se vincula una rama con
-rollouts automáticos, un push a esa rama pasa a ser un deploy: ahí no viajás de
-polizón, sos vos el que despacha el barco, y Claude pregunta antes.
+**Desde el 2026-12-12 hay CD** ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)):
+un push de E no publica nada (el CD compara `apps/tienda` con lo publicado), pero
+un push con cambios de la tienda sí, en el canal de prueba. Si quedaba algo de la
+tienda sin aprobar, un push de E vuelve a pedir la aprobación.
 
 **La trampa:** que E se vuelva el carril por donde se cuela lo que da pereza
 verificar. La defensa es que el paso 4 es mecánico: si el `grep` devuelve algo,
@@ -294,10 +293,10 @@ se lea en el comando a qué proyecto va.
 
 | # | Qué | Comando | Cuándo |
 |---|---|---|---|
-| 1 | Reglas e índices | `firebase deploy --only firestore:rules,firestore:indexes,storage` | tocaste `firestore.rules`, `firestore.indexes.json` o `storage.rules` |
+| 1 | Reglas e índices | `firebase deploy --only firestore:rules,firestore:indexes,storage`. ⚠️ **Hoy no se corre:** la base de Firestore no existe y este comando la crearía sola en `nam5`, para siempre ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)) | tocaste `firestore.rules`, `firestore.indexes.json` o `storage.rules`, y la base ya existe |
 | 2 | Functions | `firebase deploy --only functions` (o `--only functions:nombre`) | tocaste `functions/`, o algo que functions enlaza (`packages/`) |
-| 3a | La tienda (App Hosting) | `firebase deploy --only apphosting --project zuko-3d --non-interactive`. **Sube la copia de trabajo** de `apps/tienda` y la compila en la nube: antes, `git status --porcelain apps/tienda` tiene que dar vacío. Un push a `main` **no** despliega: el backend no está vinculado a GitHub ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), enmienda del 2026-12-11) | tocaste `apps/tienda/` |
-| 3b | La gestión (Hosting) | `firebase deploy --only hosting`, **sobre `apps/gestion/build/web` compilado por el CD**: `flutter build web` no corre en esta máquina ([ADR 008](architecture/decisions/008-esqueleto.md)). **El CD todavía no existe** (entra con el proyecto de Firebase, [índice](_index.md)): hasta entonces no hay con qué publicar la gestión | tocaste `apps/gestion/` |
+| 3a | La tienda (App Hosting) | **El CD** ([abajo](#el-cd-de-la-tienda)): nadie corre un comando | tocaste `apps/tienda/` |
+| 3b | La gestión (Hosting) | `firebase deploy --only hosting`, **sobre `apps/gestion/build/web` compilado en GitHub Actions**: `flutter build web` no corre en esta máquina ([ADR 008](architecture/decisions/008-esqueleto.md)). Todavía no está en el CD | la gestión tiene su primera función y su login |
 
 **Por qué este orden:** el front llama al backend. Un backend sin su front no
 rompe nada; un front sin su backend, sí.
@@ -309,16 +308,37 @@ rompe nada; un front sin su backend, sí.
 - **En D:** 1 y 2, verificar, y recién después 3, con la UI del cobro apagada
   hasta el final.
 
-**CI/CD:** la intención es que esto lo haga GitHub Actions apenas haya repo,
-con el orden impuesto por `needs:`, no por disciplina. **El CI ya existe y no
-despliega** (`.github/workflows/ci.yml`, 2026-12-09, sin haber corrido todavía);
-el CD con deploy entra con el primer deploy a una URL pública, según el
-[índice](_index.md).
+### El CD de la tienda
+
+Desde el 2026-12-12 ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)):
+
+```
+push a main → CI en verde → canal de prueba (solo) → Agus aprueba → producción
+```
+
+- **Prueba:** `https://tienda-prueba--zuko-3d.us-east4.hosted.app`.
+  **Producción:** `https://tienda--zuko-3d.us-east4.hosted.app`.
+- **Un push a `main` que toca `apps/tienda` publica en prueba.** Por eso Claude
+  pregunta antes de cada push, y antes lee [`_pendiente_deploy.md`](_pendiente_deploy.md).
+- **Producción la aprueba Agus**, en GitHub: Actions → la corrida de CD → *Review
+  deployments* → `produccion`. **Claude no la aprueba nunca**, ni con `gh`.
+- Si un push no cambió la tienda, el CD termina sin desplegar: `prueba` y
+  `produccion` en `skipped` es lo esperado ahí, y sólo ahí. El resumen de la
+  corrida dice por qué.
+- **Para volver atrás:** un `git revert` y push, que sale por el mismo camino. En
+  una urgencia, Agus puede volver a un rollout anterior en la consola de Firebase.
+- **A mano**, sólo si el CD no anda: `firebase deploy --only apphosting:tienda
+  --project zuko-3d --non-interactive`, con `git status --porcelain apps/tienda`
+  vacío. **Siempre con el nombre del backend:** `--only apphosting` a secas publica
+  los dos canales. A mano no se escribe `/version.txt`, así que el CD vuelve a
+  publicar en el push siguiente.
 
 ### Verificar, y decir cómo
 
-- `verificar_release.sh` y el agente `auditor-produccion` entran con el primer
-  deploy a una URL pública: el primero ya se verifica con ellos.
+- **La tienda:** `bash scripts/verificar_release.sh <url> <commit> <prueba|produccion>`.
+  Lo corre el CD después de cada deploy, y anda también acá (segundos). Dice que
+  es ese commit y que responde; **no dice que se vea bien**.
+- El agente `auditor-produccion` sigue pendiente ([índice](_index.md)).
 - Toda verificación lleva **control positivo** (algo nuevo que tiene que
   aparecer) y **negativo** (algo inventado que no puede dar lo mismo). Un 200
   no prueba nada.

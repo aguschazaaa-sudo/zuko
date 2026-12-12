@@ -1,0 +1,219 @@
+# CD de Zuco: publica la TIENDA (App Hosting). ADR 019.
+#
+#   push a main → CI en verde → canal de prueba (solo) → Agus aprueba → producción
+#
+# Publica el commit que el CI dio por bueno, nunca la copia de trabajo de nadie.
+# Qué hay para desplegar lo decide scripts/que_desplegar.sh, comparando con lo que
+# cada tienda está sirviendo; que haya salido bien, scripts/verificar_release.sh.
+#
+# Sólo la tienda. Las reglas, las functions y la gestión NO están acá a propósito:
+# la base de Firestore todavía no existe y desplegar las reglas la crearía en la
+# región por defecto, que no se cambia nunca más (ADR 019, "Lo que no entra").
+#
+# Entra a Google Cloud sin ninguna clave guardada: GitHub firma quién es esta
+# corrida y Google le presta la cuenta cd-github sólo a ESTE archivo, en main y en
+# los entornos prueba o produccion. Si se renombra el archivo, deja de entrar.
+
+name: CD
+
+on:
+  # Corre con el archivo de main. Una corrida del CI cancelada o roja no despliega
+  # (lo filtra el `if` de `decidir`).
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # A mano, desde la pestaña Actions: lo último de main, si el CI le dio verde.
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  PROYECTO: zuko-3d
+  CUENTA: cd-github@zuko-3d.iam.gserviceaccount.com
+  PROVEEDOR: projects/327553320820/locations/global/workloadIdentityPools/github/providers/zuko
+  # Fija y más nueva que la de la máquina de Agus a propósito: la 15.10 exige
+  # poder cambiar los permisos del proyecto en cada deploy; ésta, no.
+  FIREBASE_TOOLS: 15.39.0
+  URL_PRUEBA: https://tienda-prueba--zuko-3d.us-east4.hosted.app
+  URL_PRODUCCION: https://tienda--zuko-3d.us-east4.hosted.app
+
+jobs:
+  decidir:
+    name: Qué hay para desplegar
+    # workflow_run también se dispara por pull requests, incluso de un fork cuya
+    # rama se llame main: por eso se exige push y este mismo repo.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      commit: ${{ steps.mirar.outputs.commit }}
+      prueba: ${{ steps.mirar.outputs.prueba }}
+      produccion: ${{ steps.mirar.outputs.produccion }}
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          # La historia entera: se compara contra el commit publicado, que puede
+          # ser cualquiera.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: A mano, también pide el CI en verde
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          verdes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&status=success" --jq .total_count)
+          [ "$verdes" -gt 0 ] || { echo "::error::El CI no está en verde para $COMMIT"; exit 1; }
+      # La lista de qué NO se sube está repetida en las dos entradas de
+      # firebase.json (JSON no deja compartirla). Si se separan, prueba dejaría de
+      # probar lo que sube producción.
+      - name: Prueba y producción suben lo mismo
+        run: |
+          jq -e '[.apphosting[] | del(.backendId)] | length == 2 and .[0] == .[1]' firebase.json > /dev/null \
+            || { echo "::error file=firebase.json::Las dos entradas de apphosting tienen que ser iguales, salvo backendId"; exit 1; }
+      - name: Comparar con lo publicado
+        id: mirar
+        run: |
+          set -e
+          prueba=$(bash scripts/que_desplegar.sh "$URL_PRUEBA" "$COMMIT")
+          produccion=$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT")
+          { echo "commit=$COMMIT"; echo "prueba=$prueba"; echo "produccion=$produccion"; } >> "$GITHUB_OUTPUT"
+          { echo "Commit \`${COMMIT:0:7}\`: $(git log -1 --format=%s "$COMMIT")"; echo
+            echo "| Canal | ¿Se despliega? |"; echo "|---|---|"
+            echo "| [prueba]($URL_PRUEBA) | $prueba |"; echo "| [producción]($URL_PRODUCCION) | $produccion |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  prueba:
+    name: Canal de prueba
+    needs: decidir
+    if: needs.decidir.outputs.prueba == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: prueba
+      url: ${{ steps.url.outputs.url }}
+    # Un deploy empezado no se corta: el siguiente espera.
+    concurrency:
+      group: cd-prueba
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      COMMIT: ${{ needs.decidir.outputs.commit }}
+    steps:
+      - id: url
+        run: echo "url=$URL_PRUEBA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Instalar la CLI de Firebase
+        run: npm install --global --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS"
+      - name: No volver atrás
+        run: |
+          [ "$(bash scripts/que_desplegar.sh "$URL_PRUEBA" "$COMMIT")" = si ] \
+            || { echo "::error::Mientras esperaba se publicó algo igual o más nuevo"; exit 1; }
+      # version.txt es cómo se sabe qué commit está publicado. robots.txt, sólo
+      # acá: el canal de prueba no tiene que aparecer en Google.
+      - name: Marcar la versión y cerrar a los buscadores
+        run: |
+          echo "$COMMIT" > apps/tienda/public/version.txt
+          printf 'User-agent: *\nDisallow: /\n' > apps/tienda/public/robots.txt
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.PROVEEDOR }}
+          service_account: ${{ env.CUENTA }}
+      - name: Desplegar
+        run: firebase deploy --only apphosting:tienda-prueba --project "$PROYECTO" --non-interactive
+      - name: Verificar lo publicado
+        run: bash scripts/verificar_release.sh "$URL_PRUEBA" "$COMMIT" prueba
+
+  # Con un commit nuevo listo para aprobar, los pedidos de aprobación anteriores
+  # sobran: el nuevo ya los incluye. Así Agus ve uno solo, siempre el último.
+  retirar-viejos:
+    name: Retirar aprobaciones viejas
+    needs: [decidir, prueba]
+    if: >-
+      !cancelled() && needs.decidir.outputs.produccion == 'si' &&
+      (needs.prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/cd.yml/runs?status=waiting&per_page=50" \
+            --jq ".workflow_runs[] | select(.run_number < $GITHUB_RUN_NUMBER) | .id" |
+          while read -r id; do
+            echo "Retiro la corrida $id"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" > /dev/null || echo "::warning::No pude retirar $id"
+          done
+
+  # El entorno `produccion` pide la aprobación de Agus (Settings → Environments):
+  # este job queda esperando hasta que la dé. Claude no la da nunca.
+  produccion:
+    name: Producción
+    needs: [decidir, prueba]
+    if: >-
+      !cancelled() && needs.decidir.outputs.produccion == 'si' &&
+      (needs.prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: produccion
+      url: ${{ steps.url.outputs.url }}
+    # Sin `concurrency`: una corrida esperando aprobación podría trabar a las que
+    # vienen atrás. De no pisarse se ocupa el paso "No volver atrás".
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      COMMIT: ${{ needs.decidir.outputs.commit }}
+    steps:
+      - id: url
+        run: echo "url=$URL_PRODUCCION" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          # Todo: puede haberse aprobado días después.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Instalar la CLI de Firebase
+        run: npm install --global --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS"
+      - name: No volver atrás
+        run: |
+          git fetch --quiet origin main
+          [ "$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT")" = si ] \
+            || { echo "::error::Producción ya tiene algo igual o más nuevo que este commit"; exit 1; }
+      - name: Marcar la versión
+        run: echo "$COMMIT" > apps/tienda/public/version.txt
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.PROVEEDOR }}
+          service_account: ${{ env.CUENTA }}
+      - name: Desplegar
+        run: firebase deploy --only apphosting:tienda --project "$PROYECTO" --non-interactive
+      - name: Verificar lo publicado
+        run: bash scripts/verificar_release.sh "$URL_PRODUCCION" "$COMMIT" produccion

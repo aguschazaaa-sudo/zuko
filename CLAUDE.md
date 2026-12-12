@@ -73,14 +73,17 @@ Windows 10, i7-7500U (2 núcleos), 7,9 GB de RAM con ~2 GB libres (medido el
 |---|---|
 | `bash scripts/hooks/probar_hooks.sh` | Que los hooks sigan midiendo |
 | `bash scripts/auditar_arranque.sh` | Documentos que nombran lo que no existe |
+| `bash scripts/verificar_release.sh <url> <commit> <prueba\|produccion>` | Una tienda publicada que no es ese commit, o que no responde |
 | `bash scripts/verificar_marca.sh` | Un asset de `@/marca` que falta, o que está y nadie nombra |
 | `python scripts/revisar_sonar.py` (`--nuevo`, `--pr N`) | Lo que SonarQube Cloud encontró, separado en ATENDER / MIRAR / RUIDO con los criterios del [ADR 015](docs/vault/architecture/decisions/015-criterios-de-sonar.md). Lee lo ya pusheado: corrélo después de que el CI analice |
 
 ## Deploy — orden: reglas e índices → functions → front
 
-Claude **pregunta antes** de cualquier deploy (`ask` en settings); la intención
-es CI/CD con GitHub Actions. Los comandos por objetivo están en
-[workflows](docs/vault/workflows.md).
+**La tienda la publica el CD** ([ADR 019](docs/vault/architecture/decisions/019-cd-de-la-tienda.md)):
+un push a `main` con el CI en verde sale solo al canal de prueba, y a producción
+**sólo con la aprobación de Agus en GitHub. Claude no aprueba nunca.** Por eso
+Claude **pregunta antes** de cada push y de cualquier deploy a mano (`ask` en
+settings). El resto, por objetivo, en [workflows](docs/vault/workflows.md).
 
 ⚠️ **El front se reconstruye desde la rama pusheada: arrastra TODO lo
 mergeado, no sólo tu cambio.** Antes de publicar, leé

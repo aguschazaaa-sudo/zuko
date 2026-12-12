@@ -47,13 +47,14 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | **Lo aplica Agus** (el sistema no deja que una sesión edite `.claude/`): la skill `post-task-doc` todavía dice "lo pesado se mide antes de correrlo acá", y desde el [ADR 008](architecture/decisions/008-esqueleto.md) no se corre. (Los `deny`, "Esta máquina" de `CLAUDE.md` y `apps/tienda/CLAUDE.md` con `@AGENTS.md` los aplicó Agus el 2026-12-09. En vivo, `npm run build` y `cd … && timeout 5 npx tsc` quedaron rechazados, y `npm --version` anduvo. Sin verificar que una sesión que trabaje en `apps/tienda` cargue el `@AGENTS.md`) | Agus edita la skill |
 | 2026-12-09 | **Propuesta: freno al hilo que escribe solo** ([ADR 009](architecture/decisions/009-freno-al-hilo-que-escribe-solo.md)): hook `orquestador` (bloquea el tercer archivo de código del hilo principal), skill `contrato` (el molde del prompt de subagente, con "una sola espera" y "no compilar") y una línea en `CLAUDE.md`. Sale de la sesión del esqueleto, donde el hilo escribió 8 archivos solo | Agus aprueba; lo implementa una sesión que pueda editar `.claude/` |
 | 2026-12-09 | Actualizar el Flutter local (3.41.4) a 3.47 o más: hasta entonces el editor marca errores en `apps/gestion`, porque no puede resolver `material_ui`. No afecta a nada que corra acá | Agus decide bajar el SDK nuevo (es una descarga grande) |
-| 2026-12-09 | **El CD.** `firebase.json` publica `apps/gestion/build/web`, que hoy no produce nadie: el CI la compila pero no la guarda ni la despliega, y acá no se compila. Lo mismo para functions y las reglas: no hay workflow que despliegue. (2026-12-11: el proyecto existe; la tienda se despliega a mano desde la copia local, sin CD. El CD necesita una cuenta de servicio con su clave como secreto de GitHub: la crea Agus) | Agus decide armar el CD: un workflow de deploy con el orden de [workflows](workflows.md) impuesto por `needs:` |
+| 2026-12-12 | **Lo que el CD todavía no publica** ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md), "Lo que no entra"): reglas, functions y gestión. La tienda ya sale por el CD. Se suman con `needs:`, antes que la tienda | existe la base de Firestore; entra la primera function; la gestión tiene su primera función y su login |
+| 2026-12-12 | **Separar los datos de prueba de los reales.** `tienda-prueba` y `tienda` viven en el mismo proyecto de Firebase: hoy no importa, la tienda no lee ni escribe datos ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)) | **antes** de la primera lectura o escritura de Firestore de la tienda |
 | 2026-12-09 | `apps/tienda/next.config.ts` trae `cacheComponents: true` y `partialPrefetching: true`: los activa `create-next-app` 16.5.1 con `--yes`. Nadie los eligió, y cómo cachea la tienda se decide con el número de cuota ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)) | la tienda escribe su primera lectura de Firestore |
 | 2026-12-09 | **Las tareas 1 a 8 del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)** (contratos en `packages/`, emulador en CI, reglas, dominio y las functions de pedidos), en serie, un subagente por tarea. El emulador corre **en CI** (decidido en el ADR 011; cierra el pendiente de dónde corren los tests de cobros) | arranca la próxima sesión de código: empieza por la tarea 1 |
 | 2026-12-09 | Lo que el [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) dejó abierto: minutos de pre-reserva y plazo de un pedido de Mercado Pago (hasta entonces Mercado Pago queda rechazado), hasta qué estado se pide el arrepentimiento, devolución a mano o por API, descuentos y cupones — TODO(dato) | Agus lo decide; ninguno frena el backend |
 | 2026-12-11 | **Un tope de gasto**, ahora que el proyecto está en Blaze: una alerta de presupuesto en la cuenta de facturación (la crea Agus; se propuso USD 5) y, para la tienda, `maxInstances` en un `apphosting.yaml` (hoy no hay: vale el máximo por defecto). Costos de App Hosting en el [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md) | Agus crea la alerta y decide el máximo de instancias |
 | 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
-| 2026-12-11 | La ubicación de Firestore — TODO(dato), no se cambia después. Conviene `us-east4`, la misma región de App Hosting, o cada lectura cruza de región ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): verificar en la documentación que Firestore la ofrezca | antes de crear la base, en la tarea de reglas del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) |
+| 2026-12-11 | La ubicación de Firestore — TODO(dato), no se cambia después. ⚠️ **Hasta elegirla, no correr `firebase deploy --only firestore` ni un `firebase deploy` a secas:** crean la base solos en `nam5` ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)). Conviene `us-east4`, la misma región de App Hosting, o cada lectura cruza de región ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): verificar en la documentación que Firestore la ofrezca | antes de crear la base, en la tarea de reglas del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) |
 | 2026-12-11 | Al entrar directo a `/tienda` en producción (la base vieja), la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor. La `/tienda` nueva no se miró en producción | Agus lo mira en su teléfono, ya con la `/tienda` nueva desplegada; si molesta, se mide |
 | 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
@@ -87,7 +88,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | Desde | Pieza | Entra cuando |
 |---|---|---|
 | 2026-12-09 | `revisor-de-riesgo` + Workflow D ([ADR 004](architecture/decisions/004-contrato-de-cobros.md)) | arranca la primera tarea de checkout o de confirmación de transferencias |
-| 2026-12-09 | `auditor-produccion` + `verificar_release.sh` + el orden de deploy ([workflows](workflows.md)). **El disparador se cumplió el 2026-12-11** (primer deploy de la tienda) y no entraron: ese deploy se verificó a mano | la próxima tarea que no sea de UI: se escriben antes del segundo deploy |
+| 2026-12-09 | `auditor-produccion` ([workflows](workflows.md)). `verificar_release.sh` y el orden de deploy entraron el 2026-12-12 con el CD ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)): falta decidir si el agente suma algo sobre el script | el script deja pasar algo roto, o el primer cobro sale a producción |
 | 2026-12-09 | `presupuesto`. **El disparador se cumplió el 2026-12-11** (Blaze); el número de App Hosting ya está en el [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md), falta el de Firestore | la tienda escribe su primera lectura de Firestore |
 | 2026-12-09 | `_verdad.md` generado. (El CI entró el 2026-12-09, sin desplegar: `probar_hooks.sh --estricto` ya está en su job `hooks`) | el primer CI corre con sus cuatro jobs en `success` (ver pendiente arriba), y se decide cómo se genera `_verdad.md` |
 | 2026-12-09 | `revisor-acoplamiento` | arranca la segunda feature |
@@ -103,6 +104,19 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### La tienda se publica sola: canal de prueba, y producción con aprobación (2026-12-12)
+
+**Qué cambió** (carril B; [ADR 019](architecture/decisions/019-cd-de-la-tienda.md)).
+- **Hay un canal de prueba:** `https://tienda-prueba--zuko-3d.us-east4.hosted.app`.
+- **Un push a `main` con el CI en verde sale solo ahí.** Producción queda esperando
+  que Agus la apruebe en GitHub; Claude no la aprueba nunca.
+- **Cada tienda dice qué commit es** en `/version.txt`; un push de documentación no
+  compila nada.
+- **Sin claves guardadas:** GitHub entra a Google Cloud con una identidad prestada.
+- Costo: dos compilaciones por cambio en vez de una; en Firestore, cero.
+
+**Cómo se verificó y qué no:** en el ADR.
 
 ### Dependabot y ZAP: las dependencias y la tienda andando (2026-12-12)
 
@@ -197,59 +211,5 @@ Las tres imágenes, `eager` y cargadas. Compu sin errores nuevos.
 
 **Qué sigue:** push y CI, y que Agus lo pruebe en su teléfono (pendiente
 arriba).
-
-### `/tienda` son estantes por colección, con un catálogo simulado (2026-12-11)
-
-**Qué cambió.** Agus pidió explorar `/tienda` sin catálogo real (todavía no
-tiene la impresora): se simuló uno y se armaron tres variantes (T1 vitrina, T2
-estantes, T3 feed) en un laboratorio sólo de `next dev`. Agus eligió **la T2,
-"casi por descarte": un punto de partida, no la versión final**; las otras dos
-se descartaron ([ADR 016](architecture/decisions/016-tienda-estantes.md), carril
-A; ahí están lo descartado y el costo).
-- **`/tienda` ya no es la base naranja.** Cada colección es un estante que se
-  desliza de costado, con la caja cerrada como panel protagonista (y su
-  secreta, con un easter egg), tickets de drop para las series y filtros. Las
-  piezas viven en `apps/tienda/components/tienda/`; la página, en
-  [`app/tienda/page.tsx`](../../apps/tienda/app/tienda/page.tsx).
-- **El catálogo es inventado** (`apps/tienda/lib/catalogo-simulado.ts`,
-  `TODO(dato): inventado`; sus precios y su stock **no** se copian acá). Lo
-  reemplaza el catálogo real de Firestore y entonces se borra.
-- **Sin carrito:** "Agregar" dice "Sin carrito todavía".
-- **El laboratorio se borró** (T1, T3, su índice y `_lab`); `app/exploracion/`
-  sólo guarda el juguete.
-- **Fotos:** las de Zúko son los renders de `@/marca`; las demás se cargan por
-  URL desde Wikimedia Commons, sin bajarlas ni commitearlas (repo público,
-  [ADR 007](architecture/decisions/007-repo-publico.md)).
-- **Desplegada el mismo día** (Agus: "ah y deploy, reescribí el chanel"), con
-  las fotos de Commons a la vista (pendiente arriba).
-- Costo en cuota de Firebase: cero (no lee ni escribe en Firestore).
-
-**Cómo se verificó (2026-12-11), en `next dev` local y el navegador
-integrado** (detalle en el ADR 016, "Cómo se verificó"):
-- Con el celular emulado a 375 × 812: título "Tienda · Zuco" y un `h1`; 6 colas
-  y la secreta; ninguna foto rota; sin desborde horizontal; consola sin errores.
-  Con toques reales, la secreta responde al 3º, 5º y 10º y reinicia al 11º, y
-  la cola corre el estante.
-- Control negativo: `/exploracion/tienda` da 404 y `/exploracion/juguete`, 200.
-- Quién abre qué (grep): la cadena de imports llega desde `app/tienda/page.tsx` a
-  cada pieza, y nada referencia el laboratorio borrado.
-- Antes de elegir, mirándolo aparecieron y se arreglaron dos cosas en las
-  variantes que se descartaron, y una revisión en frío (un subagente de sólo
-  lectura, contra `zuco-paginas` y sus excepciones) arregló, en las piezas que
-  sobrevivieron, un `TODO(dato)` visible, el botón de agregar (un timer sin
-  limpiar y ya no finge agregar) y la cola invisible sobre teal oscuro.
-- **CI** (corrida `48871574541` sobre `f819dc7`): los cinco jobs en `success`,
-  ninguno salteado ni cancelado; el build de la tienda compiló y listó `/tienda`.
-  `revisar_sonar.py --nuevo`: un ATENDER, pero en `scripts/revisar_sonar.py`, no
-  en este cambio (pendiente arriba).
-- **En producción** (después de `firebase deploy --only apphosting`): `/tienda`
-  da 200 con "Pocas piezas. Todas elegidas." y "Agregar la caja"; el texto de la
-  base vieja y uno inventado dan 0; `/exploracion/*` y una ruta inventada, 404.
-  Con un clic real en "Ver la tienda" de la home, en el navegador integrado:
-  `/tienda` nueva, 6 colas, 50 imágenes y ninguna rota, consola limpia.
-- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo.
-
-**Qué sigue:** que Agus decida lo de las fotos de Commons y mire las decisiones
-de marca abiertas (pendientes de arriba).
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

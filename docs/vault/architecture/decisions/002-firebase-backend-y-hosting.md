@@ -2,7 +2,10 @@
 
 - **Fecha:** 2026-12-09
 - **Estado:** aceptada · enmendada el 2026-12-11: el proyecto existe y las dos
-  verificaciones se cerraron (ver "Enmienda del 2026-12-11")
+  verificaciones se cerraron (ver "Enmienda del 2026-12-11") · desde el
+  2026-12-12 la tienda la publica el CD, con un segundo backend de prueba
+  ([ADR 019](019-cd-de-la-tienda.md)); lo de "se despliega desde la copia local"
+  queda como plan B
 - **Decide:** Agus
 
 ## Contexto

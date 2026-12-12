@@ -1,25 +1,48 @@
 {
-  "apphosting": {
-    "backendId": "tienda",
-    "rootDir": "apps/tienda",
-    "localBuild": false,
-    "ignore": [
-      "/*",
-      "!/apps",
-      "/apps/*",
-      "!/apps/tienda",
-      "node_modules",
-      ".git",
-      ".next",
-      ".env*",
-      "*.pem",
-      "*.key",
-      "*service-account*.json",
-      "*-firebase-adminsdk-*.json",
-      "firebase-debug.log",
-      "firebase-debug.*.log"
-    ]
-  },
+  "apphosting": [
+    {
+      "backendId": "tienda",
+      "rootDir": "apps/tienda",
+      "localBuild": false,
+      "ignore": [
+        "/*",
+        "!/apps",
+        "/apps/*",
+        "!/apps/tienda",
+        "node_modules",
+        ".git",
+        ".next",
+        ".env*",
+        "*.pem",
+        "*.key",
+        "*service-account*.json",
+        "*-firebase-adminsdk-*.json",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    },
+    {
+      "backendId": "tienda-prueba",
+      "rootDir": "apps/tienda",
+      "localBuild": false,
+      "ignore": [
+        "/*",
+        "!/apps",
+        "/apps/*",
+        "!/apps/tienda",
+        "node_modules",
+        ".git",
+        ".next",
+        ".env*",
+        "*.pem",
+        "*.key",
+        "*service-account*.json",
+        "*-firebase-adminsdk-*.json",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
