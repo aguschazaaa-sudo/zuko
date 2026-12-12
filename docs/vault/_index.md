@@ -126,11 +126,19 @@ recto, el horizontal da 0 (control negativo). Los imanes atraen desde los dos
 lados; soltar a 243 px de las dos tomas vecinas no atrae (control negativo).
 Las tres imágenes, `eager` y cargadas. Compu sin errores nuevos.
 `cazador-de-puertas`: limpio.
-- **No se verificó:** un dedo de verdad, Safari e iPhone, si se fue lo trabado,
-  el build (CI) y producción.
+- **En producción** (deploy de `0ac1dce`, y después de `6b26f04`): el primer
+  deploy dejó `/a-pedido` **sin scroll** (el pin con largo 0: con la página en
+  caché, el `load` llega antes de que React arme la cámara; en `next dev` no
+  pasa). Arreglado con un `ScrollTrigger.refresh()` después de armarla, y
+  publicado. Recargada desde la caché, el recorrido mide lo suyo sin ayuda, y
+  con toques sintéticos a 375 × 812 el gesto y los imanes dan igual que en dev
+  (con sus controles negativos). Una ruta inventada, 404. Detalle en la
+  enmienda.
+- **No se verificó:** un dedo de verdad, Safari e iPhone, si se fue lo trabado
+  y el CI (falta el push).
 
-**Qué sigue:** commit, CI, deploy y que Agus lo pruebe en su teléfono
-(pendiente arriba).
+**Qué sigue:** push y CI, y que Agus lo pruebe en su teléfono (pendiente
+arriba).
 
 ### `/tienda` son estantes por colección, con un catálogo simulado (2026-12-11)
 

@@ -265,3 +265,14 @@ no desliza un dedo de verdad):
   sensación), Safari e iPhone (el gesto de volver desde el borde no se puede
   bloquear del todo), si lo trabado se fue (sólo se ve en un teléfono), el build
   (CI) y producción.
+
+**En producción, el mismo día (deploy de `0ac1dce`): `/a-pedido` no se podía
+scrollear.** El pin quedaba con largo 0, en la compu y en el celular. Con la
+página en caché, el `load` llega a los 239 ms, antes de que React arme la
+cámara, y ScrollTrigger no volvía a medir. Al simular el `load` a mano, el
+recorrido volvía a medir 3994 px. En `next dev` no pasa (React arma todo dos
+veces). **Arreglo (`6b26f04`):** `useCamara` pide `ScrollTrigger.refresh()` en
+el cuadro siguiente a armar la cámara. No se sabe si el deploy anterior
+(`f819dc7`) ya lo tenía: el recorrido no cambió entre los dos, y nadie miró
+`/a-pedido` en producción después de ese deploy. **Lección:** un recorrido
+con pin se verifica en producción, no sólo en `next dev`.
