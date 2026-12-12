@@ -259,5 +259,14 @@ App Hosting. RAM de esta máquina: nada nuevo.
   defectos y dos dudas, todos arreglados. Los que más pesaban: el foco no se veía sobre
   el teal oscuro, las piezas de la vidriera desaparecían un instante al sacar el mouse,
   los carteles parpadeaban y, con el teclado, la card saltaba en vez de girar.
-- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo, el CI
-  (build, tipos, lint) ni producción.
+- **CI** (corrida `48915654410` sobre `7b488e5`): los cinco jobs en `success`.
+  `revisar_sonar.py --nuevo`: un MIRAR de estilo en `Calibre.tsx` (`parseFloat`), que no
+  se publica: se arregla si el calibre se elige.
+- **En producción** (`firebase deploy --only apphosting` desde `7b488e5`; antes, nada
+  más de `apps/tienda` sin desplegar): `/tienda` trae "Es para la tuya" y "Sueltas no
+  se venden" (antes del deploy, 0); el cierre viejo, los filtros y un texto inventado
+  dan 0. `/exploracion/*` y una ruta inventada, 404. Renderizada a 375 × 812: 37
+  imágenes y ninguna rota, sin desborde, consola limpia, el nombre del ticket en tinta,
+  la card se da vuelta, y con la rueda sobre una fila (Lenis apagado) la página baja
+  (1840 → 2140).
+- **No se verificó:** un teléfono real, Safari ni "reducir movimiento" en vivo.

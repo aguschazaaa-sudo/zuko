@@ -65,3 +65,9 @@ la tienda de estantes. Antes se comprobó que no había nada más de `apps/tiend
 sin desplegar (`git diff --stat cd202f0 HEAD -- apps/tienda` daba vacío) y que
 `apps/tienda` no tenía cambios sin commitear. Ninguna línea de arriba es de la
 tienda: no se movió ninguna.
+
+**2026-12-11, deploy de la tienda desde `7b488e5`** (App Hosting,
+[ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda): `/tienda` después
+de la primera devolución de Agus. Antes se comprobó que no había nada más de
+`apps/tienda` sin desplegar (`git diff --stat 6b26f04 HEAD~1 -- apps/tienda` daba
+vacío) ni sin commitear. Ninguna línea de arriba es de la tienda: no se movió ninguna.

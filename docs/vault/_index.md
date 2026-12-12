@@ -118,10 +118,11 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 - Costo en cuota de Firebase: cero.
 
 **Cómo se verificó:** en `next dev` y el navegador integrado, a 360, 375, 665 y 1440
-px, con control negativo para el scroll (detalle en la enmienda). **No se verificó:**
-un dedo de verdad, Safari, "reducir movimiento" en vivo, el CI ni producción.
+px, con control negativo para el scroll. **Desplegada el mismo día** desde `7b488e5`,
+con el CI en verde, y mirada en producción a 375 px (detalle en la enmienda). **No se
+verificó:** un dedo de verdad, Safari ni "reducir movimiento" en vivo.
 
-**Qué sigue:** push y CI, deploy, y que Agus la recorra en su teléfono.
+**Qué sigue:** que Agus la recorra en su teléfono y elija entre las propuestas.
 
 ### `/a-pedido`: deslizar hacia donde va la cámara, e imanes en cada toma (2026-12-11)
 
