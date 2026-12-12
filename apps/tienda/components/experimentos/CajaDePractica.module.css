@@ -1,0 +1,143 @@
+/* La caja de práctica: la tapa (naranja sombra, texto blanco cálido 4,58:1 y en grande)
+   es un SVG con una máscara; cada mordisco le saca un pedazo de verdad y deja ver lo de
+   abajo. Al séptimo, lo que queda se cae. */
+.practica {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+
+@media (min-width: 760px) {
+  .practica {
+    grid-template-columns: 340px 1fr;
+    gap: 48px;
+  }
+}
+
+.caja {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  border-radius: 28px;
+  background: var(--blanco);
+  box-shadow: 0 14px 24px rgba(90, 46, 14, 0.2);
+}
+
+.adentro {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-items: center;
+}
+
+.figura {
+  width: 100%;
+  height: auto;
+}
+
+.silueta {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--tinta);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.tapa {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.4s var(--rebote);
+}
+
+.tapa svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tapa:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+.carton {
+  fill: var(--naranja-sombra);
+}
+
+.letra {
+  fill: var(--blanco);
+  font: 400 46px var(--font-titulo);
+}
+
+.chica {
+  fill: var(--blanco);
+  font: 700 19px var(--font-texto);
+}
+
+.diente {
+  animation: muerde 0.3s var(--rebote) both;
+}
+
+@keyframes muerde {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+.comida {
+  visibility: hidden;
+  animation: cae 0.6s ease-in both;
+}
+
+@keyframes cae {
+  from { visibility: visible; transform: translateY(0) rotate(0deg); opacity: 1; }
+  to { visibility: hidden; transform: translateY(120px) rotate(14deg); opacity: 0; }
+}
+
+.salio {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1;
+}
+
+.nota {
+  margin: 10px 0 0;
+}
+
+.otra {
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--crema);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.35s var(--rebote);
+}
+
+.otra:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  animation: respira 1.6s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .tapa:hover:not(:disabled) {
+    animation: respira 1.6s ease-in-out infinite;
+  }
+
+  .otra:hover {
+    animation: respira 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes respira {
+  0%, 100% { transform: translateY(-2px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}

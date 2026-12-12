@@ -34,7 +34,7 @@ export type Producto = {
   foto: string | StaticImageData;
   /** Otras vistas para la ficha (sólo las propias tienen). */
   otras?: StaticImageData[];
-  /** Fondo de la card: el color de la pose. */
+  /** Fondo de la card: el color de la pose. Distinto del de la franja de su estante (components/tienda/datos.ts), o se funden. */
   color: ColorPose;
   disponibilidad: Disponibilidad;
   medida: string;
@@ -143,7 +143,7 @@ export const productos: Producto[] = [
   {
     id: 'elefante', nombre: 'Elefante', coleccion: 'bichos', precio: 17900,
     foto: thumb('a/ab', 'Impression_3D_d%27un_elephant_%281%29.JPG'),
-    color: 'teal', disponibilidad: { tipo: 'stock', quedan: 3 }, medida: '11 cm', material: 'PLA',
+    color: 'marron-claro', disponibilidad: { tipo: 'stock', quedan: 3 }, medida: '11 cm', material: 'PLA',
   },
   {
     id: 'lagarto', nombre: 'Lagarto flexi', coleccion: 'bichos', precio: 11900,
@@ -156,7 +156,7 @@ export const productos: Producto[] = [
   {
     id: 'museo-1', nombre: 'Escriba sentado', coleccion: 'museo', precio: 19900,
     foto: commons('9/98/3D_Printed_Ancient_Egyptian_Figurine_1.png'),
-    color: 'amarillo', disponibilidad: { tipo: 'limitada', de: 30, quedan: 7 }, medida: '10 cm', material: 'PLA piedra',
+    color: 'naranja', disponibilidad: { tipo: 'limitada', de: 30, quedan: 7 }, medida: '10 cm', material: 'PLA piedra',
     nota: 'Treinta y nunca más. Cuando se terminan, se terminan.', elegido: true,
   },
   {
@@ -179,7 +179,7 @@ export const productos: Producto[] = [
   {
     id: 'florero-naranja', nombre: 'Florero naranja', coleccion: 'casa', precio: 14900,
     foto: thumb('2/2c', 'Orange_3D-printed_vase_with_wilted_flower.jpg'),
-    color: 'marron-claro', disponibilidad: { tipo: 'stock', quedan: 2 }, medida: '15 cm', material: 'PETG',
+    color: 'amarillo', disponibilidad: { tipo: 'stock', quedan: 2 }, medida: '15 cm', material: 'PETG',
     nota: 'La flor no viene. La flor se murió.',
   },
 
@@ -213,12 +213,14 @@ export const coleccionDe = (id: IdColeccion) => colecciones.find((c) => c.id ===
 export const productosDe = (id: IdColeccion) => productos.filter((p) => p.coleccion === id);
 
 const pesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
-export const formatearPrecio = (n: number) => pesos.format(n);
+/** "$14.900", sin el espacio que mete es-AR (zuco-refinar, "Terminación"). */
+export const formatearPrecio = (n: number) => pesos.format(n).replace(/\s/g, '');
 
 /** Cómo se dice la disponibilidad, en una línea. */
 export function decirDisponibilidad(d: Disponibilidad): string {
   switch (d.tipo) {
     case 'stock':
+      if (d.quedan === 1) return '¡Queda 1!';
       return d.quedan <= 2 ? `¡Quedan ${d.quedan}!` : `Quedan ${d.quedan}`;
     case 'a-pedido':
       return `Se imprime en ${d.dias} días`;

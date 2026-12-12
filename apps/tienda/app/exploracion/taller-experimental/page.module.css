@@ -1,0 +1,29 @@
+/* El taller experimental: una franja por propuesta. Sólo en next dev. */
+.propuesta {
+  padding: clamp(48px, 7vw, 96px) 0;
+  overflow-x: clip;
+}
+
+.amarillo { background: var(--amarillo); }
+.crema { background: var(--crema); }
+.teal { background: var(--teal); color: var(--teal-oscuro); }
+
+.contenido {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  line-height: 0.92;
+}
+
+.texto {
+  max-width: 56ch;
+  margin: 14px 0 32px;
+  font-size: 1.1rem;
+}

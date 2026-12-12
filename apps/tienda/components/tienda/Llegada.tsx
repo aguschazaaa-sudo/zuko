@@ -1,20 +1,19 @@
-import Image from 'next/image';
-import Marca from '@/components/compartido/Marca';
 import BotonHuella from '@/components/compartido/BotonHuella';
-import { poseSegun, stickers } from '@/marca';
-import { coleccionDe, formatearPrecio, productos } from '@/lib/catalogo-simulado';
-import { estantes } from './datos';
+import Marca from '@/components/compartido/Marca';
+import { coleccionDe, formatearPrecio } from '@/lib/catalogo-simulado';
+import Vidriera from './Vidriera';
+import { estantes, piezasSueltas } from './datos';
 import styles from './Llegada.module.css';
 
-// Primera pantalla de /tienda: entra en 100vh a 375 y a 1440 px, con la acción
-// principal a la vista ("Abrí la caja", que baja hasta la caja cerrada).
-// Zúko saluda (= bienvenida) parado sobre la tabla de un estante: el recurso
-// grande de la sección, anclado. La huella del botón (= avanzar) es la mediana.
-// El catálogo chico se dice de frente y como elección, no como falta.
+// Primera pantalla de /tienda: la acción principal a la vista ("Abrí la caja", que baja
+// hasta la caja cerrada) y la vidriera con piezas de verdad. A propósito NO ocupa toda
+// la pantalla: abajo asoman los carteles y la franja de la caja, para que se vea que
+// la página sigue (antes terminaba justo en el borde y parecía que no había más).
+// Zúko es el recurso grande de la sección; la huella del botón (= avanzar), el mediano.
 export default function Llegada() {
   const caja = coleccionDe('zuko-serie-1').caja!;
   return (
-    <header className={styles.llegada}>
+    <header id="arriba" tabIndex={-1} className={styles.llegada}>
       <Marca color="marron" comoTitulo={false} className={styles.marca} />
 
       <div className={styles.cuerpo}>
@@ -22,27 +21,18 @@ export default function Llegada() {
           {/* TODO(dato): inventado — título y bajada. */}
           <h1 className={styles.titulo}>Pocas piezas. Todas elegidas.</h1>
           <p className={styles.bajada}>
-            {productos.length} piezas en {estantes.length} estantes, impresas de a una. Deslizá cada estante de costado
-            o, si no sabés cuál, abrí la caja y que te toque.
+            Una caja que no dice qué trae y {piezasSueltas} piezas en {estantes.length} estantes. Ahí tocá
+            cualquiera y se da vuelta.
           </p>
           <div className={styles.acciones}>
             <BotonHuella href="#caja">Abrí la caja · {formatearPrecio(caja.precio)}</BotonHuella>
-            <a href="#estantes" className={styles.secundario}>
-              Recorrer los estantes
+            <a href="#bichos" className={styles.secundario}>
+              Ver los estantes
             </a>
           </div>
         </div>
 
-        <div className={styles.escena}>
-          <Image
-            src={stickers.color[poseSegun.bienvenida]}
-            alt="Zúko, el castor de Zuco, saluda"
-            className={styles.zuko}
-            sizes="(max-width: 900px) 50vw, 440px"
-            loading="eager"
-          />
-          <span className={styles.tabla} aria-hidden />
-        </div>
+        <Vidriera />
       </div>
     </header>
   );

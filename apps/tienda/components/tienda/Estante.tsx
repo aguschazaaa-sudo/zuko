@@ -21,6 +21,7 @@ export default function Estante({
   titulo,
   bajada,
   banda,
+  lado,
   cantidad,
   children,
 }: {
@@ -28,6 +29,8 @@ export default function Estante({
   titulo: string;
   bajada: string;
   banda: Banda;
+  /** En la compu, de qué lado va el título. */
+  lado: 'izquierda' | 'derecha';
   cantidad: number;
   children: ReactNode;
 }) {
@@ -79,20 +82,27 @@ export default function Estante({
   const titular = banda === 'naranja' ? `${styles.titulo} ${styles.veta}` : styles.titulo;
 
   return (
-    <section id={ancla} className={`${styles.estante} ${styles[banda]}`} aria-labelledby={`${ancla}-titulo`}>
-      <header className={styles.cabeza}>
-        <h2 id={`${ancla}-titulo`} className={titular}>
-          {titulo}
-        </h2>
-        <p className={styles.bajada}>{bajada}</p>
-        <span className={styles.cuenta}>{cantidad === 1 ? '1 pieza' : `${cantidad} piezas`}</span>
-      </header>
+    <section
+      id={ancla}
+      tabIndex={-1}
+      className={[styles.estante, styles[banda], lado === 'derecha' ? styles.derecha : ''].filter(Boolean).join(' ')}
+      aria-labelledby={`${ancla}-titulo`}
+    >
+      <div className={styles.cuerpo}>
+        <header className={styles.cabeza}>
+          <h2 id={`${ancla}-titulo`} className={titular}>
+            {titulo}
+          </h2>
+          <p className={styles.bajada}>{bajada}</p>
+        </header>
 
-      {/* Un gesto de costado (trackpad, shift+rueda) mueve la fila de forma nativa;
-          uno vertical sigue bajando la página con Lenis. */}
-      <ul ref={fila} className={styles.fila} data-lenis-prevent-horizontal>
-        {children}
-      </ul>
+        {/* Un gesto de costado (trackpad, shift+rueda) mueve la fila de forma nativa;
+            uno vertical baja la página, también con el dedo sobre la fila (ver el
+            overscroll-behavior en Estante.module.css). */}
+        <ul ref={fila} className={styles.fila} data-lenis-prevent-horizontal>
+          {children}
+        </ul>
+      </div>
 
       <div className={styles.tabla}>
         {desborda && (

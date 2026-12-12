@@ -1,0 +1,176 @@
+/* El calibre. Todo se ubica en % de la regla (24 cm), así la pieza, la mordaza y el
+   pulgar del control coinciden en cualquier ancho. */
+.calibre {
+  --pulgar: 44px;
+  max-width: 820px;
+}
+
+.banco {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(220px, 46vw, 400px);
+  /* Medio pulgar de cada lado: es lo que el navegador le descuenta al control. */
+  margin: 0 calc(var(--pulgar) / 2);
+}
+
+.fija,
+.movil {
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 100%;
+  background: var(--tinta);
+}
+
+.fija {
+  right: 100%;
+  border-radius: 10px 0 0 0;
+}
+
+.movil {
+  border-radius: 0 10px 0 0;
+  transition: left 0.15s ease-out;
+}
+
+.lectura {
+  position: absolute;
+  left: 100%;
+  top: 12px;
+  padding: 6px 12px;
+  border-radius: 0 999px 999px 0;
+  background: var(--tinta);
+  color: var(--blanco);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pieza {
+  display: grid;
+  aspect-ratio: 1;
+  max-height: 100%;
+  padding: clamp(4px, 1vw, 10px);
+  border-radius: 14px 14px 0 0;
+  transition: width 0.45s var(--rebote);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 8px;
+  animation: entra 0.4s var(--rebote) both;
+}
+
+@keyframes entra {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+.regla {
+  position: relative;
+  height: 76px;
+  border-radius: 0 0 14px 14px;
+  background: var(--blanco);
+  box-shadow: 0 10px 18px rgba(90, 46, 14, 0.16);
+}
+
+.marcas {
+  position: absolute;
+  inset: 0 calc(var(--pulgar) / 2) auto;
+  height: 30px;
+}
+
+.marcas span {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  padding-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.marcas span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 9px;
+  translate: -50% 0;
+  background: var(--tinta);
+}
+
+.control {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.control::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--pulgar);
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: repeating-linear-gradient(90deg, var(--naranja-sombra) 0 5px, var(--tinta) 5px 7px);
+}
+
+.control::-moz-range-thumb {
+  width: var(--pulgar);
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: repeating-linear-gradient(90deg, var(--naranja-sombra) 0 5px, var(--tinta) 5px 7px);
+}
+
+.control:active {
+  cursor: grabbing;
+}
+
+.control:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+.dice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 5em;
+  margin: 20px 0 0;
+}
+
+.dice strong {
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .calibre {
+    --pulgar: 36px;
+  }
+
+  .marcas span:nth-child(even) {
+    font-size: 0;
+  }
+
+  /* En el celular no hay lugar afuera: la lectura va adentro. */
+  .lectura {
+    left: auto;
+    right: 100%;
+    border-radius: 999px 0 0 999px;
+  }
+}

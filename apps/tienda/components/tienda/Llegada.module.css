@@ -1,17 +1,17 @@
-/* Llegada de /tienda.Trabajo del visitante: comprar (la caja, o una pieza de un estante).
+/* Llegada de /tienda. Trabajo del visitante: comprar (la caja, o una pieza de un estante).
    - Franja amarilla (fondo de apoyo); Zúko sticker "color" va bien sobre amarillo
      (marca/LEEME). Texto tinta.
-   - Todo entra en 100svh: Zúko crece con el alto disponible, no con el ancho.
-   - Zúko saluda parado sobre la tabla del estante (la misma línea que usan los
-     estantes de abajo): anclado, no de adorno.
-   - Entrada única al cargar: el texto sube y Zúko salta con rebote. Hover del
-     secundario: sube y respira en loop. "Reducir movimiento" apaga todo (globals). */
+   - Mide la pantalla menos `--asoma`: lo que queda a la vista son los carteles
+     colgando sobre la franja naranja de la caja.
+   - La vidriera (Vidriera.module.css) llena todo el hueco que deja el texto.
+   - Entrada única al cargar. "Reducir movimiento" apaga todo (globals). */
 .llegada {
+  --asoma: clamp(96px, 14svh, 132px);
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(10px, 2.4vh, 28px) max(20px, calc((100vw - 1200px) / 2)) 0;
+  min-height: calc(100vh - 110px);
+  min-height: calc(100svh - var(--asoma));
+  padding: clamp(8px, 2svh, 28px) max(20px, calc((100vw - 1200px) / 2)) 0;
   background: var(--amarillo);
   overflow: hidden;
 }
@@ -27,29 +27,29 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2.4vh, 28px);
-  padding-top: clamp(8px, 2vh, 24px);
+  gap: clamp(16px, 2.6svh, 32px);
+  padding-top: clamp(4px, 1.4svh, 24px);
 }
 
 .texto {
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 2vh, 20px);
+  gap: clamp(10px, 1.8svh, 20px);
   animation: sube 0.7s var(--rebote) both;
 }
 
 .titulo {
   margin: 0;
-  max-width: 11ch;
+  max-width: 13ch;
   font-family: var(--font-titulo);
   font-weight: 400;
-  font-size: clamp(2.4rem, min(9vw, 9svh), 5.6rem);
+  font-size: clamp(2.2rem, min(10vw, 8svh), 5.4rem);
   line-height: 0.9;
 }
 
 .bajada {
   margin: 0;
-  max-width: 40ch;
+  max-width: 44ch;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
   line-height: 1.4;
 }
@@ -58,10 +58,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 22px;
+  gap: 4px 22px;
 }
 
 .secundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--tinta);
   font-weight: 700;
   text-underline-offset: 4px;
@@ -88,35 +91,6 @@
   50% { transform: translateY(1px); }
 }
 
-.escena {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 0;
-  padding-bottom: 14px;
-}
-
-.zuko {
-  width: auto;
-  height: clamp(150px, 30svh, 300px);
-  max-width: 80vw;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 14px rgba(90, 46, 14, 0.22));
-  animation: salta 0.9s var(--rebote) 0.2s both;
-}
-
-/* La tabla del estante, a sangre: la misma línea plana de los estantes. */
-.tabla {
-  position: absolute;
-  left: -50vw;
-  right: -50vw;
-  bottom: 0;
-  height: 14px;
-  background: rgba(90, 46, 14, 0.22);
-}
-
 @media (min-width: 900px) {
   .cuerpo {
     flex-direction: row;
@@ -124,27 +98,20 @@
   }
 
   .texto {
-    flex: 1.1;
+    flex: 0 1 44%;
     justify-content: center;
     padding-bottom: 6vh;
   }
 
-  .escena {
-    flex: 0.9;
-  }
-
-  .zuko {
-    height: clamp(260px, 62svh, 560px);
-    max-width: 100%;
+  .titulo {
+    max-width: 8ch;
+    font-size: clamp(3.4rem, min(6.6vw, 13svh), 6.4rem);
+    /* Con 0,9 la "p" de un renglón pisa la "T" del siguiente. */
+    line-height: 1;
   }
 }
 
 @keyframes sube {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes salta {
-  from { opacity: 0; transform: translateY(40px) scale(0.9); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }

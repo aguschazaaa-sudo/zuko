@@ -61,7 +61,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
 | 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
 | 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
-| 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/juguete` y, con él, `app/exploracion/` entera: desde el 2026-12-11 el laboratorio de la tienda ya no existe ([ADR 016](architecture/decisions/016-tienda-estantes.md)) y el juguete es lo único que queda ahí | Agus elige el lugar |
+| 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/juguete` y, con él, `app/exploracion/` entera: desde el 2026-12-11 el laboratorio de la tienda ya no existe ([ADR 016](architecture/decisions/016-tienda-estantes.md)) y ahí quedan el juguete y el taller experimental (abajo) | Agus elige el lugar |
 | 2026-12-10 | **Refinar el contenido inventado del recorrido** de `/a-pedido` ([ADR 012](architecture/decisions/012-recorrido-del-taller.md), "Abierto"): ejemplos de impresos, sitios y licencias de archivos, boceto, precio y aprobación antes de imprimir, materiales, tamaño, colores, plazos, canal de respuesta y envío de encargos. Todo marcado `TODO(dato): inventado`; `grep -rn "TODO(dato): inventado" apps/tienda/components` lo lista | Agus lo revisa en la página |
 | 2026-12-10 | Decisiones de marca del recorrido (ADR 012, "Abierto"): cuántos recursos del castor van en la llegada y en el cierre, si la huella va en los botones de navegar, la pose de Zúko escondido bajo la hoja, y si en el celular se muestran la hoja vieja y las migas (hoy no: esos dos juegos no existen ahí) | Agus lo decide mirándolo |
 | 2026-12-11 | Lo abierto del [ADR 013](architecture/decisions/013-recorrido-adaptativo.md): la llegada del celular y la tablet parada sin "La tienda" (sólo queda en el cierre), y el largo del recorrido vertical (10,65 pantallas; se acorta en `components/recorrido/tomas.ts`) | Agus lo recorre en su teléfono |
@@ -71,8 +71,10 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | **El formulario de pedido.** En `/a-pedido`, "Pedir un diseño" (en la hoja de la llegada y en el cierre del recorrido) no navega (`TODO(ruta)` en `components/taller/HojaBoceto.tsx` y `components/recorrido/estaciones/PediTuDiseno.tsx`). Es carril A: alguien va a poder mandar un encargo | arranca la tarea del formulario |
 | 2026-12-11 | **Las fotos de Wikimedia Commons están publicadas** en `/tienda` (desplegada a pedido de Agus el 2026-12-11; [ADR 016](architecture/decisions/016-tienda-estantes.md), "Abierto"). Son de terceros, con licencias sin revisar (Commons pide atribución en muchas), y Agus las había pedido para pruebas internas. O se quedan hasta las fotos reales, o se revisan sus licencias, o mientras tanto se usan sólo los renders de Zúko | Agus decide |
 | 2026-12-11 | `scripts/revisar_sonar.py` (línea 165): SonarQube marca en ATENDER (`pythonsecurity:S6350`) que la revisión que devuelve la API de Sonar se le pasa a `git` sin validar: si empezara con `--`, git la tomaría como opción. Arreglo chico: aceptar sólo un hash hexadecimal antes de llamar a `git`. Carril E | una sesión de mantenimiento lo toma |
-| 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"), las cuatro que quedan para T2 (las otras de la revisión en frío se fueron con las variantes descartadas): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) Zúko contento "asomando" sobre la card del cierre (no es el asomado roto, conviene mirarlo); (d) en la compu un estante de 2 piezas queda medio vacío. Más **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla (antes la base era naranja y la entrada era un solo movimiento). Lo que se elija puede pedir una excepción en [`zuco-excepciones.md`](../../.claude/skills/zuco-excepciones.md) (la escribe Agus) | Agus recorre `/tienda` en su teléfono (o en `next dev`) y decide |
-| 2026-12-11 | **El carrito.** "Agregar" en `/tienda` no agrega: dice "Sin carrito todavía" (`components/tienda/BotonMordida.tsx`). Es otra tarea, y al tocar el total y el stock es carril D | arranca la tarea del carrito o del checkout |
+| 2026-12-11 | **Decisiones de marca abiertas de `/tienda`** (ADR 016, "Abierto"): (a) la caja cerrada como panel protagonista contra la "card de caja sorpresa" de la lista negra; (b) texto blanco cálido sobre teal oscuro en la franja de series (la regla dice todo el texto en tinta); (c) **el decantado**: "Ver la tienda" cubre la pantalla de naranja y la llegada de `/tienda` es amarilla | Agus recorre `/tienda` en su teléfono y decide |
+| 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
+| 2026-12-11 | **Elegir entre las tres propuestas del taller experimental** (la caja de práctica, el calibre, la mezcladora: [ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda). La elegida se muda a `/tienda`; el resto se borra con `app/exploracion/taller-experimental` y `components/experimentos/` | Agus las prueba en `next dev` |
+| 2026-12-11 | **El carrito.** "Agregar" en `/tienda` no agrega: dice "Sin carrito todavía" (`components/tienda/BotonMordida.tsx`). El botón está en el dorso de cada card. Es otra tarea, y al tocar el total y el stock es carril D | arranca la tarea del carrito o del checkout |
 | 2026-12-11 | **El catálogo real reemplaza el simulado.** Se borra `apps/tienda/lib/catalogo-simulado.ts` (todo inventado: `TODO(dato)`), con las fotos de Commons que carga por URL (ninguna está en el repo). Si las fotos reales entran al repo, rehacer la cuenta de descarga del ADR 016 | hay catálogo real en Firestore ([ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)) y fotos reales |
 | 2026-12-10 | Las dos polaroids de la vitrina de la home promocionan productos y siguen siendo provisorias (TODO(dato)): que promocionen productos de `/tienda` que existan | hay catálogo real y Agus elige qué promocionar |
 | 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido` (también el vertical del ADR 013, 2026-12-11): medido en celular y tablet emulados, falta un teléfono y una tablet de verdad, y Safari | Agus lo mira en su teléfono |
@@ -99,6 +101,27 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### `/tienda`, la primera devolución de Agus (2026-12-11)
+
+**Qué cambió** (carril B; cada pedido y su causa, en la enmienda del
+[ADR 016](architecture/decisions/016-tienda-estantes.md)):
+- **La llegada** deja ver lo que sigue y es una vidriera con piezas, no Zúko solo.
+- **La navegación** son carteles colgados de la tabla; se fueron los filtros.
+- **Todos los productos se dan vuelta**; "Agregar" está en el dorso.
+- **La secreta es una card mordida** (se fueron los dientes).
+- **La Serie 1 se vende sólo en caja cerrada** (decisión de Agus).
+- **El final es un estante vacío** que lleva a `/a-pedido`.
+- **Dos arreglos:** con el dedo sobre una fila la página no bajaba (era una regla de
+  `lenis.css`), y los tickets de "De series" no se leían.
+- **Tres propuestas** en `/exploracion/taller-experimental` (sólo `next dev`).
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó:** en `next dev` y el navegador integrado, a 360, 375, 665 y 1440
+px, con control negativo para el scroll (detalle en la enmienda). **No se verificó:**
+un dedo de verdad, Safari, "reducir movimiento" en vivo, el CI ni producción.
+
+**Qué sigue:** push y CI, deploy, y que Agus la recorra en su teléfono.
 
 ### `/a-pedido`: deslizar hacia donde va la cámara, e imanes en cada toma (2026-12-11)
 
@@ -282,42 +305,5 @@ B; decisiones en la enmienda del
 **Qué sigue:** el tope de gasto (alerta de presupuesto y máximo de instancias),
 que Agus recorra la tienda publicada en su teléfono, y la ubicación de Firestore
 antes de crear la base.
-
-### `/a-pedido` se adapta a la forma de la pantalla (2026-12-11)
-
-**Qué cambió.** Agus: el recorrido "en PC está hermoso", en el celular "se
-siente como una adaptación", "no respira" y "todo el scroll se siente muy
-vertical"; pidió un canvas adaptativo de verdad, también para tablets
-([ADR 013](architecture/decisions/013-recorrido-adaptativo.md), carril C y
-después B).
-- **El formato lo elige la forma de la pantalla**, no el ancho: compu,
-  notebook y tablet acostada hacen el camino de siempre (sin cambios);
-  celular y tablet parada, uno propio, con la letra que crece con el ancho.
-- **Cada estación es un pedazo de mesa con varias tomas**, una idea por
-  pantalla. En vertical: la fila de cosas impresas se recorre de costado, el
-  camino se abre en dos hacia "Ya existe" y "Lo diseñamos", "Cómo pedir" va un
-  paso por toma hacia la izquierda y en "Aclaraciones" la cámara da un cuarto
-  de vuelta alrededor del plano.
-- La llegada en vertical va sin la etiqueta "La tienda" (queda en el cierre).
-- El celular girado ya no deja "Pedir un diseño" fuera de la vista.
-
-**Cómo se verificó (2026-12-11), en `next dev` local y el navegador
-integrado** (detalle en el ADR, "Cómo se verificó"):
-- **La compu, idéntica:** cámara, títulos y hojas que asoman en las 6 paradas,
-  y el largo de la página, contra una línea de base tomada antes de tocar
-  nada. Control negativo: un título corrido 1 px se detecta.
-- **Renderizado toma por toma** a 390 × 844, 375 × 812, 360 × 640 y 768 ×
-  1024; vistazo a 1024 × 768 y 844 × 390.
-- Teclado (Tab y Shift+Tab llevan la cámara a la Z y a "Ver la tienda"), 58,9
-  cuadros/s en el celular emulado, `cazador-de-puertas` limpio y revisión en
-  frío con las skills de Zuco (sus puntos menores, arreglados).
-- Arnés de hooks sin fallos, `verificar_marca`: 0 fallos, `auditar_arranque`:
-  0 fallos.
-- **No se verificó:** un teléfono y una tablet de verdad, Safari, "reducir
-  movimiento" en vivo, el build (lo hace el CI) y nada desplegado (no hay
-  proyecto de Firebase).
-
-**Qué sigue:** que Agus lo recorra en su teléfono y decida lo abierto del ADR
-013 (pendientes arriba).
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

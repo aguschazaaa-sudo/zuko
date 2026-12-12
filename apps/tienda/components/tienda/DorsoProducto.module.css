@@ -1,0 +1,89 @@
+/* El dorso de una card (DorsoProducto.tsx): blanco cálido, texto tinta, los datos
+   arriba y la compra abajo, siempre a la misma altura. */
+.dorso {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--blanco);
+  box-shadow: 0 10px 18px rgba(90, 46, 14, 0.16);
+  gap: 10px;
+  padding: 18px;
+}
+
+/* Lugar para la flecha de dar vuelta. */
+.nombre {
+  margin: 0;
+  min-height: 34px;
+  padding-right: 40px;
+  font-family: var(--font-titulo);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ficha {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.ficha div {
+  display: flex;
+  gap: 6px;
+}
+
+.ficha dt {
+  flex: none;
+}
+
+.ficha dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.pie {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.estado {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--crema);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* naranja-sombra + blanco: 4,58:1 (zuco-excepciones). */
+.urgente {
+  background: var(--naranja-sombra);
+  color: var(--blanco);
+}
+
+.precio {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.agregar {
+  width: 100%;
+}
+
+.cerrada {
+  font-size: 0.9rem;
+  font-weight: 700;
+}

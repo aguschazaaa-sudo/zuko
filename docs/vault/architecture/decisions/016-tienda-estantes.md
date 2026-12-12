@@ -5,6 +5,8 @@
   2026-12-11 (commit `f819dc7`). Agus pidió el deploy ("ah y deploy, reescribí el
   chanel"), así que `/tienda` se publicó **con** las fotos de Wikimedia Commons:
   ver "Abierto".
+- **Enmendada** el 2026-12-11, el mismo día, con la primera devolución de Agus: al
+  final, "Enmienda". Donde se contradicen, vale la enmienda.
 - **Carril:** A (capacidad nueva: `/tienda` pasa de ser una base provisoria a una
   tienda navegable; [workflows](../../workflows.md)). **No toca cobros, precios,
   stock ni datos de quien compra:** los precios y el stock que se ven son
@@ -182,3 +184,80 @@ lo único nuevo de la tienda desde el deploy anterior era este cambio):
 - **No se verificó:** build, lint ni tipos en CI con este código (se pushearon
   junto con el deploy), un teléfono real, Safari, "reducir movimiento" en vivo y
   el decantado de la home mirado a mitad de camino.
+
+## Enmienda (2026-12-11): la primera devolución de Agus
+
+**Carril B** (se publica, sin capacidad nueva; no toca cobros, precios reales ni
+stock). Decide Agus; el diseño lo propone Claude.
+
+| Lo que dijo Agus | Qué era | Qué se hizo |
+|---|---|---|
+| "El hero no parece que fuera una página scrolleable, el contenido es pobre" | Medía la pantalla justa, con Zúko solo en un vacío amarillo | Mide la pantalla **menos una franja**: abajo asoman los carteles y la sección que sigue. El vacío es una **vidriera** (`Vidriera`) de dos tablas con una pieza de cada estante, que se mide contra el hueco que queda |
+| "Esa sección de navegación es el producto más feo concebido por la historia del UX" | Una barra de filtros que se cortaba | **Carteles colgados** de la tabla donde está parado Zúko (`Carteles`): quedan pegados arriba, el del estante actual cuelga más. Entran los seis en 360 px. **Ya no hay filtros**: con un catálogo de este tamaño sirve más saltar que filtrar |
+| "Los dientes acá como que no funcionan, prefiero que haya alguna card mordida" | Los dientes, sueltos en la esquina de la secreta | La secreta es una **card mordida**, y cada toque le saca otro pedazo (`Secreta`, `Mordisco`) |
+| "Si voy a vender a caja cerrada, ¿por qué vendería a caja abierta?" | Un estante con las cuatro poses sueltas, al mismo precio | **La Serie 1 se vende sólo en caja cerrada.** Se fue el estante |
+| "En mobile no se puede scrollear para abajo si estoy sobre un scrolleable horizontal" | `lenis.css` pone `overscroll-behavior: contain` **en los dos ejes** a lo que lleva `data-lenis-prevent-horizontal`: la fila se quedaba con el gesto vertical | `contain auto` en `Estante.module.css`, con más especificidad que `lenis.css` |
+| "Me gustaría que los productos estén sobre cards flipables" | Una cara con todo | `Volteable`: cards, tickets y poses de la caja se dan vuelta. Adelante, foto y precio; atrás, los datos y "Agregar" |
+| "De series tiene un problema de visualización en el texto" | Dos: el ticket heredaba texto blanco cálido sobre blanco cálido, y la foto se salía y pisaba el nombre | Color explícito y alto de fila definido en `TicketDrop.module.css` |
+| "El footer no me gustó nada, parece lejos de su contexto y confunde" | Una card que volvía a vender la caja, seis secciones después | **El último estante está vacío** (`UltimoEstante`): lugares punteados, Zúko sentado y la puerta a `/a-pedido`; debajo, lo mínimo de un pie de página |
+
+En la compu, además, el título va al costado de la fila y alterna de lado: cierra el
+punto 4 de "Abierto" (los estantes de dos piezas quedaban medio vacíos).
+
+**NO REVERTIR: el `overscroll-behavior` de la fila.** Sin esa línea, en el celular la
+página se traba cada vez que el dedo cae sobre un estante, y en la compu no se nota
+(la rueda la maneja Lenis). Vale para cualquier fila nueva que lleve ese atributo.
+
+**Choca con la lista negra de `zuco-paginas`, por pedido de Agus:** "card con mordida"
+y "mordida sólo en el botón de agregar". La excepción la escribe Agus en
+`zuco-excepciones.md` (pendiente en el índice).
+
+### Lo que se descartó
+
+| Alternativa | Por qué no |
+|---|---|
+| Arreglar la barra de filtros (que entre, que no se corte) | Seguía siendo una barra de pastillas para un catálogo que se recorre en un minuto |
+| Dar vuelta la card sólo en el celular, como dice la receta | Agus pidió las cards flipables sin distinguir; con el mouse, la card se asoma y avisa |
+| Que la card se dé vuelta sola con el mouse encima | Se da vuelta justo cuando vas a tocar, y en el celular no existe |
+| Cerrar con otra compra (la caja u otra pieza) | Es lo que confundía: al final llega quien no encontró lo suyo |
+
+### Propuestas del "taller experimental"
+
+Agus pidió propuestas extra "desde un punto taller experimental". Son tres, para
+tocar, en `/exploracion/taller-experimental` (sólo `next dev`; 404 en producción).
+**Ninguna está en la tienda**: Agus elige, la elegida se muda y el resto se borra.
+
+1. **La caja de práctica:** se abre a mordiscos, con la misma chance simulada que la
+   caja. Iría en la sección de la caja.
+2. **El calibre:** buscar por tamaño; corrés la mordaza y aparece la pieza que entra.
+   Iría entre dos estantes.
+3. **La mezcladora de encargos:** tres rodillos arman un encargo absurdo y termina en
+   "Pedir un diseño". Iría en el último estante.
+
+### Costo
+
+Cuota de Firebase: **cero** (sigue sin leer ni escribir). Una descarga más: la
+vidriera pide cinco fotos de Commons apenas se abre la página; salen de Wikimedia, no de
+App Hosting. RAM de esta máquina: nada nuevo.
+
+### Cómo se verificó (2026-12-11, `next dev` y el navegador integrado)
+
+- **El scroll sobre la fila**, con Lenis apagado a propósito para medir al navegador
+  solo: con la regla vieja, tres pasos de rueda sobre "Bichos" dejan la página donde
+  estaba (1895 → 1895, control negativo); con la nueva, baja (1895 → 2195). La regla
+  es la misma para el dedo, pero **no se probó con un dedo**.
+- **Renderizado** a 360 × 740, 375 × 812, 665 × 905 (la ventana de las capturas de
+  Agus) y 1440 × 900: sin desborde, ninguna imagen rota (37), y los seis carteles
+  entre 12 y 348 px en 360.
+- **Teclado:** Enter da vuelta la card, el foco pasa al dorso y la cara escondida
+  queda `inert`.
+- **Las tres propuestas**, tocadas: la caja se abre al séptimo mordisco, el calibre
+  frena en la pieza más grande, la mezcladora cambia los tres. Consola sin errores.
+- `probar_hooks.sh` y `verificar_marca.sh`: 0 fallos. `cazador-de-puertas`: ninguna
+  pieza sin puerta; los restos que marcó (props, una clase, comentarios) se limpiaron.
+- **Revisión en frío** (un subagente de sólo lectura, con las skills de Zuco): once
+  defectos y dos dudas, todos arreglados. Los que más pesaban: el foco no se veía sobre
+  el teal oscuro, las piezas de la vidriera desaparecían un instante al sacar el mouse,
+  los carteles parpadeaban y, con el teclado, la card saltaba en vez de girar.
+- **No se verificó:** un teléfono real, Safari, "reducir movimiento" en vivo, el CI
+  (build, tipos, lint) ni producción.

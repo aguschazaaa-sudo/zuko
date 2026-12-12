@@ -1,13 +1,19 @@
 /* Ticket de drop, tal cual la receta: muescas con mask a la altura del troquel
    (62 %), troquel punteado, cabecera 10 px 800 con tracking (el único lugar donde
    se permite), y abajo el talón con nombre y precio. Hover: jiggle ±2,5° 0,6 s en
-   loop. La foto pasa por el mismo encuadre que las cards (copia cuadrada sobre
-   pared de color), así un drop y un estante se leen de la misma tienda.
-   Alto fijo: la muesca y el troquel tienen que caer en el mismo 62 %. */
+   loop. Las dos caras son el mismo ticket (Volteable las gira).
+   El color del texto va EXPLÍCITO: la franja de De series hereda blanco cálido y el
+   ticket también es blanco cálido, así que nombre y precio no se veían (Agus,
+   2026-12-11). Alto fijo: la muesca y el troquel tienen que caer en el mismo 62 %. */
+.lugar {
+  height: 430px;
+}
+
 .ticket {
   position: relative;
-  height: 430px;
+  height: 100%;
   background: var(--blanco);
+  color: var(--tinta);
   border-radius: 18px;
   -webkit-mask:
     radial-gradient(circle 14px at 0 62%, #0000 96%, #000) left / 51% 100% no-repeat,
@@ -19,7 +25,7 @@
 
 .cabecera {
   margin: 0;
-  padding: 14px 18px 0;
+  padding: 20px 18px 0;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -28,17 +34,20 @@
 /* La parte de arriba termina antes del troquel. */
 .pared {
   position: absolute;
-  top: 38px;
+  top: 52px;
   left: 14px;
   right: 14px;
-  height: calc(62% - 54px);
+  height: calc(62% - 68px);
   display: grid;
+  /* Fila definida: si no, el 86 % de la copia no tiene contra qué medirse, la foto crece
+     y le pisa el nombre al talón. */
+  grid-template-rows: 100%;
   place-items: center;
   border-radius: 12px;
 }
 
 .copia {
-  height: 84%;
+  height: 86%;
   aspect-ratio: 1;
   padding: 6px;
   background: var(--blanco);
@@ -66,10 +75,10 @@
 
 .talon {
   position: absolute;
-  top: calc(62% + 16px);
+  top: calc(62% + 18px);
   left: 18px;
   right: 18px;
-  bottom: 16px;
+  bottom: 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -79,23 +88,53 @@
   margin: 0;
   font-family: var(--font-titulo);
   font-weight: 400;
-  font-size: 1.3rem;
+  font-size: 1.45rem;
   line-height: 1;
+}
+
+.cuerpo {
+  position: absolute;
+  inset: 0 18px auto;
+  height: 62%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 20px;
+}
+
+.sale {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sale strong {
+  display: block;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: 2.3rem;
+  line-height: 0.95;
 }
 
 .detalle {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
-.pie {
+.precio {
   margin: auto 0 0;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lugar:has(:focus-visible) .ticket {
+  animation: jiggle 0.6s ease-in-out infinite;
 }
 
 @media (hover: hover) {
-  .ticket:hover {
+  .lugar:hover .ticket {
     animation: jiggle 0.6s ease-in-out infinite;
   }
 }

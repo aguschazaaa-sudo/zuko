@@ -1,0 +1,106 @@
+/* La mezcladora, sobre teal (A pedido): tres rodillos blancos con la frase en Bagel. */
+.mezcladora {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rodillos {
+  display: grid;
+  gap: 10px;
+}
+
+.rodillo {
+  min-height: 84px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--blanco);
+  box-shadow:
+    inset 0 12px 14px -10px rgba(90, 46, 14, 0.28),
+    inset 0 -12px 14px -10px rgba(90, 46, 14, 0.28);
+  color: var(--tinta);
+  font-family: var(--font-titulo);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.35s var(--rebote);
+}
+
+@media (min-width: 900px) {
+  .rodillos {
+    grid-template-columns: 1fr 1fr 1.3fr;
+  }
+
+  .rodillo {
+    min-height: 130px;
+    text-align: center;
+  }
+}
+
+.palabra {
+  display: block;
+  animation: rueda 0.5s var(--rebote) both;
+}
+
+.rodillo:nth-child(2) .palabra { animation-delay: 0.08s; }
+.rodillo:nth-child(3) .palabra { animation-delay: 0.16s; }
+
+@keyframes rueda {
+  from { transform: translateY(-140%); }
+  to { transform: translateY(0); }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.mezclar {
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--teal-oscuro);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.35s var(--rebote);
+}
+
+.rodillo:focus-visible,
+.mezclar:focus-visible {
+  outline: 3px solid var(--teal-oscuro);
+  outline-offset: 3px;
+  animation: respira 1.4s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .rodillo:hover,
+  .mezclar:hover {
+    animation: respira 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes respira {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(-6px); }
+}
+
+.nota {
+  margin: 0;
+  font-weight: 700;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,119 @@
+/* Dos caras que giran (Volteable.tsx). Receta: perspective, backface-visibility en
+   ambas, 0,6 s con rebote. La perspectiva es 1400 px (la receta dice 900): con 900, a
+   mitad del giro la card crece tanto que la fila, que recorta lo que sobra, le comía las
+   puntas. Hover o foco: se asoma (entrada) y vaivenea (loop), como queriendo girar. */
+.caja {
+  height: 100%;
+  perspective: 1400px;
+}
+
+.hoja {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--rebote);
+}
+
+.caja[data-vuelta='true'] .hoja {
+  transform: rotateY(180deg);
+}
+
+.cara {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.dorso {
+  transform: rotateY(180deg);
+}
+
+/* El contenido deja pasar el toque hacia el botón que da vuelta, salvo lo que se
+   puede tocar de verdad. */
+.contenido {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  pointer-events: none;
+}
+
+.contenido :is(button, a) {
+  pointer-events: auto;
+}
+
+.girar {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.girar:focus-visible {
+  outline: 3px solid var(--anillo, var(--tinta));
+  outline-offset: 3px;
+}
+
+/* La flecha va por encima del contenido y deja pasar el toque: el botón no puede
+   subir entero porque taparía el de agregar. */
+.flecha {
+  z-index: 3;
+  pointer-events: none;
+  color: var(--tinta);
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--blanco);
+  box-shadow: 0 4px 8px rgba(90, 46, 14, 0.18);
+}
+
+/* La demora es lo que tarda el giro: sin ella, con el teclado la card saltaba. */
+.vaiven:has(.girar:focus-visible) .hoja {
+  animation: vaiven 1.8s ease-in-out 0.6s infinite;
+}
+
+.vaiven[data-vuelta='true']:has(.girar:focus-visible) .hoja {
+  animation-name: vaivenDorso;
+}
+
+@media (hover: hover) {
+  .vaiven:hover .hoja {
+    animation: vaiven 1.8s ease-in-out 0.6s infinite;
+  }
+
+  .vaiven[data-vuelta='true']:hover .hoja {
+    animation-name: vaivenDorso;
+  }
+
+  .caja:hover .flecha {
+    animation: gira 1.8s var(--rebote) infinite;
+  }
+}
+
+@keyframes vaiven {
+  0%, 100% { transform: rotateY(0deg); }
+  30% { transform: rotateY(-16deg); }
+  70% { transform: rotateY(9deg); }
+}
+
+@keyframes vaivenDorso {
+  0%, 100% { transform: rotateY(180deg); }
+  30% { transform: rotateY(172deg); }
+  70% { transform: rotateY(186deg); }
+}
+
+@keyframes gira {
+  0%, 20% { rotate: 0deg; }
+  80%, 100% { rotate: 360deg; }
+}

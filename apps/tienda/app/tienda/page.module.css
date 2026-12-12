@@ -1,7 +1,13 @@
 /* /tienda: estantes por colección (ADR 016). Las franjas sangran a lo ancho (la
    tabla de la llegada sale por los costados): `clip` corta el desborde horizontal
-   sin crear un contenedor de scroll, así la barra de filtros sigue pegándose
-   arriba (sticky). */
+   sin crear un contenedor de scroll, así los carteles siguen pegándose arriba
+   (sticky). */
 .pagina {
   overflow-x: clip;
+}
+
+/* Las secciones reciben el foco al llegar por un ancla (AnclasSuaves), sólo para que el
+   teclado siga desde ahí: no son un control, así que no llevan anillo. */
+.pagina :is(section, header)[tabindex='-1']:focus {
+  outline: none;
 }

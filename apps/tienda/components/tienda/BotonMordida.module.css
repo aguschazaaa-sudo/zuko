@@ -22,13 +22,7 @@
   white-space: nowrap;
 }
 
-.boton:disabled {
-  background: var(--marron-claro);
-  color: var(--tinta);
-  cursor: not-allowed;
-}
-
-.boton:active:not(:disabled) { transform: scale(.94); }
+.boton:active { transform: scale(.94); }
 
 .mordisco {
   position: absolute;
@@ -43,12 +37,12 @@
 .mordisco:nth-of-type(3) { top: 3px; right: -7px; animation-delay: .12s; }
 
 @media (hover: hover) {
-  .boton:not(:disabled):hover .mordisco,
-  .boton:not(:disabled):focus-visible .mordisco {
+  .boton:hover .mordisco,
+  .boton:focus-visible .mordisco {
     animation: morder 3.2s ease-in-out infinite;
   }
-  .boton:not(:disabled):hover .mordisco:nth-of-type(3),
-  .boton:not(:disabled):focus-visible .mordisco:nth-of-type(3) {
+  .boton:hover .mordisco:nth-of-type(3),
+  .boton:focus-visible .mordisco:nth-of-type(3) {
     animation-delay: .12s;
   }
 }

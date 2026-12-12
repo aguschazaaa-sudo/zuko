@@ -1,0 +1,141 @@
+/* El último estante (UltimoEstante.tsx): la misma franja y la misma tabla que los demás,
+   en teal (A pedido) con la cuadrícula del plano. Texto teal oscuro (5,7:1 sobre teal).
+   Recurso grande: Zúko sentado sobre la tabla. Mediano: la huella del botón. */
+.final {
+  --margen: max(20px, calc((100vw - 1200px) / 2));
+  padding-top: clamp(104px, 10vw, 132px);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--teal);
+  color: var(--teal-oscuro);
+}
+
+.contenido {
+  display: grid;
+  gap: 36px;
+  padding: 0 var(--margen);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  line-height: 0.92;
+}
+
+.titulo span {
+  display: block;
+}
+
+.linea {
+  margin: 0;
+  font-size: 1.17rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Todo apoyado en la tabla. Zúko pisa el último lugar: está en el estante. */
+.lugares {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 18px);
+}
+
+.lugar {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  max-width: 170px;
+  padding: 6px;
+  border: 3px dashed var(--blanco);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  font-size: clamp(0.85rem, 1.4vw, 1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.lugar:nth-child(1) { height: clamp(96px, 15vw, 170px); }
+.lugar:nth-child(2) { height: clamp(76px, 11vw, 120px); }
+.lugar:nth-child(3) { height: clamp(124px, 20vw, 230px); }
+
+.zuko {
+  flex: none;
+  width: clamp(120px, 34vw, 250px);
+  height: auto;
+  margin-bottom: -4px;
+}
+
+.tabla {
+  height: 12px;
+  background: var(--teal-oscuro);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 20px var(--margen) 24px;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.enlaces a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--teal-oscuro);
+  font-weight: 700;
+  text-underline-offset: 4px;
+  transition: transform 0.35s var(--rebote);
+}
+
+.enlaces a:focus-visible {
+  outline: 3px solid var(--teal-oscuro);
+  outline-offset: 3px;
+  border-radius: 6px;
+  transform: translateY(-2px);
+  animation: respira 1.4s ease-in-out 0.35s infinite;
+}
+
+@media (hover: hover) {
+  .enlaces a:hover {
+    transform: translateY(-2px);
+    animation: respira 1.4s ease-in-out 0.35s infinite;
+  }
+}
+
+@keyframes respira {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(1px); }
+}
+
+@media (min-width: 1000px) {
+  .contenido {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: end;
+  }
+
+  .texto {
+    padding-bottom: 56px;
+  }
+}

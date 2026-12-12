@@ -1,0 +1,145 @@
+/* La vidriera (Vidriera.tsx). Todo se mide contra el hueco que le queda (cqw y cqh), no
+   contra la ventana: llena el espacio en un celular, en una tablet y en una ventana
+   angosta y alta, que es donde antes quedaba un vacío amarillo.
+   Las piezas están apoyadas, no colgadas: giran desde abajo. Hover/foco: se levantan
+   (entrada) y se balancean (loop). */
+.vidriera {
+  position: relative;
+  flex: 1;
+  min-height: 270px;
+}
+
+/* Absoluto a propósito: adentro de un flex con alto mínimo, el contenedor se medía
+   antes de estirarse y cqh valía 0. */
+.hueco {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr 1.3fr;
+  container-type: size;
+}
+
+.piso {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 4cqw, 40px);
+  min-height: 0;
+}
+
+/* La tabla de arriba, a sangre. La de abajo es la de los carteles (Carteles.tsx). */
+.arriba {
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.arriba::after {
+  content: '';
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  bottom: 0;
+  height: 10px;
+  background: var(--tinta);
+}
+
+/* En la compu el texto está al lado: la tabla arranca con la vidriera. */
+@media (min-width: 900px) {
+  .arriba::after {
+    left: 0;
+    border-radius: 999px 0 0 999px;
+  }
+}
+
+.pieza {
+  flex: none;
+  width: min(27cqw, 33cqh);
+  color: var(--tinta);
+  text-decoration: none;
+  animation: aparece 0.7s var(--rebote) 0.25s both;
+}
+
+.arriba .pieza:nth-child(1) { width: min(24cqw, 29cqh); }
+.arriba .pieza:nth-child(2) { width: min(31cqw, 36cqh); animation-delay: 0.35s; }
+.arriba .pieza:nth-child(3) { width: min(26cqw, 31cqh); animation-delay: 0.45s; }
+
+/* El balanceo va adentro: si reemplazara a la entrada, al sacar el mouse la entrada
+   volvería a correr y la pieza desaparecería un instante. */
+.apoyada {
+  position: relative;
+  display: block;
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--rebote);
+}
+
+.copia {
+  display: block;
+  padding: clamp(4px, 1.4cqw, 8px);
+  background: var(--blanco);
+  border-radius: 12px 12px 4px 4px;
+  box-shadow: 0 6px 14px rgba(90, 46, 14, 0.24);
+}
+
+.foto {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 7px 7px 2px 2px;
+  background: var(--marron-claro);
+}
+
+.precio {
+  position: absolute;
+  right: -8px;
+  top: -10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--blanco);
+  font-size: clamp(0.74rem, 2.4cqw, 0.9rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zuko {
+  flex: none;
+  width: min(42cqw, 58cqh);
+  height: auto;
+  margin: 0 -2cqw -3px;
+  filter: drop-shadow(0 8px 10px rgba(90, 46, 14, 0.22));
+  animation: salta 0.9s var(--rebote) 0.1s both;
+}
+
+.pieza:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.pieza:focus-visible .apoyada {
+  animation: balancea 1.4s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .pieza:hover .apoyada {
+    animation: balancea 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes balancea {
+  0%, 100% { transform: translateY(-4px) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-4deg); }
+  75% { transform: translateY(-6px) rotate(4deg); }
+}
+
+@keyframes aparece {
+  from { opacity: 0; transform: translateY(26px) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes salta {
+  from { opacity: 0; transform: translateY(40px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

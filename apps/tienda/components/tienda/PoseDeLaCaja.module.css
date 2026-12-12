@@ -1,0 +1,41 @@
+/* Una pose de la caja: la misma copia impresa que las cards, sobre el color de su
+   pose. Las dos caras son iguales por fuera; cambia la vista de la figura. */
+.pose {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 12px 12px;
+  border-radius: 16px;
+  color: var(--tinta);
+}
+
+.copia {
+  width: 80%;
+  aspect-ratio: 1;
+  padding: 5px;
+  background: var(--blanco);
+  border-radius: 10px;
+  box-shadow: 0 10px 16px rgba(90, 46, 14, 0.2);
+  transform: rotate(2deg);
+}
+
+:global(li):nth-child(odd) .copia {
+  transform: rotate(-2deg);
+}
+
+.foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.nombre {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  text-align: center;
+}

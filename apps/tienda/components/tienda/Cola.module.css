@@ -1,10 +1,10 @@
-/* La cola (Cola.tsx): apoyada en el extremo derecho de la tabla del estante, con
-   la raíz hacia adentro. Hover o foco: se levanta (entrada) y menea en loop. El
+/* La cola (Cola.tsx): cuelga del extremo derecho de la tabla del estante, con la raíz
+   hacia adentro. Por debajo: arriba le tapaba el precio a la card de esa punta. Hover o foco: se levanta (entrada) y menea en loop. El
    golpe (easter egg) sale de su raíz. */
 .cola {
   position: absolute;
-  right: -6px;
-  bottom: 6px;
+  right: -4px;
+  top: 2px;
   display: grid;
   place-items: center;
   width: 92px;
@@ -33,7 +33,7 @@
 }
 
 .cola:focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--anillo, var(--tinta));
   outline-offset: 2px;
 }
 
@@ -68,8 +68,8 @@
 
 .plaf {
   position: absolute;
-  right: 70px;
-  bottom: 46px;
+  right: 92px;
+  bottom: 14px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--blanco);

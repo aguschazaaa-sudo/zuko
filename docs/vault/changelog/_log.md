@@ -378,3 +378,40 @@ derecho como una página normal y desde la tercera estación vuela de costado.
 
 **Qué sigue:** que Agus lo recorra y refine el contenido inventado, decida lo
 de marca y escriba las cuatro excepciones (pendientes arriba).
+
+### `/a-pedido` se adapta a la forma de la pantalla (2026-12-11)
+
+**Qué cambió.** Agus: el recorrido "en PC está hermoso", en el celular "se
+siente como una adaptación", "no respira" y "todo el scroll se siente muy
+vertical"; pidió un canvas adaptativo de verdad, también para tablets
+([ADR 013](../architecture/decisions/013-recorrido-adaptativo.md), carril C y
+después B).
+- **El formato lo elige la forma de la pantalla**, no el ancho: compu,
+  notebook y tablet acostada hacen el camino de siempre (sin cambios);
+  celular y tablet parada, uno propio, con la letra que crece con el ancho.
+- **Cada estación es un pedazo de mesa con varias tomas**, una idea por
+  pantalla. En vertical: la fila de cosas impresas se recorre de costado, el
+  camino se abre en dos hacia "Ya existe" y "Lo diseñamos", "Cómo pedir" va un
+  paso por toma hacia la izquierda y en "Aclaraciones" la cámara da un cuarto
+  de vuelta alrededor del plano.
+- La llegada en vertical va sin la etiqueta "La tienda" (queda en el cierre).
+- El celular girado ya no deja "Pedir un diseño" fuera de la vista.
+
+**Cómo se verificó (2026-12-11), en `next dev` local y el navegador
+integrado** (detalle en el ADR, "Cómo se verificó"):
+- **La compu, idéntica:** cámara, títulos y hojas que asoman en las 6 paradas,
+  y el largo de la página, contra una línea de base tomada antes de tocar
+  nada. Control negativo: un título corrido 1 px se detecta.
+- **Renderizado toma por toma** a 390 × 844, 375 × 812, 360 × 640 y 768 ×
+  1024; vistazo a 1024 × 768 y 844 × 390.
+- Teclado (Tab y Shift+Tab llevan la cámara a la Z y a "Ver la tienda"), 58,9
+  cuadros/s en el celular emulado, `cazador-de-puertas` limpio y revisión en
+  frío con las skills de Zuco (sus puntos menores, arreglados).
+- Arnés de hooks sin fallos, `verificar_marca`: 0 fallos, `auditar_arranque`:
+  0 fallos.
+- **No se verificó:** un teléfono y una tablet de verdad, Safari, "reducir
+  movimiento" en vivo, el build (lo hace el CI) y nada desplegado (no hay
+  proyecto de Firebase).
+
+**Qué sigue:** que Agus lo recorra en su teléfono y decida lo abierto del ADR
+013 (pendientes arriba).

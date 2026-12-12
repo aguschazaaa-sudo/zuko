@@ -1,0 +1,23 @@
+/* El mordisco (Mordisco.tsx) entra de golpe, con rebote, como el del botón. */
+.lugar {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.mordisco {
+  display: block;
+  aspect-ratio: 130 / 110;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  animation: muerde 0.35s var(--rebote) both;
+}
+
+@keyframes muerde {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}

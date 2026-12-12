@@ -4,47 +4,45 @@
      naranja). Sobre teal oscuro (de noche), en blanco cálido.
    - La bajada va en 1,17 rem bold: sobre naranja sólo entra texto grande en
      tinta (zuco-excepciones, "Contraste"); se deja igual en todas las franjas.
-   - La cuenta de piezas va en una pastilla blanca: texto chico, nunca sobre color.
-   - La fila hace scroll-snap y arranca alineada al contenido pero sangra hasta
-     el borde: se ve que sigue.
-   - Recurso mediano: la cola, anclada al extremo de la tabla. Hover/foco: se
-     levanta (entrada) y menea en loop. El golpe (easter egg) sale de su raíz. */
+   - En la compu el título va al costado de la fila, un estante de cada lado: las
+     colecciones de dos piezas llenan el ancho y la página no repite la misma franja.
+   - La fila hace scroll-snap y sangra hasta el borde: se ve que sigue.
+   - El aire de arriba deja lugar a los carteles que cuelgan. */
 .estante {
   --margen: max(20px, calc((100vw - 1200px) / 2));
+  /* El anillo de foco de lo que hay adentro (cards y cola). */
+  --anillo: var(--tinta);
   position: relative;
-  padding: clamp(44px, 7vw, 84px) 0 clamp(40px, 6vw, 72px);
+  padding: clamp(104px, 10vw, 124px) 0 clamp(76px, 7vw, 88px);
   color: var(--tinta);
-  scroll-margin-top: 64px;
 }
 
 .naranja { background: var(--naranja); }
 .amarillo { background: var(--amarillo); }
 .teal { background: var(--teal); }
 .marron-claro { background: var(--marron-claro); }
-.crema { background: var(--crema); }
-.teal-oscuro { background: var(--teal-oscuro); color: var(--blanco); }
+.teal-oscuro { --anillo: var(--blanco); background: var(--teal-oscuro); color: var(--blanco); }
 
 .cabeza {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   padding: 0 var(--margen);
-  margin-bottom: clamp(20px, 3vw, 32px);
 }
 
 .titulo {
-  flex: 1 1 100%;
   margin: 0;
   font-family: var(--font-titulo);
   font-weight: 400;
-  font-size: clamp(2.1rem, 5.4vw, 3.8rem);
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
   line-height: 0.9;
 }
 
 /* Receta "veta oscura": background-clip SIEMPRE después del background. */
 .veta {
   line-height: 0.85;
+  padding-bottom: 0.08em;
   color: transparent;
   background: repeating-radial-gradient(ellipse 150% 28% at 60% 140%, #5A2E0E 0 8px, #7A4219 8px 11px, #4A250B 11px 18px, #7A4219 18px 20px);
   -webkit-background-clip: text;
@@ -53,41 +51,40 @@
 
 .bajada {
   margin: 0;
-  max-width: 52ch;
+  max-width: 40ch;
   font-size: 1.17rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
-.cuenta {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--blanco);
-  color: var(--tinta);
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
+/* Los 34 px de arriba y abajo son para el giro: a mitad de camino la card crece, y la
+   fila recorta lo que sobresale. El margen negativo la vuelve a apoyar en la tabla. */
 .fila {
   display: flex;
   gap: 18px;
-  margin: 0;
-  padding: 12px var(--margen) 22px;
+  margin: 0 0 -24px;
+  padding: 34px var(--margen);
   list-style: none;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--margen);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(90, 46, 14, 0.35) transparent;
+  scrollbar-width: none;
 }
 
-.teal-oscuro .fila {
-  scrollbar-color: rgba(255, 250, 242, 0.35) transparent;
+.fila::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lenis (lenis.css) pone `overscroll-behavior: contain` en LOS DOS ejes a lo que lleva
+   data-lenis-prevent-horizontal: con el dedo sobre una fila, la página no bajaba
+   (Agus, 2026-12-11). Contiene sólo lo horizontal; lo vertical pasa a la página. El
+   atributo está en el selector para ganarle en especificidad a lenis.css. */
+.estante .fila[data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain auto;
 }
 
 .fila > li {
-  flex: 0 0 clamp(232px, 72vw, 290px);
+  flex: 0 0 clamp(236px, 72vw, 290px);
   scroll-snap-align: start;
 }
 
@@ -97,14 +94,49 @@
   height: 10px;
   margin: 0 var(--margen);
   border-radius: 999px;
-  background: rgba(90, 46, 14, 0.22);
+  background: var(--tinta);
 }
 
 .teal-oscuro .tabla {
-  background: rgba(255, 250, 242, 0.22);
+  background: var(--marron-claro);
 }
 
-/* La cola (deslizá) va en el extremo de la tabla: Cola.tsx. */
+@media (min-width: 1000px) {
+  .cuerpo {
+    display: grid;
+    grid-template-columns: calc(var(--margen) + 320px) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .cabeza {
+    padding-right: 0;
+  }
+
+  .fila {
+    padding-left: 44px;
+    scroll-padding-left: 44px;
+  }
+
+  .fila > li {
+    flex: 1 0 264px;
+    max-width: 350px;
+  }
+
+  .derecha .cuerpo {
+    grid-template-columns: minmax(0, 1fr) calc(var(--margen) + 320px);
+  }
+
+  .derecha .cabeza {
+    order: 1;
+    padding: 0 var(--margen) 0 20px;
+  }
+
+  .derecha .fila {
+    padding-left: var(--margen);
+    padding-right: 20px;
+    scroll-padding-left: var(--margen);
+  }
+}
 
 .oculto {
   position: absolute;
