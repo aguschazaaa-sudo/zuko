@@ -124,8 +124,11 @@ ventana de un login o de un pago. Se miran con el checkout.
   Renderizado en el navegador integrado a 800 px: `/`, `/tienda` y `/a-pedido`
   sin imágenes rotas (18 de Commons) ni errores de consola, y la portada y
   `/a-pedido` iguales a producción.
-- **No se verificó:** producción (espera la aprobación de Agus), el carrito en
-  este canal, un teléfono ni Safari.
+- **Producción**, aprobada por Agus el mismo día (corrida del CD `49015162689`):
+  `verificar_release.sh` sin fallos sobre `fc29436`; las cinco cabeceras en las
+  tres páginas y en un 404, sin `X-Powered-By`. Renderizadas las tres, sin
+  imágenes rotas ni errores de consola, y el carrito suma la caja.
+- **No se verificó:** un teléfono ni Safari.
 
 ## Abierto
 
