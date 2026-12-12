@@ -1,0 +1,57 @@
+# SonarQube Cloud (ADR 014): calidad, seguridad y duplicados de las tres apps.
+# Qué analiza, en sonar-project.properties. No instala nada: lee el código tal
+# cual. Si se agrega una carpeta ahí, se agrega también en `paths`.
+#
+# Por ahora AVISA y no frena: el resultado (la "quality gate", que mira sólo el
+# código nuevo) se ve en SonarQube Cloud y como comentario en cada pull request,
+# pero esto da success aunque la gate falle. Para que frene un deploy tiene que
+# volver a ci.yml, con `-Dsonar.qualitygate.wait=true` en `args` y su decisión en
+# el ADR.
+#
+# Va aparte del CI a propósito (ADR 020): el CD espera a que termine el CI entero.
+# No despliega nada.
+#
+# En un pull request desde un fork, o que abre Dependabot (ADR 018), no hay
+# secretos: el job queda `skipped` a propósito. Al mergear, el push a main sí se
+# analiza.
+
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [main]
+    paths: &rutas
+      - apps/**
+      - functions/**
+      - scripts/**
+      - sonar-project.properties
+      - .github/workflows/sonar.yml
+  pull_request:
+    paths: *rutas
+  # A mano, desde la pestaña Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    name: SonarQube Cloud (análisis)
+    if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # La historia entera: SonarQube la usa para saber qué código es nuevo
+          # y quién escribió cada línea.
+          fetch-depth: 0
+      # Fijada por commit, no por etiqueta: es código de terceros que recibe
+      # SONAR_TOKEN. v8.5.1 (2026-11-23). Se sube a propósito, con su tarea.
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

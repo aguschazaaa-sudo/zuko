@@ -1,13 +1,20 @@
-# CI de Zuco: compila, testea, lintea y analiza (SonarQube Cloud y ZAP) cada
-# push a main y cada pull request.
-# NO despliega nada: el deploy se pregunta y va por otro camino (CLAUDE.md).
+# CI de Zuco: compila, testea y lintea cada push a main y cada pull request.
+# NO despliega nada: de eso se ocupa cd.yml, cuando esto termina en verde.
+#
+# Lo barato primero (ADR 020): el job `hooks` tarda segundos, y si falla no
+# arranca nada más. También decide qué apps cambiaron: las otras no se compilan.
+# Adentro de cada job, igual: lo que falla rápido va antes que lo que tarda.
+#
+# Acá va SÓLO lo que tiene que poder frenar un deploy: el CD espera a que termine
+# este archivo entero. Lo que avisa y no frena va aparte (sonar.yml, zap.yml).
 #
 # Por qué existe: en la máquina de Agus no se compila ni se testea nada (ADR 008,
 # 2026-12-09: "la máquina no da para procesos así"). Esos comandos están en el
 # deny de .claude/settings.json. Los tests y la compilación viven acá.
 #
-# Verde no prueba nada por sí solo: se mira la lista de jobs de la corrida
-# (todos success, ninguno skipped ni cancelled), no el color del resumen.
+# Verde no prueba nada por sí solo: se mira la lista de jobs de la corrida. Un
+# `skipped` es lo esperado sólo si el resumen dice que esa app no cambió desde el
+# último verde. Para revisar todo igual: "Re-run all jobs" sobre una corrida verde.
 
 name: CI
 
@@ -30,13 +37,45 @@ jobs:
   # instruyen a Claude no nombren lo que no existe. --estricto: una regla de
   # guardia que no aplica a ningún archivo del repo es un fallo, no un aviso.
   hooks:
-    name: Hooks y auditor del arranque
+    name: Lo barato primero (hooks, auditor y qué cambió)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      functions: ${{ steps.que.outputs.functions }}
+      tienda: ${{ steps.que.outputs.tienda }}
+      gestion: ${{ steps.que.outputs.gestion }}
     steps:
       - uses: actions/checkout@v7
-      - name: Arnés de hooks (--estricto)
-        run: bash scripts/hooks/probar_hooks.sh --estricto
+        with:
+          # La historia entera, para comparar con el último verde, pero sin bajar
+          # las versiones viejas de cada archivo (hay imágenes pesadas).
+          fetch-depth: 0
+          filter: blob:none
+      # Contra qué se compara, y por qué no es el push anterior: en el script. En
+      # un pull request, contra la rama a la que va (el primer padre del merge).
+      - name: Qué cambió desde el último verde
+        id: que
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" = pull_request ]; then
+            verdes=$(git rev-parse HEAD^1)
+          else
+            verdes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=50" --jq '.workflow_runs[].head_sha') \
+              || { echo "::warning::No pude leer las corridas anteriores: se revisa todo"; verdes=""; }
+          fi
+          # Sin comillas a propósito: es una lista de commits.
+          bash scripts/que_revisar.sh HEAD $verdes > "$RUNNER_TEMP/que" 2> "$RUNNER_TEMP/porque" \
+            || { cat "$RUNNER_TEMP/porque"; exit 1; }
+          cat "$RUNNER_TEMP/porque" "$RUNNER_TEMP/que"
+          cat "$RUNNER_TEMP/que" >> "$GITHUB_OUTPUT"
+          { echo "| App | ¿Se revisa? |"; echo "|---|---|"
+            sed 's/^\(.*\)=\(.*\)$/| \1 | \2 |/' "$RUNNER_TEMP/que"; echo
+            cat "$RUNNER_TEMP/porque"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Auditor del arranque
         run: bash scripts/auditar_arranque.sh
       # Los tipos de Next aceptan cualquier '*.svg'/'*.png': un import de
@@ -47,11 +86,28 @@ jobs:
       # muestra fija: sin red, en segundos.
       - name: Criterios de revisar_sonar (autoprueba)
         run: python3 scripts/revisar_sonar.py --autoprueba
+      - name: Qué se revisa (autoprueba)
+        run: bash scripts/que_revisar.sh --autoprueba
+      # La lista de qué NO se sube está repetida en las dos entradas de
+      # firebase.json (JSON no deja compartirla). Si se separan, el canal de prueba
+      # dejaría de probar lo que sube producción (ADR 019).
+      - name: Prueba y producción suben lo mismo
+        run: |
+          jq -e '[.apphosting[] | del(.backendId)] | length == 2 and .[0] == .[1]' firebase.json > /dev/null \
+            || { echo "::error file=firebase.json::Las dos entradas de apphosting tienen que ser iguales, salvo backendId"; exit 1; }
+      - name: Arnés de hooks (--estricto)
+        run: bash scripts/hooks/probar_hooks.sh --estricto
+
+  # Los tres que siguen esperan a `hooks` y se saltean si su app no cambió. La
+  # condición es `!= 'no'` y no `== 'si'` a propósito: si un día la respuesta
+  # llega vacía, se compila de más en vez de dar un verde sin mirar.
 
   # Cloud Functions (TypeScript, Node 24). Compila a functions/lib. Todavía no
   # hay tests: --if-present los corre el día que exista el script "test".
   functions:
     name: Functions (compilar y testear)
+    needs: hooks
+    if: needs.hooks.outputs.functions != 'no'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -68,10 +124,12 @@ jobs:
       - run: npm run build
       - run: npm test --if-present
 
-  # La tienda (Next.js App Router). Lint, compilación de producción y tests
-  # cuando existan.
+  # La tienda (Next.js App Router). Los tests y el lint van antes de compilar:
+  # tardan menos, y ninguno necesita lo compilado.
   tienda:
-    name: Tienda (lint, compilar y testear)
+    name: Tienda (testear, lint y compilar)
+    needs: hooks
+    if: needs.hooks.outputs.tienda != 'no'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -85,16 +143,18 @@ jobs:
           cache: npm
           cache-dependency-path: apps/tienda/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run lint
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
-      - run: npm test --if-present
 
   # La gestión (Flutter web). Análisis estático, tests de widgets y compilación
   # web de release: lo que en la máquina de Agus es "re pesado" (ADR 008).
   gestion:
     name: Gestión (analizar, testear y compilar web)
+    needs: hooks
+    if: needs.hooks.outputs.gestion != 'no'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -114,77 +174,3 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release
-
-  # ZAP Baseline (ADR 018): mira la tienda ANDANDO, como la ve un navegador. Es
-  # pasivo: recorre los links y lee las respuestas, no ataca. La tienda se levanta
-  # acá adentro; nunca apunta a producción.
-  #
-  # AVISA y no frena (fail_action: false): el reporte queda en el resumen de la
-  # corrida y en el artifact zap_tienda. Sólo falla si no pudo escanear.
-  zap:
-    name: ZAP (la tienda andando, pasivo)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: apps/tienda/package-lock.json
-      - run: npm ci
-        working-directory: apps/tienda
-      - run: npm run build
-        working-directory: apps/tienda
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-      # Queda en segundo plano hasta que termina el job. Si en 60 s no contesta,
-      # falla acá, y no con un escaneo vacío en verde.
-      - name: Levantar la tienda
-        working-directory: apps/tienda
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-        run: |
-          nohup npm start -- -p 3000 > "$RUNNER_TEMP/tienda.log" 2>&1 &
-          curl -fsS -o /dev/null --retry 30 --retry-delay 2 --retry-max-time 60 --retry-all-errors http://localhost:3000/ \
-            || { cat "$RUNNER_TEMP/tienda.log"; exit 1; }
-      # Fijada por commit: es código de terceros. v0.15.0 (2025-10-24). Se sube a
-      # propósito, con su tarea. allow_issue_writing va en false: el repo es
-      # público y el issue que abriría también.
-      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
-        with:
-          target: http://localhost:3000
-          fail_action: false
-          allow_issue_writing: false
-          artifact_name: zap_tienda
-      - name: El reporte, en el resumen de la corrida
-        run: cat report_md.md >> "$GITHUB_STEP_SUMMARY"
-
-  # SonarQube Cloud (ADR 014): calidad, seguridad y duplicados de las tres apps.
-  # Qué analiza, en sonar-project.properties. Corre en paralelo con los demás y
-  # no instala nada: lee el código tal cual.
-  #
-  # Por ahora AVISA y no frena: el resultado (la "quality gate", que mira sólo el
-  # código nuevo) se ve en SonarQube Cloud y como comentario en cada pull
-  # request, pero este job da success aunque la gate falle. Para que frene, se
-  # agrega `-Dsonar.qualitygate.wait=true` a `args`, con su decisión en el ADR.
-  #
-  # En un pull request desde un fork, o que abre Dependabot (ADR 018), no hay
-  # secretos: el job queda `skipped` a propósito, y ésos son los dos únicos casos
-  # en que skipped es lo esperado. Al mergear, el push a main sí se analiza.
-  sonar:
-    name: SonarQube Cloud (análisis)
-    if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # La historia entera: SonarQube la usa para saber qué código es nuevo
-          # y quién escribió cada línea.
-          fetch-depth: 0
-      # Fijada por commit, no por etiqueta: es código de terceros que recibe
-      # SONAR_TOKEN. v8.5.1 (2026-11-23). Se sube a propósito, con su tarea.
-      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

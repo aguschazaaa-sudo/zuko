@@ -76,13 +76,6 @@ jobs:
         run: |
           verdes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&status=success" --jq .total_count)
           [ "$verdes" -gt 0 ] || { echo "::error::El CI no está en verde para $COMMIT"; exit 1; }
-      # La lista de qué NO se sube está repetida en las dos entradas de
-      # firebase.json (JSON no deja compartirla). Si se separan, prueba dejaría de
-      # probar lo que sube producción.
-      - name: Prueba y producción suben lo mismo
-        run: |
-          jq -e '[.apphosting[] | del(.backendId)] | length == 2 and .[0] == .[1]' firebase.json > /dev/null \
-            || { echo "::error file=firebase.json::Las dos entradas de apphosting tienen que ser iguales, salvo backendId"; exit 1; }
       - name: Comparar con lo publicado
         id: mirar
         run: |
@@ -121,15 +114,15 @@ jobs:
           ref: ${{ env.COMMIT }}
           fetch-depth: 0
           persist-credentials: false
+      - name: No volver atrás
+        run: |
+          [ "$(bash scripts/que_desplegar.sh "$URL_PRUEBA" "$COMMIT")" = si ] \
+            || { echo "::error::Mientras esperaba se publicó algo igual o más nuevo"; exit 1; }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Instalar la CLI de Firebase
         run: npm install --global --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS"
-      - name: No volver atrás
-        run: |
-          [ "$(bash scripts/que_desplegar.sh "$URL_PRUEBA" "$COMMIT")" = si ] \
-            || { echo "::error::Mientras esperaba se publicó algo igual o más nuevo"; exit 1; }
       # version.txt es cómo se sabe qué commit está publicado. robots.txt, sólo
       # acá: el canal de prueba no tiene que aparecer en Google.
       - name: Marcar la versión y cerrar a los buscadores
@@ -197,16 +190,16 @@ jobs:
           # Todo: puede haberse aprobado días después.
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - name: Instalar la CLI de Firebase
-        run: npm install --global --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS"
       - name: No volver atrás
         run: |
           git fetch --quiet origin main
           [ "$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT")" = si ] \
             || { echo "::error::Producción ya tiene algo igual o más nuevo que este commit"; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Instalar la CLI de Firebase
+        run: npm install --global --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS"
       - name: Marcar la versión
         run: echo "$COMMIT" > apps/tienda/public/version.txt
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0

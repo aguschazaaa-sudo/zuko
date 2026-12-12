@@ -105,6 +105,13 @@ Corrida `48852971814` del CI sobre `2f7f2c1`, el commit que trae esto:
 Hay un segundo `skipped` esperado: los pull requests que abre Dependabot, que
 tampoco reciben secretos ([ADR 018](018-dependabot-y-zap.md)).
 
+## Enmienda (2026-12-12): sale de `ci.yml`
+
+Corre en `.github/workflows/sonar.yml`, sólo si cambió algo que analiza
+([ADR 020](020-lo-barato-primero-en-el-ci.md)): el CD espera al CI entero, y un
+`SONAR_TOKEN` vencido habría frenado los deploys. **Para que la gate frene, el job
+tiene que volver a `ci.yml`.**
+
 ## Abierto
 
 - **Que la gate frene** el CI: Agus lo decide después de ver el primer

@@ -130,6 +130,12 @@ ventana de un login o de un pago. Se miran con el checkout.
   imágenes rotas ni errores de consola, y el carrito suma la caja.
 - **No se verificó:** un teléfono ni Safari.
 
+## Enmienda (2026-12-12): ZAP sale de `ci.yml`
+
+Corre en `.github/workflows/zap.yml`, sólo si cambió la tienda
+([ADR 020](020-lo-barato-primero-en-el-ci.md)). Deja de valer el "Ojo con el CD" de
+arriba: si ZAP no puede bajar su imagen, ya no frena un deploy.
+
 ## Abierto
 
 - **La `Content-Security-Policy`** (pendiente en el [índice](../../_index.md)).

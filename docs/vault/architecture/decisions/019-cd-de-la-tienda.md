@@ -70,6 +70,13 @@ las dos (`apphosting/backend`). Está fija en `FIREBASE_TOOLS`. El aviso "Failed
 grant roles to the default App Hosting compute service account" en el log del CD
 es lo esperado.
 
+### Enmienda (2026-12-12): qué espera, y qué mira antes
+
+Con el [ADR 020](020-lo-barato-primero-en-el-ci.md), el CI saltea las apps que no
+cambiaron **desde el último verde**: un CI en verde sigue queriendo decir que esa tienda
+compiló. Ya no espera a Sonar ni a ZAP. Que las dos entradas de `apphosting` sean iguales
+lo exige ahora el CI, no el CD.
+
 ## Lo que no entra, y por qué
 
 | Qué | Por qué todavía no | Entra cuando |

@@ -53,6 +53,8 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-12 · (el commit que sigue a ab5ff34) · E · .github/workflows/ci.yml (job zap, sonar se saltea con Dependabot), docs/vault: ADR 018, nota en el 014, índice y changelog
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-12 · (el commit que sigue a a324914) · B · .github/workflows/ (ci.yml, cd.yml, sonar.yml, zap.yml), scripts/que_revisar.sh, sonar-project.properties, CLAUDE.md, docs/vault: ADR 020 y sus enmiendas
+  → viaja en el próximo deploy de: ninguno (no se empaqueta; cd.yml cambia cómo se publica, no qué)
 ```
 
 **2026-12-11:** el proyecto `zuko-3d` existe y la tienda ya se desplegó (rollout

@@ -208,7 +208,7 @@ Tests, hooks, scripts, CI, documentación y refactors **sin** cambio observable.
 ### El tripwire (paso 4)
 
 ```bash
-LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.github/workflows/ci\.yml$|sonar-project\.properties$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
+LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.github/workflows/(ci|sonar|zap)\.yml$|sonar-project\.properties$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
 
 # Trabajando en una rama:
 git diff --name-only main... | grep -vE "$LISTA_BLANCA"
@@ -233,11 +233,12 @@ nunca no está midiendo.
 | `.gitignore`, `.gitattributes` | Configuración de git |
 | `openspec/` | Configuración y specs de OpenSpec: Firebase no las publica (entró el 2026-12-09, cuando el tripwire la marcó) |
 | `.github/workflows/ci.yml` | El CI que **no despliega**: compila, lintea y testea, y no publica nada. Entró el 2026-12-09, **con su ruta exacta**, cuando el archivo existió |
+| `.github/workflows/sonar.yml`, `.github/workflows/zap.yml` | SonarQube Cloud y ZAP: avisan y no despliegan. Salieron de `ci.yml` el 2026-12-12, para que el CD no los espere ([ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)) |
 | `sonar-project.properties` | Qué analiza SonarQube Cloud desde el CI ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md)). Está en la raíz y ningún deploy la sube: App Hosting lleva sólo `apps/tienda`, Hosting el build de la gestión y functions `functions/`. Entró el 2026-12-11, cuando el tripwire la marcó |
 | `[^/]*\.md$` | **Sólo** el markdown de la raíz (`README.md`, `CLAUDE.md`) |
 
-**El cambio:** el kit incluye `.github/` entero y acá **no entra**: sólo entra
-`.github/workflows/ci.yml`. La intención es CI/CD con GitHub Actions, y un
+**El cambio:** el kit incluye `.github/` entero y acá **no entra**: sólo entran
+`ci.yml`, `sonar.yml` y `zap.yml`, con su nombre. La intención es CI/CD con GitHub Actions, y un
 workflow que despliega cambia qué se publica: ése, cuando exista, no entra
 (ver abajo). Cualquier otro archivo de `.github/` sale en el tripwire.
 
@@ -257,7 +258,7 @@ marque: `.mcp.json`, `skills-lock.json`.
   la versión, sigue siendo E; si cambiaron dependencias o scripts, es B sin
   discusión;
 - `.github/workflows/cd.yml`, que despliega (y cualquier otro archivo de
-  `.github/` que no sea `ci.yml`).
+  `.github/` que no sea `ci.yml`, `sonar.yml` o `zap.yml`).
 
 ### El polizón (paso 7)
 
@@ -307,6 +308,17 @@ rompe nada; un front sin su backend, sí.
   sólo "las que edité".
 - **En D:** 1 y 2, verificar, y recién después 3, con la UI del cobro apagada
   hasta el final.
+
+### El CI: lo barato primero
+
+Desde el 2026-12-12 ([ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)):
+
+- El job `hooks` corre primero, en segundos, y decide qué apps cambiaron **desde el
+  último commit con el CI en verde** (`scripts/que_revisar.sh`). Las otras quedan en
+  `skipped`: es lo esperado sólo si el resumen de la corrida dice "no" para esa app.
+- **En `ci.yml` va sólo lo que puede frenar un deploy**, porque el CD lo espera entero.
+  Lo que avisa tiene su archivo.
+- Un chequeo nuevo va lo más a la izquierda que pueda: si tarda segundos, en `hooks`.
 
 ### El CD de la tienda
 

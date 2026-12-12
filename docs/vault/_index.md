@@ -56,7 +56,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
 | 2026-12-11 | La ubicación de Firestore — TODO(dato), no se cambia después. ⚠️ **Hasta elegirla, no correr `firebase deploy --only firestore` ni un `firebase deploy` a secas:** crean la base solos en `nam5` ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md)). Conviene `us-east4`, la misma región de App Hosting, o cada lectura cruza de región ([ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md)): verificar en la documentación que Firestore la ofrezca | antes de crear la base, en la tarea de reglas del [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) |
 | 2026-12-11 | Al entrar directo a `/tienda` en producción (la base vieja), la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor. La `/tienda` nueva no se miró en producción | Agus lo mira en su teléfono, ya con la `/tienda` nueva desplegada; si molesta, se mide |
-| 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
+| 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa; para frenar tiene que volver a `ci.yml`, [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla (ya no frena el CI ni los deploys) | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
@@ -104,6 +104,20 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El CI va de lo barato a lo caro, y sólo mira lo que cambió (2026-12-12)
+
+**Qué cambió** (carril B; [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
+- **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
+- **Sólo se compila la app que cambió** desde el último CI en verde. Un push de
+  documentación no compila ninguna.
+- **Sonar y ZAP corren aparte** (`sonar.yml`, `zap.yml`): avisan, y el canal de prueba ya
+  no los espera.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué falta:** en el ADR. **Sin una corrida real todavía.**
+
+**Qué sigue:** el push, y mirar esa corrida y la del push de documentación siguiente.
 
 ### La tienda se publica sola: canal de prueba, y producción con aprobación (2026-12-12)
 
@@ -172,45 +186,5 @@ con el CI en verde, y mirada en producción a 375 px (detalle en la enmienda). *
 verificó:** un dedo de verdad, Safari ni "reducir movimiento" en vivo.
 
 **Qué sigue:** que Agus la recorra en su teléfono y elija entre las propuestas.
-
-### `/a-pedido`: deslizar hacia donde va la cámara, e imanes en cada toma (2026-12-11)
-
-**Qué cambió.** Agus vio que en el celular, cuando la cámara se va de costado,
-la gente desliza de costado hasta entender que es para abajo. También, que en
-algunos celulares se traba y que un Zúko apareció en blanco. Carril B, con
-enmienda al [ADR 012](architecture/decisions/012-recorrido-del-taller.md) (el
-"sin snap" deja de valer).
-- **Los dos gestos funcionan:** para abajo, como siempre, y hacia donde va la
-  cámara en ese tramo. Al revés, vuelve. La cuenta está en
-  `components/recorrido/gesto.ts`.
-- **Imanes en cada toma** (elegido por Agus): soltar cerca de una toma lleva la
-  cámara ahí; lejos, queda donde la soltaste. También con la rueda en la compu.
-- **Lo trabado:** Lenis maneja el dedo en el recorrido (mismo reloj que la
-  cámara), la mesa no se repinta en cada gesto, la barra del navegador ya no
-  reacomoda todo.
-- **El Zúko en blanco:** las tres imágenes de Zúko que cargaban tarde se piden
-  al entrar a la página, con prioridad baja.
-- Costo en cuota de Firebase: cero.
-
-**Cómo se verificó (2026-12-11), en `next dev` y el navegador integrado, con
-toques sintéticos** (detalle en la enmienda del ADR 012): en la fila de
-impresos, el dedo a la izquierda avanza y a la derecha retrocede; en un tramo
-recto, el horizontal da 0 (control negativo). Los imanes atraen desde los dos
-lados; soltar a 243 px de las dos tomas vecinas no atrae (control negativo).
-Las tres imágenes, `eager` y cargadas. Compu sin errores nuevos.
-`cazador-de-puertas`: limpio.
-- **En producción** (deploy de `0ac1dce`, y después de `6b26f04`): el primer
-  deploy dejó `/a-pedido` **sin scroll** (el pin con largo 0: con la página en
-  caché, el `load` llega antes de que React arme la cámara; en `next dev` no
-  pasa). Arreglado con un `ScrollTrigger.refresh()` después de armarla, y
-  publicado. Recargada desde la caché, el recorrido mide lo suyo sin ayuda, y
-  con toques sintéticos a 375 × 812 el gesto y los imanes dan igual que en dev
-  (con sus controles negativos). Una ruta inventada, 404. Detalle en la
-  enmienda.
-- **No se verificó:** un dedo de verdad, Safari e iPhone, si se fue lo trabado
-  y el CI (falta el push).
-
-**Qué sigue:** push y CI, y que Agus lo pruebe en su teléfono (pendiente
-arriba).
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

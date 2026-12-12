@@ -562,3 +562,45 @@ integrado** (detalle en el ADR 016, "Cómo se verificó"):
 de marca abiertas (pendientes de arriba).
 
 - **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 019](../architecture/decisions/019-cd-de-la-tienda.md).
+
+## 2026-12-11 — `/a-pedido`: deslizar hacia donde va la cámara, e imanes en cada toma
+
+**Qué cambió.** Agus vio que en el celular, cuando la cámara se va de costado,
+la gente desliza de costado hasta entender que es para abajo. También, que en
+algunos celulares se traba y que un Zúko apareció en blanco. Carril B, con
+enmienda al [ADR 012](../architecture/decisions/012-recorrido-del-taller.md) (el
+"sin snap" deja de valer).
+- **Los dos gestos funcionan:** para abajo, como siempre, y hacia donde va la
+  cámara en ese tramo. Al revés, vuelve. La cuenta está en
+  `components/recorrido/gesto.ts`.
+- **Imanes en cada toma** (elegido por Agus): soltar cerca de una toma lleva la
+  cámara ahí; lejos, queda donde la soltaste. También con la rueda en la compu.
+- **Lo trabado:** Lenis maneja el dedo en el recorrido (mismo reloj que la
+  cámara), la mesa no se repinta en cada gesto, la barra del navegador ya no
+  reacomoda todo.
+- **El Zúko en blanco:** las tres imágenes de Zúko que cargaban tarde se piden
+  al entrar a la página, con prioridad baja.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó (2026-12-11), en `next dev` y el navegador integrado, con
+toques sintéticos** (detalle en la enmienda del ADR 012): en la fila de
+impresos, el dedo a la izquierda avanza y a la derecha retrocede; en un tramo
+recto, el horizontal da 0 (control negativo). Los imanes atraen desde los dos
+lados; soltar a 243 px de las dos tomas vecinas no atrae (control negativo).
+Las tres imágenes, `eager` y cargadas. Compu sin errores nuevos.
+`cazador-de-puertas`: limpio.
+- **En producción** (deploy de `0ac1dce`, y después de `6b26f04`): el primer
+  deploy dejó `/a-pedido` **sin scroll** (el pin con largo 0: con la página en
+  caché, el `load` llega antes de que React arme la cámara; en `next dev` no
+  pasa). Arreglado con un `ScrollTrigger.refresh()` después de armarla, y
+  publicado. Recargada desde la caché, el recorrido mide lo suyo sin ayuda, y
+  con toques sintéticos a 375 × 812 el gesto y los imanes dan igual que en dev
+  (con sus controles negativos). Una ruta inventada, 404. Detalle en la
+  enmienda.
+- **No se verificó:** un dedo de verdad, Safari e iPhone, si se fue lo trabado
+  y el CI (falta el push).
+
+**Qué sigue:** push y CI, y que Agus lo pruebe en su teléfono (pendiente
+arriba).
+
+- **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 020](../architecture/decisions/020-lo-barato-primero-en-el-ci.md).
