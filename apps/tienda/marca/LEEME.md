@@ -134,12 +134,21 @@ Los modelos (STL, 3MF, GLB y el visor) **no están en el repo**: pesan unos
 haya fotos de producto (`TODO(dato)`):
 
 - `vistas`: las 4 poses de la serie (saluda, contento, se ríe, sentado) en 4
-  ángulos (frente, tres cuartos, costado, espalda), a 420 × 420 px. Son recortes
-  de las "vistas" del kit, renders simples del pipeline sdf3d. Su fondo es
-  `#FFF7EE`, que **no es de la paleta**: sobre crema o blanco cálido casi no se
-  nota; sobre un color, se ve el cuadrado.
+  ángulos (frente, tres cuartos, costado, espalda). Su fondo es `#FFF7EE`, que
+  **no es de la paleta**: sobre crema o blanco cálido casi no se nota; sobre un
+  color, se ve el cuadrado.
 - `saluda3dTransparente`: saluda de frente, 640 × 640, fondo transparente con
-  sombra de piso (el primer cuadro de la órbita). Va sobre cualquier color.
+  sombra de piso. Va sobre cualquier color.
+
+**Hay dos castores (2026-12-14).** `saluda` es el **nuevo**: el mismo modelo que se
+imprime, renderizado en Blender a 640 × 640. `contento`, `se-rie` y `sentado` son
+los del kit (420 × 420) y no tienen modelo nuevo. Por eso, fuera de la caja de la
+serie en `/tienda`, que muestra las cuatro poses, **se usa `saluda`**. Los dibujos
+2D (stickers y animados) no cambiaron: son los que mandan.
+
+**Para rehacer las de `saluda`** (el `.blend` está fuera del repo; Agus lo tiene):
+`scripts/marca/render_zuko.py` las saca de Blender y `scripts/marca/componer_zuko.py`
+les pone la sombra y el fondo. Cada script dice cómo se corre.
 
 `parado` no tiene figura 3D.
 

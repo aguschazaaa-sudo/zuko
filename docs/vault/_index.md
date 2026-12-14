@@ -61,7 +61,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
 | 2026-12-09 | Fotos reales de producto en lugar de las 16 vistas y la captura 3D provisorias (fondo `#FFF7EE`, fuera de la paleta). TODO(dato): no hay fotos | Se fotografían las figuras impresas (ya hay figuras para fotografiar) y Agus pasa las fotos |
-| 2026-12-09 | La órbita de cámara es provisoria: la versión final se renderiza en Blender y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | Agus renderiza la órbita final |
+| 2026-12-09 | La órbita de cámara muestra todavía el castor viejo (ninguna página la usa). La nueva sale de Blender con `scripts/marca/` y va con **nombre nuevo** (lo de `public/` no lleva huella, y el CDN puede servir el viejo) | terminan de renderizarse los cuadros |
+| 2026-12-14 | **En la caja de la serie de `/tienda` conviven dos castores**: "saluda" es el nuevo; "contento", "se ríe" y "sentado", los viejos ([ADR 010](architecture/decisions/010-assets-de-marca.md), enmienda) | Agus decide modelar esas poses, o hay catálogo real |
 | 2026-12-10 | **Dónde va el juguete** (ex F4, en `components/juguete/`, visible sólo en `next dev` en `/exploracion/juguete`): base de un futuro footer. Propuestas: al pie de `/tienda` (cierra llevando a comprar), al final de la home cuando tenga más secciones, o en la página 404. Al ubicarlo se borra `app/exploracion/juguete` y, con él, `app/exploracion/` entera: desde el 2026-12-11 el laboratorio de la tienda ya no existe ([ADR 016](architecture/decisions/016-tienda-estantes.md)) y ahí quedan el juguete y el taller experimental (abajo) | Agus elige el lugar |
 | 2026-12-10 | **Refinar el contenido inventado del recorrido** de `/a-pedido` ([ADR 012](architecture/decisions/012-recorrido-del-taller.md), "Abierto"): ejemplos de impresos, sitios y licencias de archivos, boceto, precio y aprobación antes de imprimir, materiales, tamaño, colores, plazos, canal de respuesta y envío de encargos. Todo marcado `TODO(dato): inventado`; `grep -rn "TODO(dato): inventado" apps/tienda/components` lo lista | Agus lo revisa en la página |
 | 2026-12-10 | Decisiones de marca del recorrido (ADR 012, "Abierto"): cuántos recursos del castor van en la llegada y en el cierre, si la huella va en los botones de navegar, la pose de Zúko escondido bajo la hoja, y si en el celular se muestran la hoja vieja y las migas (hoy no: esos dos juegos no existen ahí) | Agus lo decide mirándolo |
@@ -104,6 +105,19 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El castor nuevo, en los renders de la web (2026-12-14)
+
+**Qué cambió** (carril B; [ADR 010](architecture/decisions/010-assets-de-marca.md), enmienda).
+- **Zúko 3D saludando es el castor nuevo**, el mismo modelo que se imprime: en la home, en la
+  mesa y los impresos de `/a-pedido`, en la caja de la serie y en el juguete.
+- **Los dibujos 2D no cambiaron**, y no se modeló ninguna pose más (Agus).
+- **En la caja de la serie conviven los dos castores:** las otras tres poses son las viejas.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué no:** en el ADR.
+
+**Qué sigue:** publicarlo, y el video de la órbita con el castor nuevo.
 
 ### El CI va de lo barato a lo caro, y sólo mira lo que cambió (2026-12-12)
 
@@ -148,22 +162,6 @@ Agus pidió investigar SAST y DAST gratis para el CI y eligió dos de tres.
 
 **Qué sigue:** la `Content-Security-Policy` (pendiente arriba). Las cabeceras
 simples que marcó ZAP entraron el mismo día (enmienda del ADR).
-
-### `/tienda` tiene carrito: un panel al costado (2026-12-12)
-
-**Qué cambió** (carril D, primera parte; [ADR 017](architecture/decisions/017-carrito.md)).
-Agus probó tres formas en un laboratorio y eligió el panel; las otras se borraron.
-- **Lo que agregás vuela a Zúko**, abajo a la derecha, y se guarda en el navegador. Sacar
-  es inmediato, con "Deshacer".
-- **Todavía no se puede comprar, y el panel lo dice.** Precios y stock siguen simulados.
-- **La lógica** está en `apps/tienda/lib/carrito/`, con los primeros tests de la tienda
-  (`npm test`, en CI).
-- Costo en cuota de Firebase: cero.
-
-**Desplegado el mismo día** desde `8c041b6`, con el CI en verde, y usado en la URL pública.
-**Cómo se verificó y qué no:** en el ADR, "Cómo se verificó".
-
-**Qué sigue:** que Agus lo use en su teléfono.
 
 ### `/tienda`, la primera devolución de Agus (2026-12-11)
 

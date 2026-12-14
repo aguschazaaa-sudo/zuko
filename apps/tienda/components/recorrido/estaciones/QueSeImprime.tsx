@@ -59,8 +59,8 @@ export default function QueSeImprime() {
         >
           <span className={styles.carta}>
             <Image
-              src={vistas.sentado['tres-cuartos']}
-              alt="Una figura de Zúko sentado, impresa en 3D"
+              src={vistas.saluda['tres-cuartos']}
+              alt="Una figura de Zúko saludando, impresa en 3D"
               className={styles.foto}
               sizes="(orientation: portrait) 60vw, 14vw"
               // Eager con prioridad baja: perezosa, llegaba tarde a un vuelo

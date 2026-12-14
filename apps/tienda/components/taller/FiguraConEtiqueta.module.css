@@ -8,14 +8,14 @@
   height: 100%;
 }
 
-/* El hilo va atado a la patita que saluda (en la imagen, x 76 %, y 47 %) y
+/* El hilo va atado a la patita que saluda (en la imagen, x 53 %, y 56 %) y
    llega al agujero de la etiqueta. */
 .hilo {
   position: absolute;
-  left: 48%;
+  left: 32%;
   top: 8%;
-  width: 32%;
-  height: 60%;
+  width: 48%;
+  height: 65%;
   overflow: visible;
   pointer-events: none;
 }

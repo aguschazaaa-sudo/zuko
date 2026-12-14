@@ -8,7 +8,7 @@ import styles from './HeroInicio.module.css';
 
 /**
  * Hero de la home: la mezcla de Agus (2026-12-10) sobre la base E4 de la exploración.
- * - Tienda: la vitrina con cinta, con dos figuras (contento y se ríe), y las pisadas.
+ * - Tienda: la vitrina con cinta, con la figura de adelante y de atrás, y las pisadas.
  * - A pedido: el plano punteado de E1 ("Tu idea, en 3D.") y las ondas.
  * - Las cotas de los títulos y las marcas de altura del corte.
  * En el celular (sin hover) las puertas se llaman solas por turnos: ver Escenario.
@@ -20,7 +20,10 @@ export default function HeroInicio() {
         <>
           <Rastros que="huellas" />
           <Vitrina
-            poses={['contento', 'se-rie']}
+            tomas={[
+              { pose: 'saluda', angulo: 'tres-cuartos' },
+              { pose: 'saluda', angulo: 'espalda' },
+            ]}
             className={styles.vitrina}
             encima={<span className={styles.cinta} aria-hidden />}
           />

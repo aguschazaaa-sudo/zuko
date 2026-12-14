@@ -129,6 +129,35 @@ Cuando el CI corra: el control positivo es que el job `tienda` termine en
 en una copia lo haga fallar. Para el renderizado, abrir la página y ver el logo
 y a Zúko (no alcanza un 200).
 
+## Enmienda (2026-12-14): el castor nuevo reemplaza los renders de "saluda"
+
+Agus rehízo a Zúko en 3D para imprimirlo y salió mejor que el del kit. Decidió
+usarlo en la web, **sin redibujar el 2D y sin modelar más poses**. Carril B.
+
+| Qué | Cómo |
+|---|---|
+| Renders de `saluda` | Las 4 vistas y `zuko-saluda-3d-transparente.png`, con el mismo nombre (Next les pone huella). Salen del modelo que se imprime, con los colores de `globals.css` |
+| Las vistas siguen con fondo opaco | La vitrina de la home apila los cuatro ángulos: transparentes, se verían unos a través de otros |
+| Home y `/a-pedido` | Donde se mostraban otras poses del castor viejo, ahora va `saluda`: en la home, de adelante y de atrás |
+| La caja de la serie en `/tienda` | **Conviven los dos**: `saluda` nuevo y las otras tres del kit, que no tienen modelo |
+| Órbita | Todavía la del castor viejo. Se está rehaciendo; hoy ninguna página la usa |
+| Cómo se rehacen | `scripts/marca/` (`render_zuko.py` y `componer_zuko.py`). El `.blend` queda fuera del repo, como los demás modelos |
+
+**Se descartó** sacar los stickers del 3D: se probó, y se pierden los bigotes que
+salen de la cara y el trazo a mano.
+
+**Costo:** cuota de Firestore, cero. Las imágenes nuevas pesan más en el repo (640 px
+en lugar de 420); al visitante Next le manda cada una en el tamaño que se ve. Los
+renders corren acá en segundo plano: cerca de un minuto por imagen.
+
+**Cómo se verificó:** en `next dev` y el navegador integrado, a 1440 px: la home, la
+mesa y los impresos de `/a-pedido`, la caja de la serie y el juguete; a 375 px, la
+home y la mesa. La vuelta de la vitrina se midió cuadro por cuadro: cada baldosa pasa
+por los cuatro ángulos y arranca en el que está quieta. Aparecieron dos desajustes, y
+se corrigieron: el hilo de la etiqueta quedaba atado al aire, y en el estante la
+figura no tocaba la tabla. **No se verificó:** un teléfono de verdad, Safari ni
+"reducir movimiento".
+
 ## Por qué no lleva "Por qué existe esto (no revertir)"
 
 No hay un daño que haya ocurrido: todo lo de arriba es prevención (el import mal

@@ -604,3 +604,23 @@ Las tres imágenes, `eager` y cargadas. Compu sin errores nuevos.
 arriba).
 
 - **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 020](../architecture/decisions/020-lo-barato-primero-en-el-ci.md).
+
+---
+
+## 2026-12-12 — `/tienda` tiene carrito: un panel al costado
+
+**Qué cambió** (carril D, primera parte; [ADR 017](../architecture/decisions/017-carrito.md)).
+Agus probó tres formas en un laboratorio y eligió el panel; las otras se borraron.
+- **Lo que agregás vuela a Zúko**, abajo a la derecha, y se guarda en el navegador. Sacar
+  es inmediato, con "Deshacer".
+- **Todavía no se puede comprar, y el panel lo dice.** Precios y stock siguen simulados.
+- **La lógica** está en `apps/tienda/lib/carrito/`, con los primeros tests de la tienda
+  (`npm test`, en CI).
+- Costo en cuota de Firebase: cero.
+
+**Desplegado el mismo día** desde `8c041b6`, con el CI en verde, y usado en la URL pública.
+**Cómo se verificó y qué no:** en el ADR, "Cómo se verificó".
+
+**Qué sigue:** que Agus lo use en su teléfono.
+
+- **Salió de `_index.md`** el 2026-12-14, por el tope, cuando entró la enmienda del [ADR 010](../architecture/decisions/010-assets-de-marca.md).

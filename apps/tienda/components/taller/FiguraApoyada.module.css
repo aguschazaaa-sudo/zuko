@@ -2,8 +2,8 @@
    En F2 flotaba: la sombra del pie estaba lejos de las patas y el Objeto (alto
    1,4) la corría todavía más. Ahora:
    - `.pie` es una caja cuadrada como la imagen (640 × 640), así las sombras se
-     ubican contra las patas de verdad: en la imagen van de x 22 % a 78 % y
-     apoyan en y ~79 %.
+     ubican contra las patas de verdad: en la imagen van de x 10 % a 62 % (la
+     cola, hasta 87 %) y apoyan en y ~84 %.
    - `.contacto` va en el cuerpo, debajo de la imagen: oscura, chica y casi
      nítida, se mueve con la figura. Es lo que la apoya.
    - `.sombraLarga` va en la sombra del Objeto: la de la lámpara, más grande y
@@ -25,9 +25,9 @@
 
 .contacto {
   position: absolute;
-  left: 17%;
-  top: 73%;
-  width: 66%;
+  left: 8%;
+  top: 75%;
+  width: 74%;
   height: 10%;
   border-radius: 50%;
   background: var(--teal-oscuro);
