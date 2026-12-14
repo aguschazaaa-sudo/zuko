@@ -2,9 +2,10 @@
 
 Uso: python scripts/marca/componer_zuko.py <renders> vistas|orbita <destino>
 
-- vistas: las 4 `zuko-saluda-<ángulo>.png`, sobre el mismo fondo que las otras poses, y
-  `zuko-saluda-3d-transparente.png`. El fondo es opaco a propósito: la vitrina de la home
+- vistas: las 4 `zuko-saluda-<ángulo>.webp`, sobre el mismo fondo que las otras poses, y
+  `zuko-saluda-3d-transparente.webp`. El fondo es opaco a propósito: la vitrina de la home
   apila los cuatro ángulos, y con transparencia se verían unos a través de otros.
+  Van en WebP porque la tienda publicada manda el archivo tal cual, sin achicarlo.
 - orbita: los cuadros sobre crema (`crema-NNN.png`) y transparentes (`alfa-NNN.png`).
 
 Necesita Pillow y numpy.
@@ -18,6 +19,8 @@ from PIL import Image
 TINTA = (0x5A, 0x2E, 0x0E)  # sombra cálida, nunca gris
 FONDO_VISTAS = (0xFF, 0xF7, 0xEE)
 CREMA = (0xFB, 0xF3, 0xE8)  # --crema
+
+WEBP = {"quality": 97, "method": 6}  # con 90 el pelaje se lava
 
 ANGULOS = ("frente", "tres-cuartos", "costado", "espalda")
 
@@ -47,9 +50,9 @@ def main():
     if modo == "vistas":
         for angulo in ANGULOS:
             imagen = componer(renders, angulo)
-            sobre(imagen, FONDO_VISTAS).save(destino / f"zuko-saluda-{angulo}.png", optimize=True)
+            sobre(imagen, FONDO_VISTAS).save(destino / f"zuko-saluda-{angulo}.webp", **WEBP)
             if angulo == "frente":
-                imagen.save(destino / "zuko-saluda-3d-transparente.png", optimize=True)
+                imagen.save(destino / "zuko-saluda-3d-transparente.webp", **WEBP)
     elif modo == "orbita":
         for i, _ in enumerate(sorted(renders.glob("orbita-*-sombra.png"))):
             imagen = componer(renders, f"orbita-{i:03d}")

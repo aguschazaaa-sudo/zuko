@@ -12,10 +12,10 @@
  */
 import type { StaticImageData } from 'next/image';
 
-import saludaFrente from './figuras/zuko-saluda-frente.png';
-import saludaTresCuartos from './figuras/zuko-saluda-tres-cuartos.png';
-import saludaCostado from './figuras/zuko-saluda-costado.png';
-import saludaEspalda from './figuras/zuko-saluda-espalda.png';
+import saludaFrente from './figuras/zuko-saluda-frente.webp';
+import saludaTresCuartos from './figuras/zuko-saluda-tres-cuartos.webp';
+import saludaCostado from './figuras/zuko-saluda-costado.webp';
+import saludaEspalda from './figuras/zuko-saluda-espalda.webp';
 import contentoFrente from './figuras/zuko-contento-frente.png';
 import contentoTresCuartos from './figuras/zuko-contento-tres-cuartos.png';
 import contentoCostado from './figuras/zuko-contento-costado.png';
@@ -28,7 +28,7 @@ import sentadoFrente from './figuras/zuko-sentado-frente.png';
 import sentadoTresCuartos from './figuras/zuko-sentado-tres-cuartos.png';
 import sentadoCostado from './figuras/zuko-sentado-costado.png';
 import sentadoEspalda from './figuras/zuko-sentado-espalda.png';
-import saluda3d from './figuras/zuko-saluda-3d-transparente.png';
+import saluda3d from './figuras/zuko-saluda-3d-transparente.webp';
 
 /** Las 4 poses que tienen figura 3D. `parado` no tiene. */
 export type PoseFigura = 'saluda' | 'contento' | 'se-rie' | 'sentado';

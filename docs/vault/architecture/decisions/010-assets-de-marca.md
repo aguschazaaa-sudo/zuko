@@ -136,7 +136,7 @@ usarlo en la web, **sin redibujar el 2D y sin modelar más poses**. Carril B.
 
 | Qué | Cómo |
 |---|---|
-| Renders de `saluda` | Las 4 vistas y `zuko-saluda-3d-transparente.png`, con el mismo nombre (Next les pone huella). Salen del modelo que se imprime, con los colores de `globals.css` |
+| Renders de `saluda` | Las 4 vistas y `zuko-saluda-3d-transparente`, en **WebP** de calidad 97 (ver "Costo"). Salen del modelo que se imprime, con los colores de `globals.css` |
 | Las vistas siguen con fondo opaco | La vitrina de la home apila los cuatro ángulos: transparentes, se verían unos a través de otros |
 | Home y `/a-pedido` | Donde se mostraban otras poses del castor viejo, ahora va `saluda`: en la home, de adelante y de atrás |
 | La caja de la serie en `/tienda` | **Conviven los dos**: `saluda` nuevo y las otras tres del kit, que no tienen modelo |
@@ -146,9 +146,13 @@ usarlo en la web, **sin redibujar el 2D y sin modelar más poses**. Carril B.
 **Se descartó** sacar los stickers del 3D: se probó, y se pierden los bigotes que
 salen de la cara y el trazo a mano.
 
-**Costo:** cuota de Firestore, cero. Las imágenes nuevas pesan más en el repo (640 px
-en lugar de 420); al visitante Next le manda cada una en el tamaño que se ve. Los
-renders corren acá en segundo plano: cerca de un minuto por imagen.
+**Costo:** cuota de Firestore, cero. Los renders corren acá en segundo plano: cerca de
+un minuto por imagen. **Descarga, medida en producción el 2026-12-14: ahí Next no achica
+las imágenes**, aunque en `next dev` sí (la página pide `/_next/static/media/….png`
+entero). Es lo contrario de lo que dice "Por qué imports estáticos", más arriba: en la
+tienda publicada, lo que pesa el archivo es lo que baja el visitante. Las cuatro vistas
+de la vitrina, como PNG, pesaban unos 650 KB (las del castor viejo, 510); en WebP, unos
+115. Con calidad 90 el pelaje se lavaba.
 
 **Cómo se verificó:** en `next dev` y el navegador integrado, a 1440 px: la home, la
 mesa y los impresos de `/a-pedido`, la caja de la serie y el juguete; a 375 px, la

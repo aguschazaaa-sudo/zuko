@@ -27,7 +27,7 @@ while IFS=: read -r ts ruta; do
     echo "FALLO: $ts importa ./$ruta, que no existe"
     fallos=$((fallos + 1))
   fi
-done < <(grep -oE "from '\./[^']+\.(png|svg|jpg)'" "$MARCA"/*.ts | sed -E "s#^$MARCA/##; s#from '\./##; s#'\$##")
+done < <(grep -oE "from '\./[^']+\.(png|svg|jpg|webp)'" "$MARCA"/*.ts | sed -E "s#^$MARCA/##; s#from '\./##; s#'\$##")
 
 # 2. rutas públicas (videos y portada)
 while IFS=: read -r ts ruta; do
@@ -50,7 +50,7 @@ while read -r archivo; do
     echo "FALLO: $archivo no está en el índice (marca/*.ts)"
     fallos=$((fallos + 1))
   fi
-done < <(find "$MARCA" "$PUBLICO/marca" -type f \( -name '*.png' -o -name '*.svg' -o -name '*.jpg' -o -name '*.mp4' -o -name '*.webm' \) 2>/dev/null | sort)
+done < <(find "$MARCA" "$PUBLICO/marca" -type f \( -name '*.png' -o -name '*.svg' -o -name '*.jpg' -o -name '*.webp' -o -name '*.mp4' -o -name '*.webm' \) 2>/dev/null | sort)
 
 echo "verificar_marca: $revisados revisados · $fallos fallos"
 [ "$fallos" -eq 0 ]

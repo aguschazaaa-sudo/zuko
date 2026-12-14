@@ -117,7 +117,10 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 **Cómo se verificó y qué no:** en el ADR.
 
-**Qué sigue:** publicarlo, y el video de la órbita con el castor nuevo.
+**Desplegado el mismo día** desde `494a42f`, y mirada la home en producción. Ahí se vio que
+las fotos bajan enteras, sin achicar: pasaron a WebP (de unos 650 KB a 115 en la vitrina).
+
+**Qué sigue:** publicar las fotos en WebP, y el video de la órbita con el castor nuevo.
 
 ### El CI va de lo barato a lo caro, y sólo mira lo que cambió (2026-12-12)
 

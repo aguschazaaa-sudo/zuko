@@ -22,7 +22,9 @@ import { stickers, animados, poseSegun, logo } from '@/marca';
 ```
 
 - Las imágenes están importadas: Next sabe su ancho y alto (sin saltos de
-  diseño), les pone huella en el nombre y optimiza los PNG solo.
+  diseño) y les pone huella en el nombre. **No las achica en la tienda publicada**
+  (medido el 2026-12-14, ADR 010, enmienda): lo que pesa el archivo es lo que baja
+  el visitante. Una foto nueva va en WebP, al tamaño que hace falta.
 - Los SVG se sirven tal cual (Next no los toca); los animados animan solos
   adentro de un `<Image>` o un `<img>`.
 - Los videos no se importan: están en `public/marca/video/` y `orbita` da las
