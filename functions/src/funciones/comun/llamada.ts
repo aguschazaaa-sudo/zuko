@@ -12,9 +12,9 @@ import {esErrorDeDominio} from "../../dominio/index.js";
 import type {CodigoErrorDominio} from "../../dominio/errores.js";
 
 /**
- * La región va con App Hosting y con Firestore (design.md, decisión 6).
- * TODO(dato): confirmar en la documentación que Firestore ofrezca us-east4 antes
- * de crear la base; si no, cambia acá y en la base a la vez.
+ * La región va con App Hosting y con Firestore (design.md, decisión 6). Elegida
+ * por Agus el 2026-12-16; la documentación de Firestore la ofrece. El CD frena
+ * si la base no está acá (ADR 019, enmienda del 2026-12-16).
  */
 export const REGION = "us-east4";
 

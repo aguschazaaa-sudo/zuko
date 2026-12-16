@@ -45,7 +45,7 @@ Carril D.
 
 ## 6. Vencimientos
 
-- [ ] 6.1 `vencerPedidos`, programada cada 5 minutos, con una transacción por pedido que vuelve a leer antes de escribir
+- [ ] 6.1 `vencerPedidos`, programada cada 30 minutos (eran 5; Agus, 2026-12-16), con una transacción por pedido que vuelve a leer antes de escribir
 - [ ] 6.2 Los dos índices compuestos en `firestore.indexes.json`
 - [ ] 6.3 Tests concurrentes: dos corridas a la vez (stock sube una vez); pre-reserva de Mercado Pago suelta sin cambiar el estado; pago mientras se suelta (stock correcto, nunca negativo); `comprobante_recibido` vencido no se toca (control negativo); variante apagada no traba
 - [ ] 6.4 Alerta sobre los logs de error de `vencerPedidos`

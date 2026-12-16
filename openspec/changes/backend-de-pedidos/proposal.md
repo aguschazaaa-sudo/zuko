@@ -54,6 +54,6 @@ implementar y verificar en CI.
   real del envío (ADR 021), las fotos de producto y la carga inicial del catálogo.
 - **Bloqueos antes de desplegar** (no antes de escribir): elegir la ubicación de Firestore, y
   separar los datos de la tienda de prueba de los de producción.
-- **Costo en Firebase:** el del ADR 011 (≈ 5 a 15 escrituras por pedido en su vida, ≈ 580
-  lecturas por día fijas de `vencerPedidos`), sin medir contra la cuota.
+- **Costo en Firebase:** el del ADR 011 (≈ 5 a 15 escrituras por pedido en su vida, 96
+  lecturas por día fijas de `vencerPedidos`, cada 30 minutos; eran ≈ 580 cada 5), sin medir contra la cuota.
 - **Carril D** ([workflows](../../../docs/vault/workflows.md)): toca precios, stock y datos de quien compra.

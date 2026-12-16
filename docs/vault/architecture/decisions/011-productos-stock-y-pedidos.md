@@ -1,6 +1,8 @@
 # ADR 011 — Productos, stock y pedidos: el modelo y la vida de un pedido
 
 - **Fecha:** 2026-12-09
+- **Cómo funciona, en diagramas:** [backend-de-pedidos.md](../backend-de-pedidos.md)
+  (dibujado desde el código el 2026-12-16).
 - **Estado:** **aceptada** (Agus, 2026-12-09). **Desde el 2026-12-15 el
   backend está escrito, sin correr ni desplegar** (ver la
   [enmienda](#enmienda-2026-12-15-las-reglas-nuevas-y-el-backend-escrito) al
@@ -246,8 +248,12 @@ el pedido sigue en `esperando_pago`).
 
 ### 5. Los vencimientos: una function programada
 
-`vencerPedidos` corre cada **5 minutos** (propuesta técnica: la pre-reserva de
-Mercado Pago dura minutos, y cada 15 la estiraría de más). Hace dos cosas, cada
+`vencerPedidos` corre cada **30 minutos** (Agus, 2026-12-16; antes, cada 5).
+Con transferencia, que aparta 72 horas, la diferencia no se nota, y son 96
+lecturas fijas por día en vez de 576 (las dos al 1 % o menos de la capa gratis de
+50.000). Lo que se paga: una reserva vencida tarda hasta 30 minutos en volver al
+estante. **Cuando entre Mercado Pago** (pre-reserva de 15 minutos, hoy apagado),
+se revisa: cada 30 la estiraría hasta tres veces su plazo. Hace dos cosas, cada
 pedido en su propia transacción:
 
 1. **Suelta reservas:** pedidos con `reservaActiva` y `reservaVenceEn` vencido →
@@ -423,7 +429,8 @@ por pedido creado:   1 pedido + 1 por producto distinto (stock) + 1 contador
                      + 1 cupón (si hay) + 1 idempotencia + 1 transición ≈ 5 a 8 escrituras
 Mercado Pago:        la pre-reserva se suelta y se vuelve a tomar: ~2 a 4 escrituras más por pedido
 por pedido en su vida: ~5 transiciones más, con su historial ≈ 10 a 15 escrituras
-vencerPedidos:       288 corridas por día × 2 consultas = ~580 lecturas/día fijas, aunque no haya pedidos,
+vencerPedidos:       48 corridas por día × 2 consultas = 96 lecturas/día fijas, aunque no haya pedidos
+                     (cada 30 min desde el 2026-12-16; cada 5 min eran 576, ver la sección 5),
                      más una lectura y ~4 escrituras por reserva o pedido que vence
 catálogo:            1 lectura por producto por render sin caché (~15 al lanzar)
 admin:               1 lectura de admins/{uid} por operación de la gestión
@@ -547,7 +554,7 @@ CI (la verificación es el log del CI, leído, no el color).
 - **Las siete functions**, exportadas en `functions/src/index.ts`: `crearPedido`,
   `verSeguimiento` y `solicitarArrepentimiento` (las tres con App Check),
   `guardarProducto`, `ajustarStock` y `cambiarEstado` (sólo admin) y
-  `vencerPedidos` (cada 5 minutos). Región `us-east4`, en
+  `vencerPedidos` (cada 30 minutos desde el 2026-12-16; ver la sección 5). Región `us-east4`, en
   `functions/src/funciones/comun/llamada.ts` (TODO(dato) hasta confirmar la
   ubicación de Firestore).
 - **Revisiones.** `cazador-de-puertas`: sin hallazgos (las siete tienen test y

@@ -5,7 +5,7 @@
 // cambio, carril D, con el contrato del ADR 004.
 //
 // La región (REGION en funciones/comun/llamada.ts) va con la ubicación de
-// Firestore, que todavía no se eligió — TODO(dato) (ADR 002, design.md decisión 6).
+// Firestore: us-east4, elegida por Agus el 2026-12-16 (ADR 019, enmienda).
 
 import {setGlobalOptions} from "firebase-functions";
 
@@ -22,5 +22,5 @@ export {guardarProducto} from "./funciones/guardarProducto.js";
 export {ajustarStock} from "./funciones/ajustarStock.js";
 export {cambiarEstado} from "./funciones/cambiarEstado.js";
 
-// Programada: cada 5 minutos suelta reservas y vence pedidos sin pagar.
+// Programada: cada 30 minutos suelta reservas y vence pedidos sin pagar.
 export {vencerPedidos} from "./funciones/vencerPedidos.js";
