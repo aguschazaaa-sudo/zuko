@@ -1,8 +1,8 @@
 # ADR 020 — El CI va de lo barato a lo caro, y sólo mira lo que cambió
 
 - **Fecha:** 2026-12-12
-- **Estado:** **aceptada; escrita y probada por partes, sin una corrida real
-  todavía** (falta el push).
+- **Estado:** **aceptada y hecha.** Corrió en GitHub el 2026-12-12; falta ver un push de
+  sólo documentación.
 - **Carril:** B ([workflows](../../workflows.md)): toca `cd.yml`, que decide qué se
   publica. No cambia nada de la tienda, ni toca cobros.
 - **Decide:** Agus, el principio ("left to right", que no se pierda tiempo); Claude,
@@ -94,8 +94,13 @@ a menos de un minuto, y el de documentación a unos 20 s.
 - Los cuatro archivos parsean, y comparando paso por paso con lo anterior no se perdió
   ningún chequeo.
 
-**Falta, con el push:**
-- **Positivo:** la primera corrida revisa las tres apps (cambió `ci.yml`), y `SonarQube
-  Cloud` y `ZAP` aparecen como corridas aparte.
-- **Negativo:** el CD no publica nada (la tienda no cambió), y el push de documentación
-  siguiente deja `functions`, `tienda` y `gestion` en `skipped`.
+**Con la corrida real, 2026-12-12**, sobre `2a6a2eb`:
+- **CI** (`49019389528`): `hooks` primero, en 10 s, y después las tres apps, los cuatro
+  jobs en `success`. El log dice por qué las tres: cambió `ci.yml`. Tardó 106 s, por la
+  gestión (91 s); la tienda, 34 s.
+- **Sonar y ZAP**, en corridas aparte (`49019389469` y `49019389447`), en `success`.
+- **El CD** (`49019575522`) no publicó nada: sus tres jobs de después de decidir, en
+  `skipped`, y las dos tiendas siguen sirviendo `fc29436`.
+
+**Falta:** un push de sólo documentación, que tiene que dejar `functions`, `tienda` y
+`gestion` en `skipped`; y medir uno que toque sólo la tienda.
