@@ -202,7 +202,9 @@ function canonico(valor: unknown): string {
     const objeto = valor as Record<string, unknown>;
     const claves = Object.keys(objeto)
       .filter((clave) => objeto[clave] !== undefined)
-      .sort();
+      // Por punto de código, no con localeCompare: la huella tiene que dar lo mismo en
+      // cualquier máquina, y el orden de localeCompare depende del idioma del sistema.
+      .sort((a, b) => Number(a > b) - Number(a < b));
     return `{${claves.map((clave) => `${JSON.stringify(clave)}:${canonico(objeto[clave])}`).join(",")}}`;
   }
   return JSON.stringify(valor) ?? "null";

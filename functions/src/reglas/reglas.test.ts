@@ -87,6 +87,8 @@ async function leerSinReglas(ruta: string, id: string) {
   return datos;
 }
 
+// Cada `assertFails` va envuelto en `assert.ok(...)`: SonarQube (S2699) no reconoce
+// `assertFails` como aserción, y `assertFails` devuelve el error de permiso, que tiene que existir.
 describe("catálogo: se lee en público, nadie lo escribe", () => {
   it("un visitante sin cuenta lee un producto (control positivo)", async () => {
     const foto = await assertSucceeds(getDoc(doc(anonimo(), "productos", "figura-1")));
@@ -99,7 +101,7 @@ describe("catálogo: se lee en público, nadie lo escribe", () => {
   });
 
   it("una lista por encima del tope se rechaza (control negativo de la lista)", async () => {
-    await assertFails(getDocs(query(collection(anonimo(), "productos"), limit(101))));
+    assert.ok(await assertFails(getDocs(query(collection(anonimo(), "productos"), limit(101)))));
   });
 
   it("nadie escribe un producto, tampoco un admin", async () => {
@@ -108,9 +110,9 @@ describe("catálogo: se lee en público, nadie lo escribe", () => {
       ["cuenta sin habilitar", cuenta()],
       ["admin", admin()],
     ] as const) {
-      await assertFails(setDoc(doc(db, "productos", "nuevo"), { tipo: "figura", nombre: quien }));
-      await assertFails(updateDoc(doc(db, "productos", "figura-1"), { nombre: quien }));
-      await assertFails(deleteDoc(doc(db, "productos", "figura-1")));
+      assert.ok(await assertFails(setDoc(doc(db, "productos", "nuevo"), { tipo: "figura", nombre: quien })));
+      assert.ok(await assertFails(updateDoc(doc(db, "productos", "figura-1"), { nombre: quien })));
+      assert.ok(await assertFails(deleteDoc(doc(db, "productos", "figura-1"))));
     }
     assert.equal(await leerSinReglas("productos", "nuevo"), undefined);
     assert.equal((await leerSinReglas("productos", "figura-1") as { nombre: string }).nombre, "Zúko");
@@ -119,11 +121,11 @@ describe("catálogo: se lee en público, nadie lo escribe", () => {
 
 describe("lo privado del producto: sólo un admin", () => {
   it("un visitante no lee `privado`", async () => {
-    await assertFails(getDoc(doc(anonimo(), "productos", "figura-1", "privado", "versiones")));
+    assert.ok(await assertFails(getDoc(doc(anonimo(), "productos", "figura-1", "privado", "versiones"))));
   });
 
   it("una cuenta sin habilitar no lee `privado`", async () => {
-    await assertFails(getDoc(doc(cuenta(), "productos", "figura-1", "privado", "versiones")));
+    assert.ok(await assertFails(getDoc(doc(cuenta(), "productos", "figura-1", "privado", "versiones"))));
   });
 
   it("un admin sí lee `privado` (control positivo)", async () => {
@@ -134,19 +136,21 @@ describe("lo privado del producto: sólo un admin", () => {
   });
 
   it("ni un admin escribe `privado` desde el cliente", async () => {
-    await assertFails(
-      setDoc(doc(admin(), "productos", "figura-1", "privado", "versiones"), { secretas: { x: 1 } }),
+    assert.ok(
+      await assertFails(
+        setDoc(doc(admin(), "productos", "figura-1", "privado", "versiones"), { secretas: { x: 1 } }),
+      ),
     );
   });
 });
 
 describe("pedidos, cupones y config: sólo los lee un admin", () => {
   it("un anónimo no lee un pedido", async () => {
-    await assertFails(getDoc(doc(anonimo(), "pedidos", "p1")));
+    assert.ok(await assertFails(getDoc(doc(anonimo(), "pedidos", "p1"))));
   });
 
   it("una cuenta sin `admins/{uid}` tampoco lee un pedido", async () => {
-    await assertFails(getDoc(doc(cuenta(), "pedidos", "p1")));
+    assert.ok(await assertFails(getDoc(doc(cuenta(), "pedidos", "p1"))));
   });
 
   it("un admin lee un pedido (control positivo)", async () => {
@@ -156,15 +160,15 @@ describe("pedidos, cupones y config: sólo los lee un admin", () => {
 
   it("un admin lee la lista de pedidos; una cuenta sin habilitar no", async () => {
     await assertSucceeds(getDocs(collection(admin(), "pedidos")));
-    await assertFails(getDocs(collection(cuenta(), "pedidos")));
+    assert.ok(await assertFails(getDocs(collection(cuenta(), "pedidos"))));
   });
 
   it("cupones y config: el admin lee, los demás no", async () => {
     await assertSucceeds(getDoc(doc(admin(), "cupones", "c1")));
     await assertSucceeds(getDoc(doc(admin(), "config", "tienda")));
     for (const db of [anonimo(), cuenta()]) {
-      await assertFails(getDoc(doc(db, "cupones", "c1")));
-      await assertFails(getDoc(doc(db, "config", "tienda")));
+      assert.ok(await assertFails(getDoc(doc(db, "cupones", "c1"))));
+      assert.ok(await assertFails(getDoc(doc(db, "config", "tienda"))));
     }
   });
 });
@@ -172,48 +176,48 @@ describe("pedidos, cupones y config: sólo los lee un admin", () => {
 describe("nadie escribe pedidos, cupones, config, contadores ni idempotencia", () => {
   it("nadie crea un pedido directo en la base, tampoco un admin", async () => {
     for (const db of [anonimo(), cuenta(), admin()]) {
-      await assertFails(addDoc(collection(db, "pedidos"), { numero: 99, estado: "pagado" }));
-      await assertFails(setDoc(doc(db, "pedidos", "pirata"), { numero: 99, estado: "pagado" }));
-      await assertFails(updateDoc(doc(db, "pedidos", "p1"), { estado: "pagado" }));
-      await assertFails(deleteDoc(doc(db, "pedidos", "p1")));
+      assert.ok(await assertFails(addDoc(collection(db, "pedidos"), { numero: 99, estado: "pagado" })));
+      assert.ok(await assertFails(setDoc(doc(db, "pedidos", "pirata"), { numero: 99, estado: "pagado" })));
+      assert.ok(await assertFails(updateDoc(doc(db, "pedidos", "p1"), { estado: "pagado" })));
+      assert.ok(await assertFails(deleteDoc(doc(db, "pedidos", "p1"))));
     }
     assert.equal(await leerSinReglas("pedidos", "pirata"), undefined);
     assert.equal((await leerSinReglas("pedidos", "p1") as { estado: string }).estado, "pendiente_de_pago");
   });
 
   it("el admin no escribe cupones ni config desde el cliente", async () => {
-    await assertFails(setDoc(doc(admin(), "cupones", "c2"), { codigo: "REGALO" }));
-    await assertFails(updateDoc(doc(admin(), "config", "tienda"), { arrepentimientoDias: 0 }));
+    assert.ok(await assertFails(setDoc(doc(admin(), "cupones", "c2"), { codigo: "REGALO" })));
+    assert.ok(await assertFails(updateDoc(doc(admin(), "config", "tienda"), { arrepentimientoDias: 0 })));
   });
 
   it("contadores e idempotencia: ni lectura ni escritura, ni de un admin", async () => {
     for (const coleccion of ["contadores", "idempotencia"]) {
       const id = coleccion === "contadores" ? "pedidos" : "clave-1";
-      await assertFails(getDoc(doc(admin(), coleccion, id)));
-      await assertFails(setDoc(doc(admin(), coleccion, id), { pisado: true }));
+      assert.ok(await assertFails(getDoc(doc(admin(), coleccion, id))));
+      assert.ok(await assertFails(setDoc(doc(admin(), coleccion, id), { pisado: true })));
     }
   });
 });
 
 describe("`admins/`: se habilita sólo a mano", () => {
   it("nadie crea su propio `admins/{uid}` y sigue sin acceso", async () => {
-    await assertFails(setDoc(doc(cuenta(), "admins", CUENTA), { creadoAMano: false }));
+    assert.ok(await assertFails(setDoc(doc(cuenta(), "admins", CUENTA), { creadoAMano: false })));
     assert.equal(await leerSinReglas("admins", CUENTA), undefined);
     // Control: la cuenta sigue afuera, y el admin de verdad (sembrado a mano) entra.
-    await assertFails(getDoc(doc(cuenta(), "pedidos", "p1")));
+    assert.ok(await assertFails(getDoc(doc(cuenta(), "pedidos", "p1"))));
     await assertSucceeds(getDoc(doc(admin(), "pedidos", "p1")));
   });
 
   it("ni un admin crea otro admin ni lee `admins/` desde el cliente", async () => {
-    await assertFails(setDoc(doc(admin(), "admins", "otro"), { creadoAMano: false }));
-    await assertFails(getDoc(doc(admin(), "admins", ADMIN)));
-    await assertFails(deleteDoc(doc(admin(), "admins", ADMIN)));
+    assert.ok(await assertFails(setDoc(doc(admin(), "admins", "otro"), { creadoAMano: false })));
+    assert.ok(await assertFails(getDoc(doc(admin(), "admins", ADMIN))));
+    assert.ok(await assertFails(deleteDoc(doc(admin(), "admins", ADMIN))));
     assert.equal(await leerSinReglas("admins", "otro"), undefined);
   });
 
   it("un anónimo tampoco toca `admins/`", async () => {
-    await assertFails(getDoc(doc(anonimo(), "admins", ADMIN)));
-    await assertFails(setDoc(doc(anonimo(), "admins", "x"), { creadoAMano: false }));
+    assert.ok(await assertFails(getDoc(doc(anonimo(), "admins", ADMIN))));
+    assert.ok(await assertFails(setDoc(doc(anonimo(), "admins", "x"), { creadoAMano: false })));
   });
 });
 
@@ -222,7 +226,7 @@ describe("lo que no se nombra, cerrado", () => {
     await entorno.withSecurityRulesDisabled(async (contexto) => {
       await setDoc(doc(contexto.firestore(), "inventada", "x"), { a: 1 });
     });
-    await assertFails(getDoc(doc(admin(), "inventada", "x")));
-    await assertFails(setDoc(doc(admin(), "inventada", "y"), { a: 2 }));
+    assert.ok(await assertFails(getDoc(doc(admin(), "inventada", "x"))));
+    assert.ok(await assertFails(setDoc(doc(admin(), "inventada", "y"), { a: 2 })));
   });
 });

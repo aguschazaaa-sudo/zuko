@@ -180,7 +180,12 @@ def recorrer(origen, nombres):
 def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
-    salida = pathlib.Path(sys.argv[1])
+    # La salida trae el origen de los envíos (un dato privado): sólo puede ir adentro de
+    # docs/privado/, que no se versiona. Un argumento que apunte a otro lado se rechaza.
+    privado = (pathlib.Path(__file__).resolve().parents[2] / "docs" / "privado").resolve()
+    salida = pathlib.Path(sys.argv[1]).resolve()
+    if not salida.is_relative_to(privado):
+        raise SystemExit(f"La salida tiene que ir adentro de {privado} (el repo es público).")
     origenes = sys.argv[2:]
     hoy = datetime.date.today().isoformat()
 

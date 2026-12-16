@@ -32,8 +32,8 @@ describe("validarVersiones", () => {
   });
 
   it("Chances que suman 100 pasan (control positivo del anterior)", () => {
-    validarVersiones([version("a", 50), version("b", 30), version("c", 20)]);
-    validarVersiones(cajaConSecreta());
+    assert.doesNotThrow(() => validarVersiones([version("a", 50), version("b", 30), version("c", 20)]));
+    assert.doesNotThrow(() => validarVersiones(cajaConSecreta()));
   });
 
   it("Suma en centésimas enteras: 33,33 + 33,33 + 33,34 da 100 justo, y 33,33 tres veces no", () => {

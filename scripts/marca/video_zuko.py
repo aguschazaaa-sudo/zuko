@@ -10,7 +10,13 @@ import sys
 
 import bpy
 
-CUADROS, DESTINO = (os.path.abspath(p) for p in sys.argv[sys.argv.index("--") + 1:][:2])
+CUADROS, DESTINO = (os.path.realpath(p) for p in sys.argv[sys.argv.index("--") + 1:][:2])
+
+# Los videos se escriben sólo adentro del repo (lo normal: apps/tienda/public/marca/video).
+# Un destino que apunte a otro lado se rechaza antes de crear nada.
+RAIZ = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if os.path.commonpath([RAIZ, DESTINO]) != RAIZ:
+    raise SystemExit(f"El destino tiene que estar adentro del repo ({RAIZ}).")
 
 # (lado, serie de cuadros, contenedor, códec, kb/s, transparente)
 VIDEOS = [

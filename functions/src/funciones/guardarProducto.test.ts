@@ -275,7 +275,7 @@ describe("guardarProducto: contra una reserva en vuelo", () => {
       variantes: {[VARIANTE]: {atributos: {}, activa: true, precio: PRECIO + 1}},
     });
     const guardado = guardar(edicion);
-    const todas = resolverTodas([pedido, guardado]); // ya con sus manejadores puestos
+    const todas = resolverTodas<unknown>([pedido, guardado]); // ya con sus manejadores puestos
     await esperar(300); // que guardarProducto arranque su transacción de verdad
     pausa.liberar();
 
@@ -303,7 +303,7 @@ describe("guardarProducto: contra una reserva en vuelo", () => {
         limitada: true,
         variantes: {[VARIANTE]: {atributos: {}, activa: true, precio: PRECIO + vuelta + 1}},
       });
-      const resultados = await resolverTodas([
+      const resultados = await resolverTodas<unknown>([
         crearPedidoNucleo(db, CON_APP_CHECK, compra(), {cotizador: new CotizadorFalso(), ahoraMs: ahoraFijo}),
         guardar(edicion),
       ]);

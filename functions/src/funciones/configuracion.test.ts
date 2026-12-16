@@ -17,7 +17,7 @@ import {EventEmitter} from "node:events";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {before, describe, it} from "node:test";
-import {getApps, initializeApp} from "firebase-admin/app";
+import {deleteApp, getApps, initializeApp} from "firebase-admin/app";
 import {onCall} from "firebase-functions/https";
 import {REGION} from "./comun/llamada.js";
 import {ajustarStock} from "./ajustarStock.js";
@@ -218,7 +218,7 @@ describe("Importar las functions no conecta a nada", () => {
     // Control negativo: el chequeo mira de verdad. Iniciar una app lo hace subir.
     const app = initializeApp({projectId: "demo-zuco-configuracion"}, "sonda-de-configuracion");
     assert.equal(getApps().length, 1);
-    return app.delete();
+    return deleteApp(app);
   });
 });
 
