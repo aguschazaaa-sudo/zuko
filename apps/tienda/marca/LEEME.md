@@ -166,8 +166,10 @@ saluda, 3 s en loop. Inicio y ficha.
 - Lo que el componente tiene que hacer (el navegador no lo hace solo): con
   "reducir movimiento", sin `autoPlay` (queda la portada); y reproducir sólo
   cuando está en pantalla.
-- **Provisorio:** la versión final se hace en Blender. Cuando llegue, va con un
-  nombre nuevo (lo de `public/` no lleva huella y el CDN puede servir el viejo).
+- **Es el castor nuevo** (2026-12-14). Se rehace con `render_zuko.py` y
+  `componer_zuko.py` en modo `orbita`, y `scripts/marca/video_zuko.py`. Si cambia, va
+  con un nombre nuevo (lo de `public/` no lleva huella y el CDN puede servir el viejo).
+- **Todavía no lo usa ninguna página.**
 
 ## Lo que quedó en el zip del kit, y por qué
 

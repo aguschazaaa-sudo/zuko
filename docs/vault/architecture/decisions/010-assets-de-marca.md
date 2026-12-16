@@ -140,8 +140,8 @@ usarlo en la web, **sin redibujar el 2D y sin modelar más poses**. Carril B.
 | Las vistas siguen con fondo opaco | La vitrina de la home apila los cuatro ángulos: transparentes, se verían unos a través de otros |
 | Home y `/a-pedido` | Donde se mostraban otras poses del castor viejo, ahora va `saluda`: en la home, de adelante y de atrás |
 | La caja de la serie en `/tienda` | **Conviven los dos**: `saluda` nuevo y las otras tres del kit, que no tienen modelo |
-| Órbita | Todavía la del castor viejo. Se está rehaciendo; hoy ninguna página la usa |
-| Cómo se rehacen | `scripts/marca/` (`render_zuko.py` y `componer_zuko.py`). El `.blend` queda fuera del repo, como los demás modelos |
+| Órbita | `zuko-orbita-v2-*`, del castor nuevo: 72 cuadros, 3 s en loop, con los mismos tamaños y formatos. Los videos viejos se borraron. Hoy ninguna página la usa |
+| Cómo se rehacen | `scripts/marca/` (`render_zuko.py`, `componer_zuko.py` y, para la órbita, `video_zuko.py`). El `.blend` queda fuera del repo, como los demás modelos |
 
 **Se descartó** sacar los stickers del 3D: se probó, y se pierden los bigotes que
 salen de la cara y el trazo a mano.

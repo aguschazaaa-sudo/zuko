@@ -13,19 +13,18 @@
  * movimiento" no arranca (queda la portada, sin autoPlay: zuco-refinar), y se reproduce sólo
  * cuando está en pantalla (IntersectionObserver; preload="none" sólo evita bajarlo antes).
  *
- * PROVISORIO: render simple, sin luces de estudio. La versión final se hace en Blender con el
- * GLB de saluda y el mismo movimiento. Cuando llegue, va con nombre NUEVO (por ejemplo
- * zuko-orbita-v2-320.mp4): lo de public/ no lleva huella en el nombre y el CDN puede seguir
+ * Es el castor nuevo (2026-12-14, ADR 010, enmienda); se rehace con scripts/marca/. Si cambia,
+ * va con nombre NUEVO (v3): lo de public/ no lleva huella en el nombre y el CDN puede seguir
  * sirviendo el viejo.
  */
 export const orbita = {
   /** Fondo crema. Anda en todos los navegadores, iPhone incluido: es el de por defecto. 320 px pesa 88 KB. */
-  mp4: { 320: '/marca/video/zuko-orbita-320.mp4', 640: '/marca/video/zuko-orbita-640.mp4' },
+  mp4: { 320: '/marca/video/zuko-orbita-v2-320.mp4', 640: '/marca/video/zuko-orbita-v2-640.mp4' },
   /**
    * Fondo transparente, para apoyarlo sobre cualquier color. Safari no muestra bien la
    * transparencia (para iPhone haría falta un MOV HEVC con alfa, que se exporta desde una Mac).
    */
-  webmTransparente: { 320: '/marca/video/zuko-orbita-320-transparente.webm', 640: '/marca/video/zuko-orbita-640-transparente.webm' },
+  webmTransparente: { 320: '/marca/video/zuko-orbita-v2-320-transparente.webm', 640: '/marca/video/zuko-orbita-v2-640-transparente.webm' },
   /** Portada 640 × 640 sobre crema: se ve mientras carga y cuando se pidió menos movimiento. */
-  poster: '/marca/video/zuko-orbita-poster.jpg',
+  poster: '/marca/video/zuko-orbita-v2-poster.jpg',
 } as const;
