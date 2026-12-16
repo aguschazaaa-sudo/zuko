@@ -81,13 +81,55 @@ lo exige ahora el CI, no el CD.
 
 | Qué | Por qué todavía no | Entra cuando |
 |---|---|---|
-| **Reglas e índices de Firestore** | **La base no existe, y `firebase deploy --only firestore` la crea sola en `nam5`** (`deploy/firestore/prepare.js` de la CLI) si `firebase.json` no dice otra cosa. La ubicación no se cambia nunca ([ADR 002](002-firebase-backend-y-hosting.md)) | Agus elige la ubicación y se crea la base a propósito |
+| ~~**Reglas e índices de Firestore**~~ (entran el 2026-12-16, enmienda de abajo) | **La base no existe, y `firebase deploy --only firestore` la crea sola en `nam5`** (`deploy/firestore/prepare.js` de la CLI) si `firebase.json` no dice otra cosa. La ubicación no se cambia nunca ([ADR 002](002-firebase-backend-y-hosting.md)) | Agus elige la ubicación y se crea la base a propósito |
 | Reglas de Storage | No hay bucket de Storage | Se crea, con la subida de comprobantes o fotos |
-| Functions | No hay ninguna exportada | Entra la primera ([ADR 011](011-productos-stock-y-pedidos.md)) |
+| ~~Functions~~ (entran el 2026-12-16) | No hay ninguna exportada | Entra la primera ([ADR 011](011-productos-stock-y-pedidos.md)) |
 | La gestión (Hosting) | Es la pantalla de inicio de la plantilla, sin login: publicarla es abrir un panel interno vacío | Tiene su primera función y su login |
 
 Cuando entren, van **antes** que la tienda, con `needs:`, en el orden de
 [workflows](../../workflows.md).
+
+### Enmienda (2026-12-16): entra el backend, con producción
+
+Agus eligió (2026-12-16): base en **`us-east4`**, **un solo proyecto** (`zuko-3d`)
+por ahora, y el backend **por el CD**. Carril B (cambia qué se publica) sobre código
+del carril D.
+
+- **Reglas, índices y functions salen en el job `produccion`**, con la misma
+  aprobación de Agus y en orden: reglas e índices → functions → tienda. No en el
+  canal de prueba: con una sola base, prueba y producción comparten el backend.
+- **Sale sólo si cambió:** `que_desplegar.sh` mira un tercer argumento (`tienda`,
+  `backend` o `todo`). Producción se mueve con `todo`; el backend, con `backend`.
+- **La tienda se vuelve a publicar con el backend**, aunque no haya cambiado: el
+  backend no tiene `version.txt` propio, y así el de la tienda de producción dice
+  también qué commit tiene el backend. Cuesta una compilación de la tienda.
+- **Guarda de la ubicación:** antes de tocar Firestore, el job exige que la base
+  `(default)` exista y esté en `us-east4`. **La base la crea Agus a mano**: si no,
+  `firebase deploy` la crearía sola en `nam5`, para siempre.
+- **Verificación después de desplegar:** las siete functions en `us-east4`, ninguna
+  en otra región (control negativo: `us-central1` es la región por defecto), y el
+  job de Cloud Scheduler cada 30 minutos.
+- **Pendiente:** el proyecto de prueba aparte, **antes del checkout** (que haya
+  pedidos de prueba).
+
+**Lo que hace Agus antes del primer deploy del backend** (una sola vez):
+
+1. Crear la base: Firestore → Crear base de datos → edición Standard → ubicación
+   **`us-east4`** → modo producción.
+2. Dar permisos a `cd-github@zuko-3d.iam.gserviceaccount.com`. Confirmados en la
+   documentación de Firebase para desplegar functions: `roles/cloudfunctions.developer`
+   y `roles/iam.serviceAccountUser` (sobre la cuenta que corre las functions,
+   `PROYECTO-compute@developer.gserviceaccount.com`). **A confirmar en la primera
+   corrida** (la documentación leída no los nombra): `roles/firebaserules.admin`
+   (reglas), `roles/datastore.indexAdmin` (índices), `roles/datastore.viewer` (leer
+   la ubicación de la base), `roles/cloudscheduler.admin` (la programada) y
+   `roles/artifactregistry.admin` (la política de limpieza de imágenes). Si falta
+   uno, el paso falla y dice cuál.
+3. Habilitar las APIs: Cloud Functions, Cloud Run, Cloud Build, Artifact Registry,
+   Cloud Scheduler, Eventarc y Firestore (lista sin confirmar en la documentación).
+
+Con esto, `cd-github` **sí** toca Firestore y functions: el párrafo de abajo
+("No puede… tocar Firestore") vale hasta esta enmienda.
 
 ## Lo que se descartó, y por qué
 

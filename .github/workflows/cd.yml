@@ -1,14 +1,21 @@
-# CD de Zuco: publica la TIENDA (App Hosting). ADR 019.
+# CD de Zuco: publica la TIENDA (App Hosting) y el BACKEND (reglas, índices y
+# functions de Firestore). ADR 019 y su enmienda del 2026-12-16.
 #
-#   push a main → CI en verde → canal de prueba (solo) → Agus aprueba → producción
+#   push a main → CI en verde → canal de prueba (sólo la tienda)
+#               → Agus aprueba → producción: reglas e índices → functions → tienda
 #
 # Publica el commit que el CI dio por bueno, nunca la copia de trabajo de nadie.
 # Qué hay para desplegar lo decide scripts/que_desplegar.sh, comparando con lo que
 # cada tienda está sirviendo; que haya salido bien, scripts/verificar_release.sh.
 #
-# Sólo la tienda. Las reglas, las functions y la gestión NO están acá a propósito:
-# la base de Firestore todavía no existe y desplegar las reglas la crearía en la
-# región por defecto, que no se cambia nunca más (ADR 019, "Lo que no entra").
+# El backend sale SÓLO en el job de producción, con la misma aprobación: la tienda de
+# prueba y la de producción comparten el proyecto zuko-3d, y por ahora hay una sola
+# base (Agus, 2026-12-16). Se vuelve a publicar la tienda con él, para que su
+# version.txt diga también qué commit tiene el backend.
+#
+# Antes de tocar Firestore se exige que la base exista y esté en us-east4: si no
+# existiera, `firebase deploy` la crearía sola en la región por defecto, que no se
+# cambia nunca más. La base la crea Agus, a mano. La gestión todavía no está acá.
 #
 # Entra a Google Cloud sin ninguna clave guardada: GitHub firma quién es esta
 # corrida y Google le presta la cuenta cd-github sólo a ESTE archivo, en main y en
@@ -37,6 +44,8 @@ env:
   FIREBASE_TOOLS: 15.39.0
   URL_PRUEBA: https://tienda-prueba--zuko-3d.us-east4.hosted.app
   URL_PRODUCCION: https://tienda--zuko-3d.us-east4.hosted.app
+  # La de la base de Firestore y la de las functions (functions/src/funciones/comun/llamada.ts).
+  REGION: us-east4
 
 jobs:
   decidir:
@@ -59,6 +68,7 @@ jobs:
       commit: ${{ steps.mirar.outputs.commit }}
       prueba: ${{ steps.mirar.outputs.prueba }}
       produccion: ${{ steps.mirar.outputs.produccion }}
+      backend: ${{ steps.mirar.outputs.backend }}
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
@@ -80,12 +90,15 @@ jobs:
         id: mirar
         run: |
           set -e
-          prueba=$(bash scripts/que_desplegar.sh "$URL_PRUEBA" "$COMMIT")
-          produccion=$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT")
-          { echo "commit=$COMMIT"; echo "prueba=$prueba"; echo "produccion=$produccion"; } >> "$GITHUB_OUTPUT"
+          prueba=$(bash scripts/que_desplegar.sh "$URL_PRUEBA" "$COMMIT" tienda)
+          # Producción se mueve si cambió la tienda o el backend; el backend, sólo si él cambió.
+          produccion=$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT" todo)
+          backend=$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT" backend)
+          { echo "commit=$COMMIT"; echo "prueba=$prueba"; echo "produccion=$produccion"; echo "backend=$backend"; } >> "$GITHUB_OUTPUT"
           { echo "Commit \`${COMMIT:0:7}\`: $(git log -1 --format=%s "$COMMIT")"; echo
             echo "| Canal | ¿Se despliega? |"; echo "|---|---|"
             echo "| [prueba]($URL_PRUEBA) | $prueba |"; echo "| [producción]($URL_PRODUCCION) | $produccion |"
+            echo "| backend (reglas, índices, functions), con producción | $backend |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   prueba:
@@ -170,7 +183,8 @@ jobs:
       !cancelled() && needs.decidir.outputs.produccion == 'si' &&
       (needs.prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Con backend: reglas, siete functions y la tienda, uno detrás del otro.
+    timeout-minutes: 45
     environment:
       name: produccion
       url: ${{ steps.url.outputs.url }}
@@ -181,6 +195,7 @@ jobs:
       id-token: write
     env:
       COMMIT: ${{ needs.decidir.outputs.commit }}
+      BACKEND: ${{ needs.decidir.outputs.backend }}
     steps:
       - id: url
         run: echo "url=$URL_PRODUCCION" >> "$GITHUB_OUTPUT"
@@ -193,7 +208,7 @@ jobs:
       - name: No volver atrás
         run: |
           git fetch --quiet origin main
-          [ "$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT")" = si ] \
+          [ "$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT" todo)" = si ] \
             || { echo "::error::Producción ya tiene algo igual o más nuevo que este commit"; exit 1; }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -206,6 +221,49 @@ jobs:
         with:
           workload_identity_provider: ${{ env.PROVEEDOR }}
           service_account: ${{ env.CUENTA }}
+
+      # --- Backend: reglas e índices → functions (orden de CLAUDE.md) ---
+      - name: La base existe y está en us-east4
+        if: env.BACKEND == 'si'
+        run: |
+          ubicacion=$(gcloud firestore databases describe --database='(default)' \
+            --project="$PROYECTO" --format='value(locationId)') \
+            || { echo "::error::No existe la base (default) de Firestore. La crea Agus a mano en $REGION: un deploy la crearía sola en otra región, para siempre"; exit 1; }
+          [ "$ubicacion" = "$REGION" ] \
+            || { echo "::error::La base está en '$ubicacion', no en $REGION: no se despliega"; exit 1; }
+          echo "Base (default) en $ubicacion."
+      - name: Reglas e índices
+        if: env.BACKEND == 'si'
+        run: firebase deploy --only firestore:rules,firestore:indexes --project "$PROYECTO" --non-interactive
+      - name: Dependencias de functions
+        if: env.BACKEND == 'si'
+        run: npm ci --prefix functions --no-audit --no-fund
+      # --force: sin preguntar, borra las functions que ya no están en el código y
+      # deja la política de limpieza de imágenes de Artifact Registry.
+      - name: Functions
+        if: env.BACKEND == 'si'
+        run: firebase deploy --only functions --project "$PROYECTO" --non-interactive --force
+      # Que estén las siete, en us-east4 y en ningún otro lado (control negativo:
+      # una function en la región por defecto, us-central1, sería un error de región),
+      # y que la programada corra cada 30 minutos.
+      - name: Verificar el backend publicado
+        if: env.BACKEND == 'si'
+        run: |
+          esperadas="ajustarStock cambiarEstado crearPedido guardarProducto solicitarArrepentimiento vencerPedidos verSeguimiento"
+          todas=$(gcloud functions list --project="$PROYECTO" --format='value(name)')
+          echo "$todas"
+          for f in $esperadas; do
+            echo "$todas" | grep -q "locations/$REGION/functions/$f\$" \
+              || { echo "::error::Falta $f en $REGION"; exit 1; }
+          done
+          fuera=$(echo "$todas" | grep -v "locations/$REGION/" || true)
+          [ -z "$fuera" ] || { echo "::error::Hay functions fuera de $REGION: $fuera"; exit 1; }
+          gcloud scheduler jobs list --project="$PROYECTO" --location="$REGION" --format='value(schedule)' \
+            | grep -qx "every 30 minutes" \
+            || { echo "::error::No hay un job de Cloud Scheduler cada 30 minutos en $REGION"; exit 1; }
+          echo "Las siete functions en $REGION, y vencerPedidos cada 30 minutos."
+
+      # --- La tienda (siempre: su version.txt dice qué commit es también el backend) ---
       - name: Desplegar
         run: firebase deploy --only apphosting:tienda --project "$PROYECTO" --non-interactive
       - name: Verificar lo publicado
