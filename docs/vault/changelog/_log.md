@@ -607,6 +607,32 @@ arriba).
 
 ---
 
+## 2026-12-11 — `/tienda`, la primera devolución de Agus
+
+**Qué cambió** (carril B; cada pedido y su causa, en la enmienda del
+[ADR 016](../architecture/decisions/016-tienda-estantes.md)):
+- **La llegada** deja ver lo que sigue y es una vidriera con piezas, no Zúko solo.
+- **La navegación** son carteles colgados de la tabla; se fueron los filtros.
+- **Todos los productos se dan vuelta**; "Agregar" está en el dorso.
+- **La secreta es una card mordida** (se fueron los dientes).
+- **La Serie 1 se vende sólo en caja cerrada** (decisión de Agus).
+- **El final es un estante vacío** que lleva a `/a-pedido`.
+- **Dos arreglos:** con el dedo sobre una fila la página no bajaba (era una regla de
+  `lenis.css`), y los tickets de "De series" no se leían.
+- **Tres propuestas** en `/exploracion/taller-experimental` (sólo `next dev`).
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó:** en `next dev` y el navegador integrado, a 360, 375, 665 y 1440
+px, con control negativo para el scroll. **Desplegada el mismo día** desde `7b488e5`,
+con el CI en verde, y mirada en producción a 375 px (detalle en la enmienda). **No se
+verificó:** un dedo de verdad, Safari ni "reducir movimiento" en vivo.
+
+**Qué sigue:** que Agus la recorra en su teléfono y elija entre las propuestas.
+
+- **Salió de `_index.md`** el 2026-12-12, por el tope, cuando entró el [ADR 021](../architecture/decisions/021-cotizador-de-envio.md).
+
+---
+
 ## 2026-12-12 — `/tienda` tiene carrito: un panel al costado
 
 **Qué cambió** (carril D, primera parte; [ADR 017](../architecture/decisions/017-carrito.md)).
@@ -624,3 +650,25 @@ Agus probó tres formas en un laboratorio y eligió el panel; las otras se borra
 **Qué sigue:** que Agus lo use en su teléfono.
 
 - **Salió de `_index.md`** el 2026-12-14, por el tope, cuando entró la enmienda del [ADR 010](../architecture/decisions/010-assets-de-marca.md).
+
+## 2026-12-15 — Sale del índice: Dependabot y ZAP (2026-12-12)
+
+Entró el backend de pedidos y esta entrada salió de `_index.md` por el tope de 5. Va tal
+como estaba (el enlace al ADR, corregido a esta carpeta):
+
+**Qué cambió** (carril E; [ADR 018](../architecture/decisions/018-dependabot-y-zap.md)).
+Agus pidió investigar SAST y DAST gratis para el CI y eligió dos de tres.
+- **Dependabot** avisa cuando una dependencia tiene una falla conocida y abre un
+  pull request con el arreglo. No mergea solo.
+- **Un job `zap` en el CI** levanta la tienda ahí adentro y la recorre sin
+  atacarla. Avisa y no frena; nunca apunta a producción.
+- **El job `sonar` se saltea** en los pull requests de Dependabot (no reciben
+  secretos).
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó:** en el ADR.
+
+**Qué sigue:** la `Content-Security-Policy` (pendiente en el índice). Las cabeceras
+simples que marcó ZAP entraron el mismo día (enmienda del ADR).
+
+- **Salió de `_index.md`** el 2026-12-15, por el tope, cuando entró el backend de pedidos ([ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md), enmienda).

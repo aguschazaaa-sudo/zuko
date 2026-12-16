@@ -1,0 +1,9 @@
+{
+  "name": "@zuco/contratos",
+  "version": "0.0.0",
+  "description": "Los contratos de Zuco: tipos y validación de lo que viaja entre la tienda, la gestión y las functions. Fuente de verdad; functions/src/contratos es una copia generada.",
+  "private": true,
+  "peerDependencies": {
+    "zod": "^4.6.7"
+  }
+}

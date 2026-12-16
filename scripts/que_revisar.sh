@@ -47,6 +47,13 @@ decidir() {
       case "$ruta" in
         '') ;;
         functions/*)    f=si ;;
+        # El contrato se copia a functions/src/contratos (scripts/sincronizar_contratos.sh).
+        # Hoy sólo functions lo compila: la tienda no lo importa todavía. El día que
+        # la tienda lo consuma, este patrón tiene que sumar `t=si`.
+        packages/contratos/*) f=si ;;
+        # Los tests de reglas del job `functions` corren contra firestore.rules y
+        # los índices, con el emulador: un cambio ahí se prueba sólo en functions.
+        firestore.rules|firestore.indexes.json) f=si ;;
         apps/tienda/*)  t=si ;;
         apps/gestion/*) g=si ;;
         # Cambió cómo se revisa: se revisa todo con lo nuevo.
@@ -91,6 +98,10 @@ autoprueba() {
   esperar "functions"                        "si no no" "$(tocar functions/a.ts)" "$(git rev-parse HEAD~1)"
   esperar "la gestión"                       "no no si" "$(tocar apps/gestion/a.dart)" "$(git rev-parse HEAD~1)"
   esperar "packages/ (compartido)"           "si si si" "$(tocar packages/a.ts)" "$(git rev-parse HEAD~1)"
+  esperar "packages/contratos (va a functions)" "si no no" "$(tocar packages/contratos/src/a.ts)" "$(git rev-parse HEAD~1)"
+  esperar "otro paquete de packages/"        "si si si" "$(tocar packages/otro/src/a.ts)" "$(git rev-parse HEAD~1)"
+  esperar "firestore.rules (va a functions)" "si no no" "$(tocar firestore.rules)" "$(git rev-parse HEAD~1)"
+  esperar "firestore.indexes.json (va a functions)" "si no no" "$(tocar firestore.indexes.json)" "$(git rev-parse HEAD~1)"
   esperar "un archivo suelto en la raíz"     "si si si" "$(tocar package.json)" "$(git rev-parse HEAD~1)"
   esperar "el propio ci.yml"                 "si si si" "$(tocar .github/workflows/ci.yml)" "$(git rev-parse HEAD~1)"
   c0=$(git rev-parse HEAD)

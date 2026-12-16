@@ -101,7 +101,8 @@ como invitado, con mail y WhatsApp obligatorios. Lo crea siempre una function.
 Sus estados y transiciones están en el
 [ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md):
 `esperando_pago`, `comprobante_recibido`, `pagado`, `en_produccion`, `listo`,
-`enviado`, `entregado`, `vencido` y `cancelado`.
+`enviado`, `entregado`, `vencido` y `cancelado`, y desde la enmienda del
+2026-12-15 también `devuelto` (ver abajo).
 
 - Envío: Andreani, Correo Argentino o a convenir, con un cotizador propio
   (ADR 011, sección 7).
@@ -128,16 +129,57 @@ una transferencia dura 72 horas, o hasta que un admin decida si se subió el
 comprobante. En Mercado Pago es una **pre-reserva** de unos minutos, y la
 reserva de verdad se toma cuando entra el pago. Si se vence, vuelve al stock.
 
-### Arrepentimiento
+### Arrepentimiento — `arrepentimiento`
 
 El botón de la página de seguimiento con el que quien compró **pide** cancelar
-el pedido. No cancela solo: lo cancela un admin, que también registra la
-devolución.
+el pedido. No cancela solo: marca el pedido para revisión (`requiereRevision`) y
+deja el historial; lo cancela un admin, que también registra la devolución, a
+mano. Se puede pedir hasta `arrepentimientoDias` después de la entrega
+(`entregadoEn`), un valor que carga Agus en `config/tienda`: TODO(dato), cuántos
+días manda la ley
+([ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md), enmienda
+del 2026-12-15).
 
-### Seguimiento
+### Seguimiento y link de seguimiento
 
 La página `/seguimiento/{token}` donde quien compró ve cómo va su pedido, sin
-cuenta y sin ningún dato personal a la vista.
+cuenta y sin ningún dato personal a la vista. **El link de seguimiento** es esa
+dirección con su token; en el pedido se guarda sólo el hash (`seguimientoHash`).
+Un token inventado y uno con un carácter cambiado dan la misma respuesta.
+
+### Reserva activa — `reservaActiva`
+
+Marca del pedido: `true` mientras retiene stock y cupón. Es la guarda contra el
+doble efecto: se libera sólo si es `true` y se vuelve a apartar sólo si es
+`false`, en la misma transacción que el stock (ADR 011, sección 4).
+
+### Requiere revisión — `requiereRevision`
+
+Marca de un pedido que un admin tiene que mirar antes de seguir: frena el paso a
+`en_produccion` y a `listo` hasta que la limpie, con motivo (queda en el
+historial). Se prende por un pago que no coincide con el total, una limitada que
+ya no existe, un pago tardío desde `cancelado`, un cupón agotado al volver a
+apartar, un contracargo o el arrepentimiento.
+
+### De stock y a imprimir — `deStock` / `aImprimir`
+
+Cómo se parte cada línea de un pedido: `deStock` es lo que ya estaba impreso (se
+descuenta del stock); `aImprimir`, lo que falta (no toca el stock y entra a la
+cola de impresión). Una edición limitada nunca tiene `aImprimir`.
+
+### Preventa — `preventa`
+
+Modo de la tienda que prende un admin cuando la cola de impresión se llena:
+`config/tienda.preventa` con `{ activa, fechaEntrega }`. Con la preventa prendida,
+un pedido con unidades `aImprimir` guarda una `fechaPrometida`. Sin preventa no
+se promete ninguna fecha. TODO(dato): desde cuántos días de cola se prende (falta
+la impresora para medirlo).
+
+### Devuelto — `devuelto`
+
+Estado de un pedido cuyo paquete vuelve sin entregarse
+([ADR 021](../architecture/decisions/021-cotizador-de-envio.md), sección 7). De
+`devuelto` a `cancelado` no se suma stock.
 
 ### Cobro
 
