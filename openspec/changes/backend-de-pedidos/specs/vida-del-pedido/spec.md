@@ -25,7 +25,7 @@ Liberar el stock y el cupón de un pedido SHALL ocurrir sólo si `reservaActiva`
 - **THEN** el stock sube 2 una sola vez, y lo que ya se imprimió para ese pedido no vuelve solo
 
 ### Requirement: Los vencimientos corren solos
-`vencerPedidos` SHALL correr cada 5 minutos y, en una transacción por pedido, SHALL soltar las reservas vencidas sin cambiar el estado y SHALL pasar a `vencido` los pedidos en `esperando_pago` cuyo `venceEn` pasó. Adentro de cada transacción SHALL volver a leer el pedido antes de escribir. Nunca SHALL tocar un pedido en `comprobante_recibido`. Sus consultas SHALL tener índices compuestos en `firestore.indexes.json`.
+`vencerPedidos` SHALL correr cada 30 minutos (cada 5 hasta el 2026-12-16; se revisa cuando entre Mercado Pago) y, en una transacción por pedido, SHALL soltar las reservas vencidas sin cambiar el estado y SHALL pasar a `vencido` los pedidos en `esperando_pago` cuyo `venceEn` pasó. Adentro de cada transacción SHALL volver a leer el pedido antes de escribir. Nunca SHALL tocar un pedido en `comprobante_recibido`. Sus consultas SHALL tener índices compuestos en `firestore.indexes.json`.
 
 #### Scenario: Vence la pre-reserva de Mercado Pago
 - **WHEN** pasa `reservaVenceEn` de un pedido de Mercado Pago sin pagar

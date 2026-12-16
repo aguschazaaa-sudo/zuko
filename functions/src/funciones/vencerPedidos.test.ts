@@ -369,7 +369,7 @@ describe("Un error en un pedido no frena a los demás", () => {
     assert.equal(roto.reservaVenceEn, null);
     assert.equal((await leerTransiciones(db, "roto")).length, 0);
 
-    // Y la corrida siguiente ya no lo trae: no vuelve a ser un error cada 5 minutos.
+    // Y la corrida siguiente ya no lo trae: no vuelve a ser un error en cada corrida.
     const siguiente = await corrida();
     assert.equal(siguiente.candidatos, 0);
     assert.equal(siguiente.errores, 0);

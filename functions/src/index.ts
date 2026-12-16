@@ -22,5 +22,5 @@ export {guardarProducto} from "./funciones/guardarProducto.js";
 export {ajustarStock} from "./funciones/ajustarStock.js";
 export {cambiarEstado} from "./funciones/cambiarEstado.js";
 
-// Programada: cada 5 minutos suelta reservas y vence pedidos sin pagar.
+// Programada: cada 30 minutos suelta reservas y vence pedidos sin pagar.
 export {vencerPedidos} from "./funciones/vencerPedidos.js";

@@ -2,7 +2,7 @@
 // ADR 011, sección 5): la function programada que suelta las reservas vencidas y
 // pasa a `vencido` los pedidos que se cayeron.
 //
-// Cada 5 minutos hace dos consultas y, por cada pedido que encuentra, UNA transacción:
+// Cada 30 minutos hace dos consultas y, por cada pedido que encuentra, UNA transacción:
 //
 //   1. Reservas para soltar:  reservaActiva == true  y  reservaVenceEn <= ahora
 //        → libera stock y cupón, `reservaActiva = false`; el estado no cambia
@@ -36,7 +36,7 @@ import {escribirReserva, leerReserva, notaDeSalteadas, relojesAEscribir} from ".
  */
 export const MARCADOR_DE_FALLO = "vencerPedidos: fallo";
 
-/** Cuántos pedidos por consulta y por corrida. Si hay más, los agarra la corrida de 5 minutos después. */
+/** Cuántos pedidos por consulta y por corrida. Si hay más, los agarra la corrida siguiente. */
 const LOTE = 200;
 
 /** Lo único que se lee del pedido: tolerante con el resto del documento. */
@@ -238,7 +238,10 @@ function dbPerezosa(): Firestore {
 
 export const vencerPedidos = onSchedule(
   {
-    schedule: "every 5 minutes",
+    // Cada 30 minutos (Agus, 2026-12-16): con transferencia (72 h) la diferencia no se nota,
+    // y son 96 lecturas por día en vez de 576. Mercado Pago (pre-reserva de 15 min) todavía
+    // no está prendido: cuando entre, se revisa si hace falta bajarlo (ADR 011, sección 5).
+    schedule: "every 30 minutes",
     region: REGION,
     timeZone: "America/Argentina/Buenos_Aires",
     timeoutSeconds: 300,

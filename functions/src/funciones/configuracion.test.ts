@@ -8,7 +8,7 @@
 //     `__endpoint` (queda en una clausura del manejador), así que no se puede leer la opción:
 //     se llama a cada function como lo haría el servidor HTTP, sin token de App Check, y se mira
 //     si la frena el framework (401 con el mensaje "Unauthenticated") o si llega a su propio código.
-//  3. Que `vencerPedidos` está programada cada 5 minutos y en la región.
+//  3. Que `vencerPedidos` está programada cada 30 minutos y en la región.
 //
 // Se importa cada archivo de function por separado (no `index.ts`).
 
@@ -272,15 +272,17 @@ interface PuntoFinal {
 const puntoFinalDe = (funcion: unknown): PuntoFinal => (funcion as {__endpoint: PuntoFinal}).__endpoint;
 
 describe("vencerPedidos está programada", () => {
-  it("corre cada 5 minutos, en la región de REGION", () => {
+  it("corre cada 30 minutos, en la región de REGION", () => {
     const punto = puntoFinalDe(vencerPedidos);
-    assert.equal(punto.scheduleTrigger?.schedule, "every 5 minutes");
+    assert.equal(punto.scheduleTrigger?.schedule, "every 30 minutes");
     assert.deepEqual(punto.region, [REGION]);
   });
 
   it("control negativo: una function que no es programada no tiene programación, y una de otra frecuencia no pasa por ésta", () => {
     assert.equal(puntoFinalDe(crearPedido).scheduleTrigger, undefined);
     assert.notEqual(puntoFinalDe(vencerPedidos).scheduleTrigger?.schedule, "every 1 minutes");
+    // La de antes (cada 5 minutos, hasta el 2026-12-16) tampoco.
+    assert.notEqual(puntoFinalDe(vencerPedidos).scheduleTrigger?.schedule, "every 5 minutes");
   });
 });
 
