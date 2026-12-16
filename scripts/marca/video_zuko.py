@@ -6,17 +6,19 @@ Uso, con los cuadros de scripts/marca/componer_zuko.py en modo orbita:
 Salen `zuko-orbita-v2-{320,640}.mp4` (sobre crema) y sus `-transparente.webm`.
 """
 import os
+import pathlib
 import sys
 
 import bpy
 
-CUADROS, DESTINO = (os.path.realpath(p) for p in sys.argv[sys.argv.index("--") + 1:][:2])
+CUADROS, destino = (pathlib.Path(p).resolve() for p in sys.argv[sys.argv.index("--") + 1:][:2])
 
 # Los videos se escriben sólo adentro del repo (lo normal: apps/tienda/public/marca/video).
 # Un destino que apunte a otro lado se rechaza antes de crear nada.
-RAIZ = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-if os.path.commonpath([RAIZ, DESTINO]) != RAIZ:
+RAIZ = pathlib.Path(__file__).resolve().parents[2]
+if not destino.is_relative_to(RAIZ):
     raise SystemExit(f"El destino tiene que estar adentro del repo ({RAIZ}).")
+DESTINO = str(destino)
 
 # (lado, serie de cuadros, contenedor, códec, kb/s, transparente)
 VIDEOS = [

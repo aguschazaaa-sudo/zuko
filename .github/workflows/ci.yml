@@ -213,11 +213,17 @@ jobs:
       # romper el build. Si no rompe, este job no estaría probando lo que dice.
       - name: Un import de afuera de functions/ rompe el build (control)
         working-directory: ${{ runner.temp }}/solo-functions
+        # El import trae un nombre a propósito: un `import "ruta"` sin nombres TypeScript
+        # no lo resuelve, y compila aunque la ruta no exista (pasó, 2026-12-16). Y el fallo
+        # tiene que ser ESE (TS2307 en sonda.ts), no uno cualquiera.
         run: |
-          echo 'import "../../packages/contratos/src/index.js";' > src/sonda.ts
-          if npx tsc --noEmit; then
+          printf '%s\n' 'import {pedido} from "../../packages/contratos/src/index.js";' 'export const sonda = pedido;' > src/sonda.ts
+          if npx tsc --noEmit > "$RUNNER_TEMP/sonda.log" 2>&1; then
             echo "::error::Un import de afuera de functions/ compiló: el job no aísla nada"; exit 1
           fi
+          cat "$RUNNER_TEMP/sonda.log"
+          grep -E "src/sonda\.ts.*TS2307" "$RUNNER_TEMP/sonda.log" \
+            || { echo "::error::tsc falló, pero no por el import de afuera"; exit 1; }
           rm src/sonda.ts
 
   # La tienda (Next.js App Router). Los tests y el lint van antes de compilar:
