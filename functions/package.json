@@ -4,6 +4,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test": "node --test \"lib/**/*.test.js\"",
+    "test:cobertura": "mkdir -p coverage && node --test --enable-source-maps --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"lib/**/*.test.js\"",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log"
   },

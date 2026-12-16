@@ -35,7 +35,7 @@ repo. **La clave no pasó por Claude ni está en ningún archivo.**
 | Duplicados | `apps/tienda/marca/**` fuera del chequeo de duplicados (sí del resto) | Los índices de assets son listas de imports con la misma forma, a propósito |
 | La regla de calidad ("quality gate") | **Avisa y no frena**: el job da `success` aunque la gate falle. El resultado se ve en SonarQube Cloud y comentado en cada pull request | Agus no vio todavía el primer resultado. Que frene es un cambio de una línea (`-Dsonar.qualitygate.wait=true`) y se decide con este ADR |
 | Pull requests desde un fork | El job queda `skipped` a propósito: GitHub no les da secretos | Único `skipped` esperado del CI. Cualquier otro sigue siendo una alarma |
-| Cobertura | **No entra todavía**: las líneas van comentadas en el `.properties` | No hay tests que la produzcan. Entra con el primero |
+| Cobertura | **Desde el 2026-12-16, la de functions**: `sonar.yml` corre sus tests contra el emulador con `npm run test:cobertura` y le pasa el `lcov` a Sonar. No cuentan `scripts/` ni lo que sólo existe para los tests | La tienda y la gestión todavía no la producen: un cambio ahí muestra 0 % en la gate. Los tests corren dos veces (CI y Sonar) para que Sonar siga aparte del CI ([ADR 020](020-lo-barato-primero-en-el-ci.md)) |
 | Análisis automático de SonarQube Cloud | **Apagado** (lo apagó Agus) | Choca con el del CI y lo hace fallar |
 
 ## Lo que se descartó, y por qué
@@ -116,6 +116,7 @@ tiene que volver a `ci.yml`.**
 
 - **Que la gate frene** el CI: Agus lo decide después de ver el primer
   resultado.
-- **La cobertura**, con el primer test que la produzca.
+- **La cobertura de la tienda y de la gestión** (la de functions entró el
+  2026-12-16): con el primer cambio a esas apps que la gate frene por 0 %.
 - **El vencimiento de `SONAR_TOKEN`**: cuando vence, el job `sonar` empieza a
   fallar. La fecha la eligió Agus al crearla — TODO(dato).
