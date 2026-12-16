@@ -88,6 +88,14 @@ jobs:
         run: python3 scripts/revisar_sonar.py --autoprueba
       - name: Qué se revisa (autoprueba)
         run: bash scripts/que_revisar.sh --autoprueba
+      # functions/src/contratos es una COPIA de packages/contratos/src (el deploy
+      # sube sólo functions/; design.md de backend-de-pedidos, decisión 2). Una
+      # copia vieja o editada a mano compila igual: sólo esto la atrapa. Primero
+      # la autoprueba, para que un verificador roto no dé un verde falso.
+      - name: Contratos (autoprueba y copia exacta)
+        run: |
+          bash scripts/sincronizar_contratos.sh --autoprueba
+          bash scripts/sincronizar_contratos.sh --verificar
       # La lista de qué NO se sube está repetida en las dos entradas de
       # firebase.json (JSON no deja compartirla). Si se separan, el canal de prueba
       # dejaría de probar lo que sube producción (ADR 019).
@@ -102,14 +110,21 @@ jobs:
   # condición es `!= 'no'` y no `== 'si'` a propósito: si un día la respuesta
   # llega vacía, se compila de más en vez de dar un verde sin mirar.
 
-  # Cloud Functions (TypeScript, Node 24). Compila a functions/lib. Todavía no
-  # hay tests: --if-present los corre el día que exista el script "test".
+  # Cloud Functions (TypeScript, Node 24). Compila a functions/lib y corre los
+  # tests de `functions/src/**/*.test.ts` (node:test, ya compilados a lib/),
+  # TODOS adentro del emulador de Firestore: los de reglas, y los de las
+  # functions que escriben pedidos y mueven stock (carril D). El emulador pide
+  # Java; la versión de firebase-tools va FIJA para que el CI no se rompa solo
+  # cuando sale una nueva (se sube a propósito, junto con el Java que pida).
   functions:
-    name: Functions (compilar y testear)
+    name: Functions (compilar y testear con el emulador)
     needs: hooks
     if: needs.hooks.outputs.functions != 'no'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      # `demo-` = proyecto que no existe: el emulador no puede tocar nada real.
+      FIREBASE_TOOLS: firebase-tools@15.40.0
     defaults:
       run:
         working-directory: functions
@@ -120,9 +135,96 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: functions/package-lock.json
+      # firebase-tools 15 pide Java 21 para el emulador de Firestore.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
       - run: npm ci
       - run: npm run build
-      - run: npm test --if-present
+      # `emulators:exec` levanta el emulador, corre el comando, y devuelve SU
+      # código de salida. Los tests ven FIRESTORE_EMULATOR_HOST.
+      - name: Tests (con el emulador de Firestore)
+        run: npx --yes "$FIREBASE_TOOLS" emulators:exec --only firestore --project demo-zuco "npm test"
+      # CONTROL NEGATIVO DEL JOB (tarea 2.2). Un verde de arriba no prueba que se
+      # haya medido algo: si el emulador no cargara las reglas, o `emulators:exec`
+      # se tragara el código de salida, los tests de reglas pasarían igual. Acá
+      # corre un test que afirma algo FALSO (un anónimo lee un pedido) y el paso
+      # exige que FALLE. Además mira el log: el fallo tiene que ser el de ESE
+      # test (su nombre y su marcador), no uno cualquiera (que no compiló, que el
+      # emulador no arrancó), o el control no valdría.
+      - name: Control negativo (un test que tiene que fallar, falla)
+        env:
+          CONTROL_NEGATIVO: "1"
+        run: |
+          LOG="$RUNNER_TEMP/control-negativo.log"
+          if npx --yes "$FIREBASE_TOOLS" emulators:exec --only firestore --project demo-zuco \
+              "node --test lib/reglas/control-negativo.test.js" > "$LOG" 2>&1; then
+            cat "$LOG"
+            echo "::error::El control negativo pasó: el job no mide nada"; exit 1
+          fi
+          cat "$LOG"
+          for esperado in "un anónimo lee un pedido (tiene que fallar)" "CONTROL-NEGATIVO-ESPERADO"; do
+            grep -qF "$esperado" "$LOG" \
+              || { echo "::error::El control falló, pero no por su test (no aparece: $esperado)"; exit 1; }
+          done
+          echo "El control negativo falló como tenía que fallar."
+
+  # Functions construidas SOLAS. Por qué existe (design.md de backend-de-pedidos,
+  # decisión 2): `firebase deploy` sube únicamente la carpeta functions/, no la
+  # raíz del repo. Un `import` hacia `../packages/...` compila acá, dentro del
+  # checkout entero, y se rompe recién al desplegar. Este job copia SÓLO
+  # functions/ a una carpeta fuera del checkout y construye ahí: si algo importa
+  # de afuera de functions/, falla en CI y no en producción. El verde del job
+  # `functions` no prueba esto (ahí el repo entero está al lado).
+  functions-aislado:
+    name: Functions aisladas (construir con sólo functions/)
+    needs: hooks
+    if: needs.hooks.outputs.functions != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - name: Copiar sólo functions/ fuera del checkout
+        run: |
+          SOLO="$RUNNER_TEMP/solo-functions"
+          mkdir -p "$SOLO"
+          cp -R functions/. "$SOLO/"
+          # Control: está la copia (con el contrato adentro) y no es parte de ningún repo.
+          test -f "$SOLO/package.json" && test -d "$SOLO/src/contratos"
+          if git -C "$SOLO" rev-parse --git-dir > /dev/null 2>&1; then
+            echo "::error::La copia quedó adentro de un repo git: no está aislada"; exit 1
+          fi
+      - run: npm ci
+        working-directory: ${{ runner.temp }}/solo-functions
+      - run: npm run build
+        working-directory: ${{ runner.temp }}/solo-functions
+      # tsc ya probó los tipos; esto prueba que lo compilado carga y que `zod`
+      # se resuelve desde esta carpeta sola (en el deploy, los tipos no corren).
+      - name: Lo compilado carga
+        run: node -e "require('./lib/contratos/index.js')"
+        working-directory: ${{ runner.temp }}/solo-functions
+      # Control negativo: un archivo que importa de afuera de functions/ TIENE que
+      # romper el build. Si no rompe, este job no estaría probando lo que dice.
+      - name: Un import de afuera de functions/ rompe el build (control)
+        working-directory: ${{ runner.temp }}/solo-functions
+        # El import trae un nombre a propósito: un `import "ruta"` sin nombres TypeScript
+        # no lo resuelve, y compila aunque la ruta no exista (pasó, 2026-12-16). Y el fallo
+        # tiene que ser ESE (TS2307 en sonda.ts), no uno cualquiera.
+        run: |
+          printf '%s\n' 'import {pedido} from "../../packages/contratos/src/index.js";' 'export const sonda = pedido;' > src/sonda.ts
+          if npx tsc --noEmit > "$RUNNER_TEMP/sonda.log" 2>&1; then
+            echo "::error::Un import de afuera de functions/ compiló: el job no aísla nada"; exit 1
+          fi
+          cat "$RUNNER_TEMP/sonda.log"
+          grep -E "src/sonda\.ts.*TS2307" "$RUNNER_TEMP/sonda.log" \
+            || { echo "::error::tsc falló, pero no por el import de afuera"; exit 1; }
+          rm src/sonda.ts
 
   # La tienda (Next.js App Router). Los tests y el lint van antes de compilar:
   # tardan menos, y ninguno necesita lo compilado.

@@ -1,10 +1,88 @@
 rules_version = '2';
 
-// Cerradas del todo: nadie lee ni escribe (ADR 008).
-// Cada colección se abre con su regla real (request.auth, dueño, rol) cuando
-// exista. Pedidos y comprobantes son del eje de riesgo: carril D (ADR 004).
+// Reglas de Firestore de Zuco (ADR 011, sección 9; spec acceso-y-reglas del
+// cambio backend-de-pedidos). Probadas contra el emulador en CI:
+// functions/src/reglas/reglas.test.ts.
+//
+// La idea entera: LEE quien tiene que leer, y NADIE escribe desde un cliente.
+// Todo lo que se escribe pasa por una function (que usa el Admin SDK y se salta
+// estas reglas), porque las reglas no calculan precios ni descuentan stock
+// (ADR 004, regla 4). Por eso ninguna regla de acá habilita un `write`.
+//
+// Lo que no se nombra queda cerrado: el catch-all del final es a propósito, y
+// cada colección nueva nace cerrada hasta que alguien la abra con su regla.
+//
+// App Check NO se pide acá: se exige en la function `crearPedido`, que es la
+// única puerta de entrada de la tienda. Las reglas sólo ven lecturas de
+// clientes, y la tienda no lee nada privado.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Un admin es quien tiene un documento `admins/{su uid}`, creado A MANO en la
+    // consola de Firebase. Tener cuenta no alcanza: el APK es público y cualquiera
+    // puede crearse una. Las functions de admin preguntan lo mismo.
+    function esAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Catálogo: lo ve cualquiera, con o sin cuenta. Lo escribe `guardarProducto`.
+    // Público pero acotado (la guardia `reglas-firestore` no deja un `if true`):
+    //  - un producto suelto se lee si es un producto de verdad (figura o caja);
+    //  - una lista se lee con tope de resultados, para que nadie baje la
+    //    colección entera de un tirón (cada documento leído cuenta en la cuota,
+    //    ADR 002). La tienda tiene que pedir sus listas con `limit()`.
+    // TODO(dato): el tope de 100 es técnico, no del negocio; se ajusta cuando
+    // haya catálogo real.
+    match /productos/{productoId} {
+      allow get: if resource.data.tipo in ['figura', 'caja'];
+      allow list: if request.query.limit <= 100;
+      allow write: if false;
+
+      // Lo que no puede verse en la tienda (p. ej. el nombre de la figura
+      // secreta de una caja). Una regla de un documento no baja a sus
+      // subcolecciones, por eso va explícita; sólo la lee un admin.
+      match /privado/{docId} {
+        allow read: if esAdmin();
+        allow write: if false;
+      }
+    }
+
+    // Sólo los admins leen pedidos, cupones y config. El comprador NO lee su
+    // pedido por acá: lo sigue con `verSeguimiento` y su token.
+    match /pedidos/{pedidoId} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    match /cupones/{cuponId} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    match /config/{configId} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    // Contador de números de pedido y claves de idempotencia: internos de las
+    // functions. Ni siquiera un admin los ve desde un cliente.
+    match /contadores/{contadorId} {
+      allow read, write: if false;
+    }
+
+    match /idempotencia/{claveId} {
+      allow read, write: if false;
+    }
+
+    // Nadie lee ni escribe `admins/`, tampoco el propio documento: el ataque
+    // obvio es crearse el propio `admins/{uid}`. Se crea a mano, desde la consola
+    // (que se salta las reglas). Las functions lo leen con el Admin SDK.
+    match /admins/{adminUid} {
+      allow read, write: if false;
+    }
+
+    // Todo lo demás, cerrado (ADR 008).
     match /{document=**} {
       allow read, write: if false;
     }

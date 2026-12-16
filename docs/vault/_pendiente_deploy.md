@@ -55,6 +55,14 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-12 · (el commit que sigue a a324914) · B · .github/workflows/ (ci.yml, cd.yml, sonar.yml, zap.yml), scripts/que_revisar.sh, sonar-project.properties, CLAUDE.md, docs/vault: ADR 020 y sus enmiendas
   → viaja en el próximo deploy de: ninguno (no se empaqueta; cd.yml cambia cómo se publica, no qué)
+2026-12-12 · (el commit que sigue a 2a6a2eb) · E · scripts/envios/tabla_andreani.py, docs/vault: ADR 021 (propuesta), índice y changelog
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-15 · (sin commitear: cambio backend-de-pedidos) · D · firestore.rules y firestore.indexes.json (reglas reales e índices de vencerPedidos; reemplazan las cerradas de la línea de cd2d74b)
+  → viaja en el próximo deploy de: reglas e índices (paso 1). NO desplegar antes de elegir la ubicación de Firestore (índice, pendientes)
+2026-12-15 · (sin commitear: cambio backend-de-pedidos) · D · functions/ (las siete functions de pedidos, dominio y contratos copiados)
+  → viaja en el próximo deploy de: functions (paso 2). Sin config/tienda cargada, crearPedido rechaza todo
+2026-12-15 · (sin commitear: cambio backend-de-pedidos) · E · .github/workflows/ci.yml (jobs functions y functions-aislado), scripts/que_revisar.sh, scripts/sincronizar_contratos.sh, packages/contratos, docs/vault: ADR 011 (enmienda), índice, glosario y changelog
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
 **2026-12-11:** el proyecto `zuko-3d` existe y la tienda ya se desplegó (rollout

@@ -1,6 +1,8 @@
 # SonarQube Cloud (ADR 014): calidad, seguridad y duplicados de las tres apps.
-# Qué analiza, en sonar-project.properties. No instala nada: lee el código tal
-# cual. Si se agrega una carpeta ahí, se agrega también en `paths`.
+# Qué analiza, en sonar-project.properties. Si se agrega una carpeta ahí, se
+# agrega también en `paths`. Antes de analizar corre los tests de functions para
+# medir la cobertura (sus dependencias se instalan en pasos sin SONAR_TOKEN: el
+# secreto sólo llega al paso del análisis).
 #
 # Por ahora AVISA y no frena: el resultado (la "quality gate", que mira sólo el
 # código nuevo) se ve en SonarQube Cloud y como comentario en cada pull request,
@@ -50,6 +52,35 @@ jobs:
           # La historia entera: SonarQube la usa para saber qué código es nuevo
           # y quién escribió cada línea.
           fetch-depth: 0
+      # Cobertura de functions (ADR 014, enmienda): los mismos tests que corre el
+      # job `functions` de ci.yml, contra el emulador, midiendo qué líneas tocan.
+      # Se corren otra vez acá (≈ 1 min) para que Sonar siga aparte del CI (ADR 020).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tests de functions con cobertura
+        working-directory: functions
+        run: |
+          npm ci
+          npm run build
+          npx --yes firebase-tools@15.40.0 emulators:exec --only firestore --project demo-zuco "npm run test:cobertura"
+      # Control: el informe existe y habla de los .ts de functions/src. Si los source
+      # maps no se aplicaran, hablaría de lib/*.js, que Sonar no analiza, y la
+      # cobertura daría 0 % sin decir por qué.
+      - name: El informe de cobertura es de functions/src
+        run: |
+          test -s functions/coverage/lcov.info
+          # Sonar busca los archivos desde la raíz del repo: si Node los nombró desde
+          # functions/ (`SF:src/...`), se les agrega el prefijo. Las absolutas no cambian.
+          sed -i -E 's#^SF:src/#SF:functions/src/#' functions/coverage/lcov.info
+          grep -c '^SF:.*functions/src/.*\.ts$' functions/coverage/lcov.info \
+            || { echo "::error::El lcov no nombra ningún .ts de functions/src"; head -5 functions/coverage/lcov.info; exit 1; }
       # Fijada por commit, no por etiqueta: es código de terceros que recibe
       # SONAR_TOKEN. v8.5.1 (2026-11-23). Se sube a propósito, con su tarea.
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1

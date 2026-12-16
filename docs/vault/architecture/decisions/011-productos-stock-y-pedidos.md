@@ -1,8 +1,10 @@
 # ADR 011 — Productos, stock y pedidos: el modelo y la vida de un pedido
 
 - **Fecha:** 2026-12-09
-- **Estado:** **aceptada** (Agus, 2026-12-09). Nada de esto tiene código
-  todavía: la lista de tareas está al final. Antes de aprobarla la revisó un
+- **Estado:** **aceptada** (Agus, 2026-12-09). **Desde el 2026-12-15 el
+  backend está escrito, sin correr ni desplegar** (ver la
+  [enmienda](#enmienda-2026-12-15-las-reglas-nuevas-y-el-backend-escrito) al
+  final; la lista de tareas de más abajo es la original). Antes de aprobarla la revisó un
   verificador (12 hallazgos, incorporados) y se ajustó con una segunda ronda de
   respuestas de Agus.
 - **Carril:** D (toca precios, stock y datos de quien compra;
@@ -481,3 +483,139 @@ tarea, [índice](../../_index.md)), y recién ahí arrancan las tareas de la UI.
 - Que las funciones programadas y App Check pidan Blaze, el costo de Cloud
   Scheduler, la política de TTL de Firestore y el permiso entre servicios de
   Storage son de memoria: se leen en la documentación al crear el proyecto.
+
+---
+
+## Enmienda (2026-12-15): las reglas nuevas y el backend escrito
+
+- **Carril:** D. **Decide:** las reglas, Agus; la implementación, Claude, y Agus
+  valida lo que figura en "Abierto" de esta enmienda.
+- **Qué cambió.** El 2026-12-15 Agus dio reglas nuevas, y pidió el *apply* del
+  cambio OpenSpec
+  [`backend-de-pedidos`](../../../../openspec/changes/backend-de-pedidos/proposal.md)
+  (eso cuenta como aprobarlo, tarea 0.2). Este ADR sigue valiendo en todo lo que
+  esta enmienda no toca. La lista de tareas del cambio (más fina que la de arriba)
+  está en [`tasks.md`](../../../../openspec/changes/backend-de-pedidos/tasks.md), y
+  el porqué de cada punto, en su
+  [`design.md`](../../../../openspec/changes/backend-de-pedidos/design.md).
+
+### Lo que cambia respecto de lo escrito arriba
+
+(Es la decisión 4 del `design.md`.)
+
+| Qué | Antes (este ADR) | Ahora |
+|---|---|---|
+| Plazo de impresión | `plazoImpresionDias` por producto (sección 1) | Se saca. Sin preventa no se promete fecha |
+| Preventa | No existía | `config/tienda.preventa: { activa, fechaEntrega }`, la prende un admin a mano. El pedido guarda `fechaPrometida` si tiene unidades `aImprimir` |
+| Arrepentimiento | Hasta antes de `enviado` (fila de "Abierto") | Abierto hasta `arrepentimientoDias` después de `entregadoEn`, que se guarda al entregar. El botón vive sólo en el seguimiento. `arrepentimientoDias` lo carga Agus en `config/tienda`; el 10 del diseño es lo que Claude recordaba de la ley, **sin verificar**: TODO(dato) |
+| Cajas | `tipo: 'caja'`, reparto en la gestión (sección 11) | Además `versiones: [{ nombre?, foto?, chance, secreta }]`, con chances que suman 100; el nombre de la secreta va en `productos/{id}/privado/versiones` (sólo admin), nunca en el documento público |
+| Envío del pedido | `destino` sin definir (sección 3) | La forma de la sección 6 del [ADR 021](021-cotizador-de-envio.md) |
+| Estados | Sin `devuelto` | `devuelto`, de la sección 7 del ADR 021; `devuelto → cancelado` no suma stock |
+| Lo que devuelve `verSeguimiento` | Número, estado, líneas, fechas y código del correo | Además `fechaPrometida` |
+| La plata devuelta | Devolución a mano o por API: abierto | **A mano**: la registra un admin |
+
+**Sigue sin hacerse la tarea 0.1** (que Agus apruebe las secciones 6 y 7 del ADR
+021): el contrato sigue la sección 6 *tal como está escrita*. Si Agus la cambia al
+aprobarla, se reescribe `packages/contratos/`.
+
+### Dónde quedó cada cosa (2026-12-15)
+
+Escrito, **sin compilar, sin testear y sin desplegar**: nada corrió todavía, ni en
+CI (la verificación es el log del CI, leído, no el color).
+
+- **Contrato:** `packages/contratos/` es la fuente (zod); `functions/src/contratos/`
+  es una copia generada por `scripts/sincronizar_contratos.sh`, porque el deploy
+  sube sólo `functions/` (sección 10). El job `hooks` del CI corre
+  `sincronizar_contratos.sh --verificar`. La tienda todavía no lo consume: entra
+  con el checkout.
+- **CI** ([`ci.yml`](../../../../.github/workflows/ci.yml)): el job `functions` corre
+  los tests bajo el emulador de Firestore (`firebase-tools` fijo, Java 21) y tiene
+  un paso de control negativo que **exige que un test que tiene que fallar falle**;
+  el job nuevo `functions-aislado` compila `functions/` copiada sola, como hace
+  el deploy. `scripts/que_revisar.sh` manda a functions los cambios de
+  `packages/contratos`, `firestore.rules` y `firestore.indexes.json`.
+- **Reglas** (`firestore.rules`): catálogo de lectura pública acotada (un
+  producto con `tipo` figura o caja; las listas con `limit <= 100`, TODO(dato):
+  el tope, puesto así porque el hook `reglas-firestore` frena un `if true`),
+  `privado` sólo admin, `pedidos`, `cupones` y `config` sólo admin
+  (`admins/{uid}`), y ninguna escritura de clientes en ningún lado.
+- **Índices** (`firestore.indexes.json`): los dos compuestos de `vencerPedidos`
+  (sección 5) y la política TTL sobre `idempotencia.expiraEn`.
+- **Dominio puro** en `functions/src/dominio/`: total en centavos, partir líneas,
+  cajas, relojes, tabla de transiciones (con `devuelto`), arrepentimiento y la
+  interfaz `Cotizador`.
+- **Las siete functions**, exportadas en `functions/src/index.ts`: `crearPedido`,
+  `verSeguimiento` y `solicitarArrepentimiento` (las tres con App Check),
+  `guardarProducto`, `ajustarStock` y `cambiarEstado` (sólo admin) y
+  `vencerPedidos` (cada 5 minutos). Región `us-east4`, en
+  `functions/src/funciones/comun/llamada.ts` (TODO(dato) hasta confirmar la
+  ubicación de Firestore).
+- **Revisiones.** `cazador-de-puertas`: sin hallazgos (las siete tienen test y
+  export; ninguna tiene todavía quién la llame desde la UI, que no existe). Una
+  revisión de riesgo: sin bloqueantes. Sus hallazgos se estaban cerrando al
+  escribir esto (idempotencia con huella de la solicitud y clave de alta
+  entropía, DNI sólo si el correo lo exige, cupón inválido con una respuesta
+  única, cotizar fuera de la transacción, chequear admin antes de validar en
+  `cambiarEstado`, `vencerPedidos` ordenado y sin logs crudos, tests de índices
+  y de App Check): **no se verificó que estén cerrados**.
+
+### Lo que se descartó en esta vuelta
+
+El detalle está en el `design.md`; lo que importa:
+
+| Alternativa | Por qué no |
+|---|---|
+| El contrato como dependencia de workspace | Rompe el deploy de Firebase, que no sube la raíz: por eso la copia generada |
+| Una segunda base con nombre en el mismo proyecto, para probar | Las reglas de Storage que leen Firestore sólo andan con la base `(default)` (sección 11), y las functions tendrían que elegir la base según el canal. Se propone un **proyecto de prueba aparte** |
+| Un plazo de impresión prometido por producto | Con una impresora no se puede prometer: va la preventa con fecha |
+
+### Costo en cuota de Firebase
+
+El de la estimación de arriba, sin cambios y **todavía sin medir contra la cuota**
+(ahí están las cuentas de `vencerPedidos`: no se repiten acá). Hoy, cero: no hay
+nada desplegado. RAM de la máquina: cero, todo corre en CI.
+
+### Cómo se verifica (pendiente)
+
+1. El CI del branch `backend-de-pedidos`, **leyendo los logs**: los tests bajo el
+   emulador pasaron (con la resta contra la corrida anterior) y el control
+   negativo del job `functions` falló donde tenía que fallar.
+2. En producción, cuando haya proyecto y deploy: lo de "Cómo se verifica" de
+   arriba, sobre todo **correr las consultas reales de `vencerPedidos`** (el
+   emulador no exige índices).
+
+### Abierto — decisiones de la implementación que Agus tiene que validar
+
+Las tomó Claude al escribir el código, porque la spec no las cerraba. Ninguna
+inventa un dato del negocio.
+
+| Decisión tomada | Dónde se cambia |
+|---|---|
+| El descuento por medio de pago se aplica sobre lo que queda **después del cupón**; ninguno de los dos alcanza al envío. Redondeo al centavo más cercano, el medio centavo a favor de quien compra | `functions/src/dominio/total.ts` |
+| **Envío:** mientras no haya cotizador real, sólo "a convenir" con costo 0; sucursal y domicilio se rechazan | la implementación del `Cotizador` (ADR 021) |
+| Un total o un precio mandado por el navegador **se rechaza** (la spec y la tarea 5.4 decían "se ignora") | `crearPedido` y el contrato |
+| Reintento con la misma `claveIdempotencia`: mismo pedido y mismo link, guardado **24 h** en `idempotencia/` (sin lectura de clientes); pasado ese tiempo, la misma clave crearía otro pedido | TTL en `firestore.indexes.json` y `crearPedido` |
+| El número de pedido arranca en `Z-0001` | `contadores/pedidos` |
+| **Arrepentimiento:** abierto en cualquier estado hasta la entrega; sin `arrepentimientoDias` cargado se deja pedir; pedirlo marca `requiereRevision` y deja historial, no cancela | `functions/src/dominio/arrepentimiento.ts` |
+| Liberar hacia una variante apagada o borrada: esas unidades **no vuelven a ningún stock** (la spec, literal) y queda anotado en el historial | `functions/src/funciones/comun/reserva.ts` |
+| `cambiarEstado`, `guardarProducto` y `ajustarStock` **no piden App Check** (la gestión todavía no lo tiene) | cuando la gestión lo sume |
+| `guardarProducto` no deja borrar variantes ni cambiar el `tipo` | `guardarProducto.ts` |
+
+**Menores aceptados por ahora** (cada uno con su fila de pendiente en el
+[índice](../../_index.md)): un cupón de 100 % o mayor que el subtotal deja el
+total en 0; `devuelto → cancelado → pago_tardio` con cupón cobra un segundo uso
+(queda en revisión); la lista pública de productos incluye los apagados; la
+gestión todavía no puede leer `pedidos/{id}/transiciones` (cae en la regla
+cerrada).
+
+### Por qué existe esto (no revertir)
+
+- **Una `crearPedido` sin la configuración cargada rechaza todo.** Es a propósito
+  (falla cerrado, sección 3): sin `config/tienda` completa (plazos por medio de
+  pago, `arrepentimientoDias`, `preventa`, descuentos), ningún pedido sale. No se
+  "arregla" poniendo valores por defecto: los valores son del negocio.
+- **El control negativo del CI** (un test que tiene que fallar y se exige que
+  falle) existe porque un emulador que no carga las reglas deja los tests de
+  reglas en verde sin probar nada. Sin medir todavía: se agrega el 2026-12-15 por
+  prevención (el motivo es el de la fila "Un job verde" de
+  [`CLAUDE.md`](../../../../CLAUDE.md)), no por un daño ocurrido acá.

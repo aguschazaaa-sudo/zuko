@@ -7,8 +7,13 @@
     "noUnusedLocals": true,
     "outDir": "lib",
     "sourceMap": true,
+    // No se revisan los .d.ts de las dependencias (zod 4 los trae pensados para
+    // un lib nuevo); sí todo lo nuestro, con strict.
+    "skipLibCheck": true,
     "strict": true,
-    "target": "es2017"
+    // es2022: las functions corren en Node 24 (package.json, engines), que lo
+    // soporta entero. Con es2017 no tipaban Promise.allSettled ni Object.hasOwn.
+    "target": "es2022"
   },
   "compileOnSave": true,
   "include": [
