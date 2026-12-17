@@ -144,6 +144,12 @@ Con esto, `cd-github` **sí** toca Firestore y functions: el párrafo de abajo
   les da permisos ahí.
 - **`iam.serviceAccountUser` sobre `PROYECTO-compute@developer.gserviceaccount.com`**
   (la cuenta que corre las functions), y es el único permiso de esa cuenta.
+- **`iam.serviceAccountUser` también sobre `zuko-3d@appspot.gserviceaccount.com`**
+  (la cuenta de App Engine), dado el mismo día: la corrida `49842521735`, intento
+  3, ya pasó reglas e índices y frenó en functions con `Missing permissions
+  required for functions deploy… iam.serviceAccounts.ActAs` sobre esa cuenta.
+  La documentación leída no lo nombraba. El intento 2 había frenado antes, en
+  reglas, con un 403: corrió nueve minutos antes de que se dieran los roles.
 - **APIs prendidas:** Cloud Functions, Cloud Build, Artifact Registry, Cloud Run,
   Eventarc, Pub/Sub, Cloud Storage y Cloud Scheduler; Firestore y Firebase Rules ya
   estaban. Pub/Sub y Storage no estaban en la lista de arriba.
