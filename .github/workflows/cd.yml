@@ -250,14 +250,16 @@ jobs:
         if: env.BACKEND == 'si'
         run: |
           esperadas="ajustarStock cambiarEstado crearPedido guardarProducto solicitarArrepentimiento vencerPedidos verSeguimiento"
+          # value(name) da el nombre corto, sin la región: la región sale de --regions.
+          en_region=$(gcloud functions list --project="$PROYECTO" --regions="$REGION" --format='value(name)')
           todas=$(gcloud functions list --project="$PROYECTO" --format='value(name)')
-          echo "$todas"
+          echo "$en_region"
           for f in $esperadas; do
-            echo "$todas" | grep -q "locations/$REGION/functions/$f\$" \
+            echo "$en_region" | grep -qx "$f" \
               || { echo "::error::Falta $f en $REGION"; exit 1; }
           done
-          fuera=$(echo "$todas" | grep -v "locations/$REGION/" || true)
-          [ -z "$fuera" ] || { echo "::error::Hay functions fuera de $REGION: $fuera"; exit 1; }
+          [ "$(echo "$todas" | grep -c .)" = "$(echo "$en_region" | grep -c .)" ] \
+            || { echo "::error::Hay functions fuera de $REGION"; exit 1; }
           gcloud scheduler jobs list --project="$PROYECTO" --location="$REGION" --format='value(schedule)' \
             | grep -qx "every 30 minutes" \
             || { echo "::error::No hay un job de Cloud Scheduler cada 30 minutos en $REGION"; exit 1; }
