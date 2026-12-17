@@ -152,7 +152,10 @@ Con esto, `cd-github` **sí** toca Firestore y functions: el párrafo de abajo
   reglas, con un 403: corrió nueve minutos antes de que se dieran los roles.
 - **APIs prendidas:** Cloud Functions, Cloud Build, Artifact Registry, Cloud Run,
   Eventarc, Pub/Sub, Cloud Storage y Cloud Scheduler; Firestore y Firebase Rules ya
-  estaban. Pub/Sub y Storage no estaban en la lista de arriba.
+  estaban. Pub/Sub y Storage no estaban en la lista de arriba. **Cloud Billing**
+  se prendió después, el mismo día: el intento 4 frenó en functions con
+  `Permissions denied enabling cloudbilling.googleapis.com` (la CLI la usa para ver
+  que el proyecto esté en Blaze, y `cd-github` no puede prender APIs, a propósito).
 - **Sigue sin probar** que alcancen: lo dice la primera corrida del CD con backend.
   Si falta uno, el paso falla y nombra el permiso.
 
