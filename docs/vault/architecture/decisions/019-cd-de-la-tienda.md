@@ -131,6 +131,25 @@ del carril D.
 Con esto, `cd-github` **sí** toca Firestore y functions: el párrafo de abajo
 ("No puede… tocar Firestore") vale hasta esta enmienda.
 
+**Hecho el 2026-12-17 (pasos 2 y 3), con la cuenta de Agus desde `gcloud`:**
+
+- **Roles de `cd-github` en el proyecto**, leídos después con `gcloud projects
+  get-iam-policy` (no con el "ok" de cada comando): los cuatro de la tienda
+  (`firebaseapphosting.developer`, `firebase.viewer`,
+  `serviceusage.serviceUsageConsumer`, `storage.bucketViewer`) más
+  `firebaserules.admin`, `datastore.indexAdmin`, `datastore.viewer`,
+  `cloudfunctions.developer`, `run.admin`, `cloudscheduler.admin` y
+  `artifactregistry.admin`. **`run.admin` no estaba en la lista de arriba:** las
+  functions de segunda generación corren sobre Cloud Run, y el deploy las crea y
+  les da permisos ahí.
+- **`iam.serviceAccountUser` sobre `PROYECTO-compute@developer.gserviceaccount.com`**
+  (la cuenta que corre las functions), y es el único permiso de esa cuenta.
+- **APIs prendidas:** Cloud Functions, Cloud Build, Artifact Registry, Cloud Run,
+  Eventarc, Pub/Sub, Cloud Storage y Cloud Scheduler; Firestore y Firebase Rules ya
+  estaban. Pub/Sub y Storage no estaban en la lista de arriba.
+- **Sigue sin probar** que alcancen: lo dice la primera corrida del CD con backend.
+  Si falta uno, el paso falla y nombra el permiso.
+
 ## Lo que se descartó, y por qué
 
 | Alternativa | Por qué no |

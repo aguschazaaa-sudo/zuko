@@ -63,6 +63,8 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: functions (paso 2). Sin config/tienda cargada, crearPedido rechaza todo
 2026-12-15 · (sin commitear: cambio backend-de-pedidos) · E · .github/workflows/ci.yml (jobs functions y functions-aislado), scripts/que_revisar.sh, scripts/sincronizar_contratos.sh, packages/contratos, docs/vault: ADR 011 (enmienda), índice, glosario y changelog
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-17 · (commit "permisos del CD, dados") · E · docs/vault: ADR 019 (permisos y APIs dados en Google Cloud) e índice
+  → viaja en el próximo deploy de: ninguno (no se empaqueta)
 ```
 
 **2026-12-11:** el proyecto `zuko-3d` existe y la tienda ya se desplegó (rollout
