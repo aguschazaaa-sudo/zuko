@@ -672,3 +672,43 @@ Agus pidió investigar SAST y DAST gratis para el CI y eligió dos de tres.
 simples que marcó ZAP entraron el mismo día (enmienda del ADR).
 
 - **Salió de `_index.md`** el 2026-12-15, por el tope, cuando entró el backend de pedidos ([ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md), enmienda).
+
+## 2026-12-17 — Primer deploy del backend (reglas, índices y functions)
+
+Desde `0822eba`, por el CD (`49842521735`, intento 5, aprobado por Agus;
+[ADR 019](../architecture/decisions/019-cd-de-la-tienda.md)). Se llevó estas líneas de
+[`_pendiente_deploy.md`](../_pendiente_deploy.md):
+
+```
+2026-12-09 · cd2d74b · B · firestore.rules, firestore.indexes.json (reglas cerradas del todo)
+2026-12-09 · cd2d74b · B · functions/ (plantilla oficial, sin ninguna function exportada)
+2026-12-15 · backend-de-pedidos · D · firestore.rules y firestore.indexes.json (reglas reales e índices de vencerPedidos)
+2026-12-15 · backend-de-pedidos · D · functions/ (las siete functions de pedidos, dominio y contratos copiados)
+```
+
+`storage.rules` (de la primera línea) sigue pendiente: no hay bucket.
+
+- **Los intentos 2 a 4 fallaron por permisos** (rol de reglas, actuar como la cuenta de
+  App Engine, la API de Cloud Billing); se dieron y se anotaron en el ADR 019.
+- **Verificado a mano** con `gcloud`, porque el verificador del CD tenía un error: las
+  siete functions `ACTIVE` en `us-east4`, ninguna en `us-central1` (control negativo), y
+  `firebase-schedule-vencerPedidos-us-east4` cada 30 minutos, prendido.
+- **La tienda no se republicó** en esa corrida (el verificador cortó el job antes).
+
+## 2026-12-17 — Sale del índice: la tienda se publica sola (2026-12-12)
+
+Entró el primer deploy del backend y esta entrada salió de `_index.md` por el tope de 5.
+Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
+
+**Qué cambió** (carril B; [ADR 019](../architecture/decisions/019-cd-de-la-tienda.md)).
+- **Hay un canal de prueba:** `https://tienda-prueba--zuko-3d.us-east4.hosted.app`.
+- **Un push a `main` con el CI en verde sale solo ahí.** Producción queda esperando
+  que Agus la apruebe en GitHub; Claude no la aprueba nunca.
+- **Cada tienda dice qué commit es** en `/version.txt`; un push de documentación no
+  compila nada.
+- **Sin claves guardadas:** GitHub entra a Google Cloud con una identidad prestada.
+- Costo: dos compilaciones por cambio en vez de una; en Firestore, cero.
+
+**Cómo se verificó y qué no:** en el ADR.
+
+- **Salió de `_index.md`** el 2026-12-17, por el tope, cuando entró el primer deploy del backend.

@@ -54,14 +54,13 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Lo que el [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) dejó abierto: minutos de pre-reserva y plazo de un pedido de Mercado Pago (hasta entonces Mercado Pago queda rechazado), descuentos y cupones (qué medio, cuánto, porcentaje o monto) — TODO(dato). La devolución quedó **a mano** y el arrepentimiento, con el plazo de la ley (reglas del 2026-12-15; el número de días, sin verificar) | Agus lo decide; ninguno frena el backend |
 | 2026-12-15 | **Ver el CI del branch `backend-de-pedidos`** (nada del backend corrió todavía): los tests bajo el emulador en verde leyendo el log (con la resta contra la corrida anterior), el control negativo del job `functions` en rojo donde tiene que estar, el job `functions-aislado` y `sincronizar_contratos.sh --verificar`. Y que los hallazgos de la revisión de riesgo estén de verdad cerrados | Agus autoriza el push |
 | 2026-12-15 | ⚠️ **Antes del primer deploy del backend:** (a) **cargar `config/tienda` completa** (plazos por medio de pago, `arrepentimientoDias`, `preventa`, descuentos): sin ella `crearPedido` rechaza todo, a propósito; (b) **crear el primer `admins/{uid}` a mano**; (c) el **proyecto de Firebase de prueba aparte** (si no, un pedido de prueba baja stock real): Agus decidió el 2026-12-16 desplegar por ahora en `zuko-3d` solo y separarlo **antes del checkout**; (d) la ubicación de Firestore: **`us-east4`** (Agus, 2026-12-16). (a) y (b) no frenan el deploy: sin UI nadie llama a las functions | (a) y (b) antes del primer pedido; (c) antes del checkout |
-| 2026-12-15 | **Alerta de Cloud Monitoring sobre `vencerPedidos`** (tarea 6.4, parcial): hoy sólo escribe el log `vencerPedidos: fallo`. Filtro propuesto: `resource.type="cloud_run_revision" AND resource.labels.service_name="vencerpedidos" AND (jsonPayload.message="vencerPedidos: fallo" OR severity>=ERROR)`. El nombre del servicio **no se verificó** | el primer deploy de las functions: se confirma el nombre y se crea la alerta |
+| 2026-12-15 | **Alerta de Cloud Monitoring sobre `vencerPedidos`** (tarea 6.4, parcial): hoy sólo escribe el log `vencerPedidos: fallo`. Filtro propuesto: `resource.type="cloud_run_revision" AND resource.labels.service_name="vencerpedidos" AND (jsonPayload.message="vencerPedidos: fallo" OR severity>=ERROR)`. **El nombre del servicio, `vencerpedidos`, se verificó el 2026-12-17** (`gcloud run services list`, después del primer deploy) | Agus aprueba crear la alerta |
 | 2026-12-15 | La gestión no puede leer `pedidos/{id}/transiciones` (cae en la regla cerrada): hace falta una regla de lectura para admins | arranca la gestión de pedidos |
 | 2026-12-15 | **Menores aceptados del backend** (enmienda del ADR 011, "Abierto"): un cupón de 100 % o mayor que el subtotal deja el total en 0; `devuelto → cancelado → pago_tardio` con cupón cobra un segundo uso (queda en `requiereRevision`); la lista pública de productos incluye los apagados | alguien compra con cupón, o se arma el catálogo real |
 | 2026-12-15 | **Agus valida las decisiones de la implementación** de `backend-de-pedidos` (tabla "Abierto" de la enmienda del ADR 011): orden de descuentos, envío sólo "a convenir", total del navegador rechazado, idempotencia de 24 h, `Z-0001`, arrepentimiento, variante apagada, App Check de la gestión | Agus lee la tabla |
 | 2026-12-11 | **Un tope de gasto**, ahora que el proyecto está en Blaze: una alerta de presupuesto en la cuenta de facturación (la crea Agus; se propuso USD 5) y, para la tienda, `maxInstances` en un `apphosting.yaml` (hoy no hay: vale el máximo por defecto). Costos de App Hosting en el [ADR 002](architecture/decisions/002-firebase-backend-y-hosting.md) | Agus crea la alerta y decide el máximo de instancias |
 | 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
-| 2026-12-16 | **Crear la base de Firestore en `us-east4`** (elegida por Agus el 2026-12-16; la documentación de Firestore la ofrece). La crea Agus a mano en la consola: edición Standard, modo producción. ⚠️ **Hasta entonces, ningún `firebase deploy --only firestore` ni `firebase deploy` a secas:** la crearían solos en `nam5`, para siempre. El CD frena si no está ([ADR 019](architecture/decisions/019-cd-de-la-tienda.md), enmienda del 2026-12-16) | Agus la crea, antes de aprobar el primer deploy de producción con backend |
-| 2026-12-16 | **Permisos y APIs para que el CD publique el backend: dados el 2026-12-17** (lista real en el [ADR 019](architecture/decisions/019-cd-de-la-tienda.md), enmienda del 2026-12-16). Falta ver que alcancen: parte de la lista no está confirmada en la documentación | la primera corrida del CD con backend: o pasa, o falla y nombra el permiso que falta |
+| 2026-12-17 | **El verificador del backend en el CD estaba roto** (buscaba la región en un nombre que `gcloud` da sin región): arreglado en `cd.yml` y probado acá contra lo publicado, con dos controles negativos. Falta verlo pasar en GitHub; hasta entonces, cada corrida de producción con backend frena ahí y **no republica la tienda** | Agus autoriza el push y aprueba la próxima corrida de producción |
 | 2026-12-11 | Al entrar directo a `/tienda` en producción (la base vieja), la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor. La `/tienda` nueva no se miró en producción | Agus lo mira en su teléfono, ya con la `/tienda` nueva desplegada; si molesta, se mide |
 | 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa; para frenar tiene que volver a `ci.yml`, [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla (ya no frena el CI ni los deploys) | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
@@ -115,6 +114,25 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El backend de pedidos está publicado (2026-12-17)
+
+**Qué hay** (carril D desplegado por el CD; [ADR 019](architecture/decisions/019-cd-de-la-tienda.md),
+enmienda). Nada de esto se ve en la tienda todavía.
+- **Las reglas y los índices de Firestore** y **las siete functions**, en `us-east4`, desde
+  `0822eba` (CD `49842521735`, intento 5, aprobado por Agus).
+- **Para llegar hubo que dar permisos y APIs** que la documentación no nombraba; la lista real
+  está en el ADR 019.
+- Costo en cuota de Firebase: sin uso todavía (nadie llama a las functions); `vencerPedidos`
+  corre cada 30 minutos.
+
+**Cómo se verificó:** a mano con `gcloud`: las siete `ACTIVE` en `us-east4`, ninguna en
+`us-central1` (control negativo), y el job de Scheduler cada 30 minutos y prendido. El
+verificador del CD falló por un error propio (pendiente arriba). **No se llamó a ninguna
+function**, y la tienda no se republicó.
+
+**Qué sigue:** el push del verificador arreglado; antes del primer pedido, `config/tienda` y el
+primer admin (pendiente arriba).
 
 ### El backend de pedidos está escrito, y todavía no corrió nada (2026-12-15)
 
@@ -194,18 +212,5 @@ aprobar**). Nada de esto está en la tienda.
 **Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
 
 **Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.
-
-### La tienda se publica sola: canal de prueba, y producción con aprobación (2026-12-12)
-
-**Qué cambió** (carril B; [ADR 019](architecture/decisions/019-cd-de-la-tienda.md)).
-- **Hay un canal de prueba:** `https://tienda-prueba--zuko-3d.us-east4.hosted.app`.
-- **Un push a `main` con el CI en verde sale solo ahí.** Producción queda esperando
-  que Agus la apruebe en GitHub; Claude no la aprueba nunca.
-- **Cada tienda dice qué commit es** en `/version.txt`; un push de documentación no
-  compila nada.
-- **Sin claves guardadas:** GitHub entra a Google Cloud con una identidad prestada.
-- Costo: dos compilaciones por cambio en vez de una; en Firestore, cero.
-
-**Cómo se verificó y qué no:** en el ADR.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

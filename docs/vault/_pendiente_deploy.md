@@ -25,10 +25,8 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
 ```
 2026-12-09 · (commit inicial) · E · arranque del sistema de IA: CLAUDE.md, .claude/, docs/vault/, scripts/, openspec/
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
-2026-12-09 · cd2d74b · B · firestore.rules, storage.rules, firestore.indexes.json (reglas cerradas del todo)
-  → viaja en el próximo deploy de: reglas e índices (workflows, paso 1)
-2026-12-09 · cd2d74b · B · functions/ (plantilla oficial, sin ninguna function exportada)
-  → viaja en el próximo deploy de: functions (paso 2)
+2026-12-09 · cd2d74b · B · storage.rules (reglas cerradas del todo)
+  → viaja en el próximo deploy de: reglas de Storage (no hay bucket: ADR 019, "Lo que no entra")
 2026-12-09 · cd2d74b · B · apps/gestion (Flutter web, pantalla de inicio)
   → viaja en el próximo deploy de: Hosting, compilada por CI/CD (paso 3b)
 2026-12-09 · cd2d74b · E · .github/workflows/ci.yml (el CI, que no despliega)
@@ -57,14 +55,12 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: ninguno (no se empaqueta; cd.yml cambia cómo se publica, no qué)
 2026-12-12 · (el commit que sigue a 2a6a2eb) · E · scripts/envios/tabla_andreani.py, docs/vault: ADR 021 (propuesta), índice y changelog
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
-2026-12-15 · (sin commitear: cambio backend-de-pedidos) · D · firestore.rules y firestore.indexes.json (reglas reales e índices de vencerPedidos; reemplazan las cerradas de la línea de cd2d74b)
-  → viaja en el próximo deploy de: reglas e índices (paso 1). NO desplegar antes de elegir la ubicación de Firestore (índice, pendientes)
-2026-12-15 · (sin commitear: cambio backend-de-pedidos) · D · functions/ (las siete functions de pedidos, dominio y contratos copiados)
-  → viaja en el próximo deploy de: functions (paso 2). Sin config/tienda cargada, crearPedido rechaza todo
 2026-12-15 · (sin commitear: cambio backend-de-pedidos) · E · .github/workflows/ci.yml (jobs functions y functions-aislado), scripts/que_revisar.sh, scripts/sincronizar_contratos.sh, packages/contratos, docs/vault: ADR 011 (enmienda), índice, glosario y changelog
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-17 · (commit "permisos del CD, dados") · E · docs/vault: ADR 019 (permisos y APIs dados en Google Cloud) e índice
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
+2026-12-17 · (commit "el verificador del backend") · B · .github/workflows/cd.yml (paso "Verificar el backend publicado")
+  → viaja en el próximo deploy de: ninguno (no se empaqueta; cd.yml cambia cómo se verifica, no qué se publica)
 ```
 
 **2026-12-11:** el proyecto `zuko-3d` existe y la tienda ya se desplegó (rollout
@@ -92,3 +88,10 @@ comprobó que era lo único de `apps/tienda` sin desplegar desde `7b488e5`, y qu
 nada sin commitear ahí. Ninguna línea de arriba es de la tienda: no se movió ninguna.
 Cuando Agus dice "el channel" habla de esta misma URL: en Firebase Hosting no hay ningún
 canal con contenido (mirado ese día).
+
+**2026-12-17, primer deploy del backend desde `0822eba`** (CD `49842521735`, intento 5,
+[ADR 019](architecture/decisions/019-cd-de-la-tienda.md)): reglas e índices de Firestore y
+las siete functions, en `us-east4`. Sus cuatro líneas pasaron al
+[changelog](changelog/_log.md). **La tienda no se republicó en esa corrida**: el paso
+"Verificar el backend publicado" falló por un error del propio verificador (arreglado en
+`cd.yml`, línea de arriba) y cortó el job antes de "Desplegar".
