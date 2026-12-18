@@ -45,7 +45,7 @@ export function decirChance(chance: number): string {
 
 /** La primera variante prendida, por id (siempre la misma). */
 function varianteDe(p: ProductoGuardado) {
-  const ids = Object.keys(p.variantes).sort();
+  const ids = Object.keys(p.variantes).sort((a, b) => a.localeCompare(b));
   for (const id of ids) {
     const v = p.variantes[id];
     if (v.activa) return { id, ...v };
