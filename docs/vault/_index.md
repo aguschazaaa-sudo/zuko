@@ -54,6 +54,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Lo que el [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) dejó abierto: minutos de pre-reserva y plazo de un pedido de Mercado Pago (hasta entonces Mercado Pago queda rechazado), descuentos y cupones (qué medio, cuánto, porcentaje o monto) — TODO(dato). La devolución quedó **a mano** y el arrepentimiento, con el plazo de la ley (reglas del 2026-12-15; el número de días, sin verificar) | Agus lo decide; ninguno frena el backend |
 | 2026-12-15 | **Ver el CI del branch `backend-de-pedidos`** (nada del backend corrió todavía): los tests bajo el emulador en verde leyendo el log (con la resta contra la corrida anterior), el control negativo del job `functions` en rojo donde tiene que estar, el job `functions-aislado` y `sincronizar_contratos.sh --verificar`. Y que los hallazgos de la revisión de riesgo estén de verdad cerrados | Agus autoriza el push |
 | 2026-12-15 | ⚠️ **Antes del primer deploy del backend:** (a) **cargar `config/tienda` completa** (plazos por medio de pago, `arrepentimientoDias`, `preventa`, descuentos): sin ella `crearPedido` rechaza todo, a propósito; (b) **crear el primer `admins/{uid}` a mano**; (c) el **proyecto de Firebase de prueba aparte** (si no, un pedido de prueba baja stock real): Agus decidió el 2026-12-16 desplegar por ahora en `zuko-3d` solo y separarlo **antes del checkout**; (d) la ubicación de Firestore: **`us-east4`** (Agus, 2026-12-16). (a) y (b) no frenan el deploy: sin UI nadie llama a las functions | (a) y (b) antes del primer pedido; (c) antes del checkout |
+| 2026-12-17 | **Cargar los productos de prueba en `zuko-3d`** ([ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md), enmienda del 2026-12-17): desde `functions/`, `node --import ./semilla-ts.mjs src/semilla/cli.ts --proyecto zuko-3d --uid <uid>`. Necesita un admin (el (b) de la fila de arriba) y las credenciales de `gcloud auth application-default login`. Verificar contando los documentos de `productos` en la base | el test `src/semilla/cargar.test.ts` en verde en CI, y existe el primer `admins/{uid}` |
 | 2026-12-15 | **Alerta de Cloud Monitoring sobre `vencerPedidos`** (tarea 6.4, parcial): hoy sólo escribe el log `vencerPedidos: fallo`. Filtro propuesto: `resource.type="cloud_run_revision" AND resource.labels.service_name="vencerpedidos" AND (jsonPayload.message="vencerPedidos: fallo" OR severity>=ERROR)`. **El nombre del servicio, `vencerpedidos`, se verificó el 2026-12-17** (`gcloud run services list`, después del primer deploy) | Agus aprueba crear la alerta |
 | 2026-12-15 | La gestión no puede leer `pedidos/{id}/transiciones` (cae en la regla cerrada): hace falta una regla de lectura para admins | arranca la gestión de pedidos |
 | 2026-12-15 | **Menores aceptados del backend** (enmienda del ADR 011, "Abierto"): un cupón de 100 % o mayor que el subtotal deja el total en 0; `devuelto → cancelado → pago_tardio` con cupón cobra un segundo uso (queda en `requiereRevision`); la lista pública de productos incluye los apagados | alguien compra con cupón, o se arma el catálogo real |
@@ -114,6 +115,22 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### Productos de prueba por script, escrito y sin cargar (2026-12-17)
+
+**Qué hay** (carril D; [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md),
+enmienda del 2026-12-17). Nada de esto se ve en la tienda todavía.
+- **Un script carga en Firestore los 14 productos del catálogo simulado** (inventados), con
+  las mismas funciones que va a usar la gestión. Se puede correr de nuevo sin duplicar.
+- **Pide el uid de un admin de verdad**: hasta que exista el primero, no puede escribir.
+- Costo en cuota de Firebase: unas 60 lecturas y 40 escrituras por corrida.
+
+**Cómo se verificó y qué no:** revisado acá sin conectarse a nada, con control positivo y
+negativo (en el ADR). **No se escribió en ninguna base**, y el test bajo el emulador todavía no
+corrió en CI.
+
+**Qué sigue:** el push para ver el test en CI, el primer admin, y la carga en `zuko-3d`
+(pendiente arriba). Después, que la tienda lea el catálogo.
 
 ### El backend de pedidos está publicado (2026-12-17)
 
@@ -198,19 +215,5 @@ aprobar**). Nada de esto está en la tienda.
 **Cómo se verificó y qué no:** en el ADR.
 
 **Qué sigue:** que Agus lo apruebe y conteste lo "Abierto".
-
-### El CI va de lo barato a lo caro, y sólo mira lo que cambió (2026-12-12)
-
-**Qué cambió** (carril B; [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
-- **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
-- **Sólo se compila la app que cambió** desde el último CI en verde. Un push de
-  documentación no compila ninguna.
-- **Sonar y ZAP corren aparte** (`sonar.yml`, `zap.yml`): avisan, y el canal de prueba ya
-  no los espera.
-- Costo en cuota de Firebase: cero.
-
-**Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
-
-**Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

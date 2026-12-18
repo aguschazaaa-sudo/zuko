@@ -712,3 +712,20 @@ Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
 **Cómo se verificó y qué no:** en el ADR.
 
 - **Salió de `_index.md`** el 2026-12-17, por el tope, cuando entró el primer deploy del backend.
+
+## 2026-12-17 — Sale del índice: el CI va de lo barato a lo caro (2026-12-12)
+
+Entraron los productos de prueba por script y esta entrada salió de `_index.md` por el tope
+de 5. Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
+
+**Qué cambió** (carril B; [ADR 020](../architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
+- **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
+- **Sólo se compila la app que cambió** desde el último CI en verde. Un push de
+  documentación no compila ninguna.
+- **Sonar y ZAP corren aparte** (`sonar.yml`, `zap.yml`): avisan, y el canal de prueba ya
+  no los espera.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
+
+**Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.

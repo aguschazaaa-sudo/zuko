@@ -626,3 +626,50 @@ cerrada).
   reglas en verde sin probar nada. Sin medir todavía: se agrega el 2026-12-15 por
   prevención (el motivo es el de la fila "Un job verde" de
   [`CLAUDE.md`](../../../../CLAUDE.md)), no por un daño ocurrido acá.
+
+## Enmienda (2026-12-17): productos de prueba por script, mientras no hay gestión
+
+**Estado:** escrito, sin correr contra ninguna base. **Quién decide:** Agus eligió
+el script ("Script de prueba", 2026-12-17) frente a una gestión mínima; el diseño
+técnico lo propuso la IA.
+
+**Qué decide.** Para que la tienda pueda leer productos de verdad antes de que
+exista la gestión, `functions/src/semilla/` carga en Firestore los 14 productos del
+catálogo simulado de la tienda (`TODO(dato): inventado`), pasados a la forma del
+contrato.
+- **No escribe Firestore por su cuenta:** llama a los núcleos de `guardarProducto` y
+  `ajustarStock`, con el uid de un admin de verdad (`admins/{uid}`). Lo que queda es
+  exactamente lo que dejaría la gestión.
+- **Se puede correr de nuevo:** busca cada producto por slug y lo edita si existe; el
+  stock se lleva al número de la lista con la diferencia.
+- **Corre sin compilar**, con Node 24 y el gancho `functions/semilla-ts.mjs` (los
+  imports `.js` apuntan a los `.ts`). Desde `functions/`:
+  `node --import ./semilla-ts.mjs src/semilla/cli.ts --simular` revisa la lista sin
+  conectarse; con `--proyecto zuko-3d --uid <uid>` escribe.
+- **Lo que el contrato no tiene, se pierde o se aplana:** el material no viaja; "se
+  imprime en N días" y el drop con fecha quedan como stock 0; la Serie 1 de Zúko es
+  una caja con cinco versiones (la secreta, con 8,32 % de chance), no cuatro figuras.
+- **Fotos:** las de Commons, por URL; los renders propios, con la clave
+  `marca:vistas/{pose}/frente`, que la tienda tendrá que resolver contra `@/marca`.
+  TODO(dato): cómo se guarda una foto propia se decide con las fotos reales.
+
+**Qué se descartó.** Una gestión mínima (login y formulario): es lo que hace falta a
+la larga, pero es más trabajo antes de ver un producto leído. Escribir los documentos
+directo con el Admin SDK: duplicaría la forma del documento y saltearía la regla de
+que el stock sólo lo mueve `ajustarStock`. Un `admins/` propio para el script: sería
+un admin más que nadie revoca.
+
+**Costo.** En Firestore, por corrida: unas 4 lecturas y 2 a 3 escrituras por
+producto, alrededor de 60 lecturas y 40 escrituras (la cuota gratis diaria es de
+50.000 y 20.000). En la máquina: un proceso de Node, segundos.
+
+**Cómo se verifica.** Hecho el 2026-12-17, acá: `--simular` dice que los 14 cumplen
+el contrato (control positivo), y una lista rota a propósito (chances que no suman
+100, `stock` dentro de la entrada, una variante que no existe, un slug repetido) da
+los cuatro problemas (control negativo). Pendiente: `src/semilla/cargar.test.ts` en
+CI, bajo el emulador (forma, stock, la secreta sólo en lo privado, dos corridas sin
+duplicar, sin admin no escribe), y la carga real, contando los documentos en la base.
+
+**Abierto.** Los productos de prueba quedan en la misma base que los reales hasta que
+exista el proyecto de prueba aparte (pendiente del índice): entonces se borran a mano
+desde la consola.
