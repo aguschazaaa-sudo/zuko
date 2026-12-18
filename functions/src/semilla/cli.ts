@@ -11,11 +11,17 @@
 //       application-default login`. El uid tiene que tener su `admins/{uid}`.
 //       Con FIRESTORE_EMULATOR_HOST definido, escribe en el emulador.
 //
+//   node --import ./semilla-ts.mjs src/semilla/cli.ts --proyecto zuko-3d --admin-temporal
+//       Igual, sin un admin de verdad: crea `admins/semilla-temporal-…`, carga y
+//       lo borra al final (falle o no).
+//
 // No es una function: index.ts no lo exporta, así que no se despliega.
 
+import {randomUUID} from "node:crypto";
 import {parseArgs} from "node:util";
 import {initializeApp} from "firebase-admin/app";
-import {getFirestore} from "firebase-admin/firestore";
+import {Timestamp, getFirestore} from "firebase-admin/firestore";
+import type {Firestore} from "firebase-admin/firestore";
 import {cargarProductosDePrueba, revisarProductosDePrueba} from "./cargar.js";
 import {productosDePrueba} from "./productos-prueba.js";
 
@@ -24,6 +30,7 @@ const {values} = parseArgs({
     simular: {type: "boolean", default: false},
     proyecto: {type: "string"},
     uid: {type: "string"},
+    "admin-temporal": {type: "boolean", default: false},
   },
 });
 
@@ -42,19 +49,40 @@ if (values.simular) {
   process.exit(0);
 }
 
-if (!values.proyecto || !values.uid) {
-  console.error("Falta --proyecto y --uid (o --simular). Ver el comentario de arriba de este archivo.");
+if (!values.proyecto || (!values.uid && !values["admin-temporal"]) || (values.uid && values["admin-temporal"])) {
+  console.error("Falta --proyecto, y --uid o --admin-temporal (uno de los dos), o --simular. Ver el comentario de arriba de este archivo.");
   process.exit(1);
 }
 
-async function cargar(proyecto: string, uid: string): Promise<void> {
+/**
+ * Un admin que existe sólo mientras dura la carga: se crea antes y se borra
+ * después, falle o no. Para cargar sin que exista todavía ningún admin de
+ * verdad (Agus, 2026-12-17). Si el proceso muere en el medio, el documento
+ * queda: el id se imprime para borrarlo a mano.
+ */
+async function conAdminTemporal<T>(db: Firestore, trabajo: (uid: string) => Promise<T>): Promise<T> {
+  const uid = `semilla-temporal-${randomUUID()}`;
+  const ref = db.collection("admins").doc(uid);
+  await ref.set({temporal: true, motivo: "carga de productos de prueba", creadoEn: Timestamp.now()});
+  console.log(`Admin temporal creado: admins/${uid}`);
+  try {
+    return await trabajo(uid);
+  } finally {
+    await ref.delete();
+    const sigue = (await ref.get()).exists;
+    console.log(sigue ? `OJO: admins/${uid} NO se borró: borralo a mano.` : `Admin temporal borrado: admins/${uid}`);
+  }
+}
+
+async function cargar(proyecto: string, uid: string | undefined): Promise<void> {
   const emulador = process.env.FIRESTORE_EMULATOR_HOST;
   console.log(emulador ? `Escribo en el EMULADOR (${emulador}), proyecto ${proyecto}.` : `Escribo en el proyecto REAL ${proyecto}.`);
 
   initializeApp({projectId: proyecto});
   const db = getFirestore();
   // Sin App Check: lo piden las functions de quien compra, no las de la gestión.
-  const resultados = await cargarProductosDePrueba(db, {uid, appCheck: false}, productosDePrueba);
+  const correr = (quien: string) => cargarProductosDePrueba(db, {uid: quien, appCheck: false}, productosDePrueba);
+  const resultados = uid === undefined ? await conAdminTemporal(db, correr) : await correr(uid);
 
   for (const r of resultados) {
     console.log(`  ${r.accion.padEnd(7)} ${r.slug} -> productos/${r.productoId}, ajuste de stock ${JSON.stringify(r.ajustes)}`);
@@ -63,7 +91,7 @@ async function cargar(proyecto: string, uid: string): Promise<void> {
 }
 
 // (functions/ es CommonJS al compilar: sin `await` suelto en el nivel de arriba.)
-cargar(values.proyecto, values.uid).catch((error: unknown) => {
+cargar(values.proyecto, values["admin-temporal"] ? undefined : values.uid).catch((error: unknown) => {
   console.error("Falló la carga:", error);
   process.exit(1);
 });

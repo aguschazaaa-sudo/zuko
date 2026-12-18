@@ -673,3 +673,15 @@ duplicar, sin admin no escribe), y la carga real, contando los documentos en la 
 **Abierto.** Los productos de prueba quedan en la misma base que los reales hasta que
 exista el proyecto de prueba aparte (pendiente del índice): entonces se borran a mano
 desde la consola.
+
+**Cargados en `zuko-3d` el 2026-12-17, con un admin temporal.** Agus no quiso crear
+todavía el primer admin ("no necesito el admin"). Entonces `--admin-temporal` crea
+`admins/semilla-temporal-{uuid}`, carga con ese uid y lo borra al final, falle o no;
+si el proceso muere en el medio, el id queda impreso para borrarlo a mano. Antes de
+cargar, el test `src/semilla/cargar.test.ts` corrió en CI (los 7 casos en verde,
+corrida `50191948514`). **Cómo se verificó la carga:** el script creó los 14 y borró su
+admin (lo confirma leyendo el documento después de borrarlo). Por fuera, leyendo como
+cualquiera, sin credenciales y a través de las reglas, una consulta con tope de 100 trae
+los 14 slugs (control positivo). Las mismas reglas rechazan con `PERMISSION_DENIED` una
+lista sin tope, `admins/` y `productos/{caja}/privado/versiones` (controles negativos).
+Descartado: crear un `admins/` fijo para el script (un admin más que nadie revoca).
