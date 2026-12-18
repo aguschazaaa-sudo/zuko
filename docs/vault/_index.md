@@ -54,6 +54,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Lo que el [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md) dejó abierto: minutos de pre-reserva y plazo de un pedido de Mercado Pago (hasta entonces Mercado Pago queda rechazado), descuentos y cupones (qué medio, cuánto, porcentaje o monto) — TODO(dato). La devolución quedó **a mano** y el arrepentimiento, con el plazo de la ley (reglas del 2026-12-15; el número de días, sin verificar) | Agus lo decide; ninguno frena el backend |
 | 2026-12-15 | **Ver el CI del branch `backend-de-pedidos`** (nada del backend corrió todavía): los tests bajo el emulador en verde leyendo el log (con la resta contra la corrida anterior), el control negativo del job `functions` en rojo donde tiene que estar, el job `functions-aislado` y `sincronizar_contratos.sh --verificar`. Y que los hallazgos de la revisión de riesgo estén de verdad cerrados | Agus autoriza el push |
 | 2026-12-15 | ⚠️ **Antes del primer deploy del backend:** (a) **cargar `config/tienda` completa** (plazos por medio de pago, `arrepentimientoDias`, `preventa`, descuentos): sin ella `crearPedido` rechaza todo, a propósito; (b) **crear el primer `admins/{uid}` a mano**; (c) el **proyecto de Firebase de prueba aparte** (si no, un pedido de prueba baja stock real): Agus decidió el 2026-12-16 desplegar por ahora en `zuko-3d` solo y separarlo **antes del checkout**; (d) la ubicación de Firestore: **`us-east4`** (Agus, 2026-12-16). (a) y (b) no frenan el deploy: sin UI nadie llama a las functions | (a) y (b) antes del primer pedido; (c) antes del checkout |
+| 2026-12-17 | **Confirmar las tres de "Abierto" del [ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)**, ya implementadas con la propuesta: se refresca cada 4 minutos, una figura sin stock que no es limitada dice "Se imprime a pedido", y los drops son cards comunes hasta que haya preventa con fecha | Agus lo mira en el canal de prueba |
+| 2026-12-17 | **Publicar la tienda que lee Firestore** ([ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)): el CI del PR (compila la tienda y corre `traducir.test.ts`), el merge a `main` (lo hace Agus) y el canal de prueba. **Ahí se ve si la cuenta de App Hosting puede leer Firestore**: si `/tienda` falla, le falta un rol de lectura de Datastore | Agus mergea el PR |
 | 2026-12-15 | **Alerta de Cloud Monitoring sobre `vencerPedidos`** (tarea 6.4, parcial): hoy sólo escribe el log `vencerPedidos: fallo`. Filtro propuesto: `resource.type="cloud_run_revision" AND resource.labels.service_name="vencerpedidos" AND (jsonPayload.message="vencerPedidos: fallo" OR severity>=ERROR)`. **El nombre del servicio, `vencerpedidos`, se verificó el 2026-12-17** (`gcloud run services list`, después del primer deploy) | Agus aprueba crear la alerta |
 | 2026-12-15 | La gestión no puede leer `pedidos/{id}/transiciones` (cae en la regla cerrada): hace falta una regla de lectura para admins | arranca la gestión de pedidos |
 | 2026-12-15 | **Menores aceptados del backend** (enmienda del ADR 011, "Abierto"): un cupón de 100 % o mayor que el subtotal deja el total en 0; `devuelto → cancelado → pago_tardio` con cupón cobra un segundo uso (queda en `requiereRevision`); la lista pública de productos incluye los apagados | alguien compra con cupón, o se arma el catálogo real |
@@ -114,6 +116,37 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### `/tienda` lee el catálogo de Firestore, en `next dev` (2026-12-17)
+
+**Qué cambió** (carril D; [ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)).
+- **La tienda y el carrito muestran lo que hay en la base**, leído en el servidor: al navegador
+  no le llega nada de Firebase. El catálogo simulado queda sólo para el laboratorio.
+- **Lo que la base no guarda se dejó de mostrar o se dice distinto:** sin material, "Se imprime
+  a pedido" sin días, las limitadas sin "de 30", y los drops como cards comunes.
+- Costo en cuota de Firebase: hasta unas 5.000 lecturas por día por instancia, contra 50.000.
+
+**Cómo se verificó y qué no:** **mirado renderizado en `next dev`** contra `zuko-3d`: están los
+14 (stock, "¡Queda 1!", "Se imprime a pedido", la secreta "1 cada 12"), y no aparece nada que
+sólo tenía el simulado (control negativo); agregar la caja al carrito anda. **No se compiló ni
+corrió el test acá** (va en CI), **no se publicó**, y no se sabe si App Hosting puede leer
+Firestore.
+
+**Qué sigue:** el CI del PR y publicarla (pendiente arriba).
+
+### Hay 14 productos de prueba en Firestore (2026-12-17)
+
+**Qué hay** (carril D; [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md),
+enmienda del 2026-12-17).
+- **Los 14 productos del catálogo simulado (inventados) están en `zuko-3d`**, cargados por un
+  script con las mismas funciones que va a usar la gestión. Se puede correr de nuevo sin duplicar.
+- **Sin admin de verdad:** el script crea uno temporal y lo borra al terminar.
+- Costo en cuota de Firebase: unas 60 lecturas y 40 escrituras por corrida.
+
+**Cómo se verificó:** el test del script en CI; y, leyendo la base como cualquiera, los 14
+aparecen y las reglas rechazan lo privado (en el ADR).
+
+**Qué sigue:** que la tienda los lea ([ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)).
 
 ### El backend de pedidos está publicado (2026-12-17)
 
@@ -178,39 +211,5 @@ las fotos bajan enteras, sin achicar: pasaron a WebP (de unos 650 KB a 115 en la
 **La órbita de cámara** también es del castor nuevo (`zuko-orbita-v2-*`); ninguna página la usa.
 
 **Qué sigue:** publicar las fotos en WebP.
-
-### El cotizador de envío, propuesto (2026-12-12)
-
-**Qué hay** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), **sin
-aprobar**). Nada de esto está en la tienda.
-- **Andreani se puede calcular exacto sin convenio:** su cotizador web es público y la tarifa
-  es una tabla chica.
-- **La propuesta, corregida el mismo día** después de que la revisaran dos agentes: el precio sale
-  siempre de una tabla propia, con todos los códigos postales averiguados de antemano.
-- **Quien compra elige en qué sucursal o punto HOP retira**, y el pedido guarda todo lo que hace
-  falta para despachar. La primera versión no lo tenía.
-- **Correo Argentino ya se cotizó de verdad** en MiCorreo: para la caja típica sale bastante menos
-  que Andreani, y Agus decidió empezar por ahí (sección 9 del ADR).
-- **`scripts/envios/tabla_andreani.py`** arma la tabla. Se corre a mano; su salida va a
-  `docs/privado/`, que no se versiona.
-- Costo en cuota de Firebase: hoy cero; el de la propuesta, en el ADR.
-
-**Cómo se verificó y qué no:** en el ADR.
-
-**Qué sigue:** que Agus lo apruebe y conteste lo "Abierto".
-
-### El CI va de lo barato a lo caro, y sólo mira lo que cambió (2026-12-12)
-
-**Qué cambió** (carril B; [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
-- **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
-- **Sólo se compila la app que cambió** desde el último CI en verde. Un push de
-  documentación no compila ninguna.
-- **Sonar y ZAP corren aparte** (`sonar.yml`, `zap.yml`): avisan, y el canal de prueba ya
-  no los espera.
-- Costo en cuota de Firebase: cero.
-
-**Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
-
-**Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

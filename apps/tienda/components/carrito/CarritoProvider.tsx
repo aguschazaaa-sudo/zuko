@@ -3,12 +3,18 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { crearAlmacen } from '@/lib/carrito/almacen';
 import { entraOtra, resumir } from '@/lib/carrito/cuentas';
-import { buscarVendible } from '@/lib/deposito-simulado';
+import type { Vendible } from '@/lib/catalogo/tipos';
 import { ContextoCarrito, type ValorCarrito } from './contexto';
 
 // El carrito para toda la pantalla (ADR 017): junta lo que la persona eligió (almacen) con
-// lo que hay (el depósito) y reparte el resultado. Lo monta app/tienda/page.tsx.
-export default function CarritoProvider({ children }: { children: ReactNode }) {
+// lo que hay (lo que se vende, leído de Firestore: ADR 022) y reparte el resultado. Lo
+// monta app/tienda/page.tsx, que le pasa `vendibles` ya leídos en el servidor.
+export default function CarritoProvider({ vendibles, children }: { vendibles: Vendible[]; children: ReactNode }) {
+  const buscarVendible = useMemo(() => {
+    const porId = new Map(vendibles.map((v) => [v.id, v]));
+    return (id: string) => porId.get(id);
+  }, [vendibles]);
+  // El almacén se crea una vez, con lo que se vendía al abrir la página.
   const [almacen] = useState(() => crearAlmacen((id) => buscarVendible(id)?.existencia));
   const estado = useSyncExternalStore(almacen.suscribir, almacen.foto, almacen.fotoServidor);
 
@@ -34,7 +40,7 @@ export default function CarritoProvider({ children }: { children: ReactNode }) {
         return v ? entraOtra(cantidadDe(id), v.existencia) : false;
       },
     };
-  }, [estado, almacen]);
+  }, [estado, almacen, buscarVendible]);
 
   return <ContextoCarrito.Provider value={valor}>{children}</ContextoCarrito.Provider>;
 }

@@ -712,3 +712,43 @@ Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
 **Cómo se verificó y qué no:** en el ADR.
 
 - **Salió de `_index.md`** el 2026-12-17, por el tope, cuando entró el primer deploy del backend.
+
+## 2026-12-17 — Sale del índice: el CI va de lo barato a lo caro (2026-12-12)
+
+Entraron los productos de prueba por script y esta entrada salió de `_index.md` por el tope
+de 5. Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
+
+**Qué cambió** (carril B; [ADR 020](../architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
+- **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
+- **Sólo se compila la app que cambió** desde el último CI en verde. Un push de
+  documentación no compila ninguna.
+- **Sonar y ZAP corren aparte** (`sonar.yml`, `zap.yml`): avisan, y el canal de prueba ya
+  no los espera.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
+
+**Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.
+
+## 2026-12-17 — Sale del índice: el cotizador de envío, propuesto (2026-12-12)
+
+Entró `/tienda` leyendo Firestore y esta entrada salió de `_index.md` por el tope de 5. Va
+tal como estaba (los enlaces, corregidos a esta carpeta):
+
+**Qué hay** (carril D; [ADR 021](../architecture/decisions/021-cotizador-de-envio.md), **sin
+aprobar**). Nada de esto está en la tienda.
+- **Andreani se puede calcular exacto sin convenio:** su cotizador web es público y la tarifa
+  es una tabla chica.
+- **La propuesta, corregida el mismo día** después de que la revisaran dos agentes: el precio sale
+  siempre de una tabla propia, con todos los códigos postales averiguados de antemano.
+- **Quien compra elige en qué sucursal o punto HOP retira**, y el pedido guarda todo lo que hace
+  falta para despachar. La primera versión no lo tenía.
+- **Correo Argentino ya se cotizó de verdad** en MiCorreo: para la caja típica sale bastante menos
+  que Andreani, y Agus decidió empezar por ahí (sección 9 del ADR).
+- **`scripts/envios/tabla_andreani.py`** arma la tabla. Se corre a mano; su salida va a
+  `docs/privado/`, que no se versiona.
+- Costo en cuota de Firebase: hoy cero; el de la propuesta, en el ADR.
+
+**Cómo se verificó y qué no:** en el ADR.
+
+**Qué sigue:** que Agus lo apruebe y conteste lo "Abierto".

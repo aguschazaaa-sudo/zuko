@@ -1,5 +1,10 @@
 /**
- * Catálogo SIMULADO de /tienda (2026-12-11, ADR 016). Nada de esto es un dato.
+ * Catálogo SIMULADO (2026-12-11, ADR 016). Nada de esto es un dato.
+ *
+ * Desde el ADR 022 (2026-12-17) /tienda y el carrito leen el catálogo de Firestore
+ * (lib/server/catalogo.ts). Esto queda SÓLO para el laboratorio (components/experimentos/
+ * Calibre.tsx), y se borra con él cuando Agus elija entre las propuestas del taller
+ * experimental (pendiente del índice).
  *
  * TODO(dato): inventado — nombres, colecciones, precios, medidas, cuántas quedan y
  * fechas. Agus todavía no tiene la impresora ni el catálogo; esto existe para

@@ -3,7 +3,7 @@
 import { createContext, useContext } from 'react';
 import type { Almacen, EstadoCarrito } from '@/lib/carrito/almacen';
 import type { LineaVista, Resumen } from '@/lib/carrito/cuentas';
-import type { Vendible } from '@/lib/deposito-simulado';
+import type { Vendible } from '@/lib/catalogo/tipos';
 
 // Cómo se usa el carrito desde una pieza (ADR 017). Lo pone CarritoProvider, en /tienda.
 export type LineaCarrito = LineaVista<Vendible>;

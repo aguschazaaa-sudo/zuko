@@ -1,7 +1,8 @@
 import DorsoProducto from './DorsoProducto';
 import Foto from './Foto';
 import Volteable from './Volteable';
-import { decirDisponibilidad, fondo, formatearPrecio, type Producto } from '@/lib/catalogo-simulado';
+import { decirDisponibilidad, fondo, formatearPrecio } from '@/lib/catalogo/decir';
+import type { Producto } from '@/lib/catalogo/tipos';
 import styles from './CardProducto.module.css';
 
 // Card de un estante: se da vuelta (Volteable). Adelante, lo que enamora: la foto
@@ -26,7 +27,9 @@ export default function CardProducto({ producto: p }: { producto: Producto }) {
           <Foto src={p.foto} alt={p.nombre} className={styles.foto} sizes="(max-width: 760px) 70vw, 260px" />
           {agotada && limitada && (
             // TODO(dato): inventado.
-            <span className={styles.cinta}>Las {limitada.de} ya tienen casa</span>
+            <span className={styles.cinta}>
+              {limitada.de === undefined ? 'Ya tienen casa todas' : `Las ${limitada.de} ya tienen casa`}
+            </span>
           )}
         </div>
         <span className={styles.contacto} aria-hidden />
