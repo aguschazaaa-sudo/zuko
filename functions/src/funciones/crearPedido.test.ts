@@ -30,7 +30,8 @@ import {
   sembrarConfig,
   sembrarProducto,
 } from "../test/fase5-fixtures.js";
-import {cotizadorProvisorio, crearPedidoNucleo} from "./crearPedido.js";
+import {CotizadorAndreani} from "./comun/cotizador-andreani.js";
+import {crearPedidoNucleo} from "./crearPedido.js";
 import {aErrorDeLlamada} from "./comun/llamada.js";
 import {hashDeToken} from "./comun/token.js";
 
@@ -298,13 +299,15 @@ describe("crearPedido: el envío", () => {
     await sembrarConfig(db);
     await sembrarProducto(db, PRODUCTO, {stock: 3});
 
-    // Control negativo: el domicilio no se puede cotizar todavía, y no se escribe nada.
-    await rechazaLlamada(crear(compra(), CON_APP_CHECK, cotizadorProvisorio), "failed-precondition", "envio_no_cotizable");
+    // Es el de producción sin tabla ni `config/envios` cargados; con ellos, en envios.test.ts.
+    const deProduccion = new CotizadorAndreani(() => db);
+    // Control negativo: el domicilio no se puede cotizar, y no se escribe nada.
+    await rechazaLlamada(crear(compra(), CON_APP_CHECK, deProduccion), "failed-precondition", "envio_no_cotizable");
     assert.equal(await leerStock(db), 3);
     assert.equal(await contar(db, "pedidos"), 0);
 
     // Control positivo: a convenir cuesta cero y queda dicho con qué se cotizó.
-    const respuesta = await crear(compra({envio: {modo: "a_convenir"}}), CON_APP_CHECK, cotizadorProvisorio);
+    const respuesta = await crear(compra({envio: {modo: "a_convenir"}}), CON_APP_CHECK, deProduccion);
     const guardado = await leerPedido(respuesta.pedidoId);
     assert.equal(guardado.costoEnvio, 0);
     assert.equal(guardado.total, PRECIO);

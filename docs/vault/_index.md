@@ -84,9 +84,10 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
 | 2026-12-11 | **Elegir entre las tres propuestas del taller experimental** (la caja de práctica, el calibre, la mezcladora: [ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda). La elegida se muda a `/tienda`; el resto se borra con `app/exploracion/taller-experimental` y `components/experimentos/` | Agus las prueba en `next dev` |
 | 2026-12-12 | **El carrito no vende** ([ADR 017](architecture/decisions/017-carrito.md), tareas 4 y 5): falta el stock real y el paso de datos, envío y pago. Hasta entonces el panel dice "Todavía no se puede comprar" (`components/carrito/panel/Pie.tsx`, `TODO(ruta)`) | hay catálogo real en Firestore y arranca la tarea del checkout |
-| 2026-12-12 | **Aprobar el [ADR 021](architecture/decisions/021-cotizador-de-envio.md)** (envío), ya corregido, y contestar lo que deja abierto: sobre todo margen, cajas (medidas de afuera y cuántas piezas entran), distancia máxima a un punto de retiro y quién paga si un paquete vuelve. Aprobado, siguen sus tareas 0 y 1 (averiguar la zona de todos los códigos postales); las demás esperan al ADR 011. **El contrato de `backend-de-pedidos` (2026-12-15) sigue la sección 6 tal como está escrita**: si al aprobarla cambia, se reescribe `packages/contratos/` | Agus lo lee |
+| 2026-12-30 | **Prender el envío por Andreani** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), enmienda del 2026-12-30): cargar `config/envios` con el código postal de origen, y el margen si va a haber. Cada figura necesita su peso y sus medidas (salen del slicer): sin eso, a domicilio se rechaza. Las cajas pueden esperar: hasta que se carguen, el paquete se estima. Siguen abiertos el tope de distancia a un punto de retiro y quién paga si un paquete vuelve | el código está desplegado y hay figuras con peso y medidas |
+| 2026-12-30 | **Lo que le falta al envío** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), "Qué falta"): a sucursal, avisar si el costo cambió desde que se mostró, la alerta de `actualizarAndreani: fallo`, leer los términos del sitio de Andreani, y sumar las dos functions nuevas a la lista que verifica `cd.yml` | antes de prender el checkout |
 | 2026-12-12 | **Preguntarle a Andreani** si acepta las figuras (su lista de prohibidos incluye "frágiles") y quién paga la vuelta de un paquete no retirado (ADR 021, "Abierto") | Agus les consulta, antes de prender el envío |
-| 2026-12-12 | **Credenciales de la API del Correo Argentino** (ADR 021, sección 9). Se arranca por el Correo (Agus, 2026-12-12). Mientras no estén, sus precios se actualizan a mano. Falta también medir las zonas dentro de la provincia de origen | Agus envía el [formulario de contacto](https://www.correoargentino.com.ar/MiCorreo/public/contact) pidiendo la **API MiCorreo** (no la Paq.ar) y le contestan |
+| 2026-12-12 | **Credenciales de la API del Correo Argentino** (ADR 021, sección 9). Ya no frena el envío: se arranca por Andreani (Agus, 2026-12-30). Falta también medir las zonas dentro de la provincia de origen | Agus envía el [formulario de contacto](https://www.correoargentino.com.ar/MiCorreo/public/contact) pidiendo la **API MiCorreo** (no la Paq.ar) y le contestan |
 | 2026-12-14 | **El dominio `zuko3d.com.ar` está conectado a App Hosting (`tienda`) y responde con certificado válido (2026-12-14).** El DNS se administra en Cloudflare, con los registros que pide Firebase (`A`, `TXT`, `CNAME`) en **DNS only**: con el proxy prendido, Firebase no ve su propia IP, y Cloudflare lo trae prendido por defecto en cada registro `A` nuevo. **`www` entró el mismo día** (`A` y `TXT`): Firebase lo redirige (302) al dominio sin `www`, medido con `curl`; el panel todavía decía "Requiere configuración". **Anda de a ratos, y no es la tienda:** `c.dns.ar`, uno de los cinco servidores de `.com.ar`, tiene la zona vieja (serial `2026121412` contra `2026121417` de los otros cuatro, 20:37 UTC) y contesta que el dominio no existe | `nslookup -type=NS zuko3d.com.ar c.dns.ar` devuelve los servidores de Cloudflare, y `www` figura "Conectado" en Firebase |
 | 2026-12-11 | **El catálogo real reemplaza el simulado.** Se borra `apps/tienda/lib/catalogo-simulado.ts` (todo inventado: `TODO(dato)`), con las fotos de Commons que carga por URL (ninguna está en el repo). Si las fotos reales entran al repo, rehacer la cuenta de descarga del ADR 016 | hay catálogo real en Firestore ([ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md)) y fotos reales |
 | 2026-12-10 | Las dos polaroids de la vitrina de la home promocionan productos y siguen siendo provisorias (TODO(dato)): que promocionen productos de `/tienda` que existan | hay catálogo real y Agus elige qué promocionar |
@@ -114,6 +115,21 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### El envío por Andreani, escrito y sin desplegar (2026-12-30)
+
+**Qué hay** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), enmienda). Nada
+de esto se ve en la tienda.
+- **Una tarea programada lee el cotizador público de Andreani** y arma una tabla propia de precios
+  y códigos postales. Las compras usan la tabla: si Andreani se cae, se vende igual.
+- **`cotizarEnvio`** dice cuánto sale a domicilio, y `crearPedido` cobra con la misma cuenta.
+- **Está apagado** hasta que se cargue `config/envios`. A sucursal todavía no.
+- Costo en cuota de Firebase: en el ADR.
+
+**Cómo se verificó y qué no:** compila y pasan los tests en una máquina de la nube, y el módulo dio
+los mismos precios que el sitio de Andreani. **Falta el CI de GitHub**, que estaba trabado en cola.
+
+**Qué sigue:** ver el CI, y los dos pendientes de arriba.
 
 ### El backend de pedidos está publicado (2026-12-17)
 
@@ -198,19 +214,5 @@ aprobar**). Nada de esto está en la tienda.
 **Cómo se verificó y qué no:** en el ADR.
 
 **Qué sigue:** que Agus lo apruebe y conteste lo "Abierto".
-
-### El CI va de lo barato a lo caro, y sólo mira lo que cambió (2026-12-12)
-
-**Qué cambió** (carril B; [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
-- **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
-- **Sólo se compila la app que cambió** desde el último CI en verde. Un push de
-  documentación no compila ninguna.
-- **Sonar y ZAP corren aparte** (`sonar.yml`, `zap.yml`): avisan, y el canal de prueba ya
-  no los espera.
-- Costo en cuota de Firebase: cero.
-
-**Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
-
-**Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).

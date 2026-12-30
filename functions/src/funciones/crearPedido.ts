@@ -43,9 +43,9 @@
 // la primera pasada lee lo mismo que la segunda (N productos + 4 documentos), así
 // que un pedido nuevo lee ~2x. Es un pedido por compra, no por visita.
 //
-// TODO(dato): el envío. Hoy no hay cotizador real (ADR 021, otro cambio). La
-// envoltura usa `cotizadorProvisorio`: acepta sólo "a convenir" y rechaza
-// sucursal y domicilio, antes que cobrar un envío inventado.
+// EL ENVÍO. La envoltura usa `CotizadorAndreani` (ADR 021): a domicilio, con la tabla
+// guardada; "a convenir", cero. A sucursal se rechaza hasta que se pueda comprobar el
+// punto elegido, y sin tabla o sin `config/envios` también se rechaza a domicilio.
 
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
@@ -81,10 +81,10 @@ import {
   resolverCostoDeEnvio,
   type CatalogoLeido,
   type Cotizador,
-  type EntradaCotizador,
   type ItemACotizar,
   type ResultadoCotizacion,
 } from "../dominio/index.js";
+import {CotizadorAndreani} from "./comun/cotizador-andreani.js";
 import {REGION, aErrorDeLlamada, contextoDe, exigirAppCheck} from "./comun/llamada.js";
 import type {Contexto} from "./comun/llamada.js";
 import {firestoreDeProduccion, sinIndefinidos} from "./comun/fase5-ayudas.js";
@@ -97,31 +97,11 @@ export const VIDA_IDEMPOTENCIA_MS = 24 * 60 * 60 * 1000;
 const INTENTOS_DE_TRANSACCION = 10;
 
 export interface OpcionesCrearPedido {
-  /** Quien calcula el costo del envío. En producción, `cotizadorProvisorio` hasta que exista el real. */
+  /** Quien calcula el costo del envío. En producción, `CotizadorAndreani`. */
   cotizador: Cotizador;
   /** La hora, en milisegundos. Sólo los tests la fijan. */
   ahoraMs?: () => number;
 }
-
-/**
- * El cotizador de hoy: no hay tabla de envíos todavía (ADR 021 es otro cambio).
- *  - "A convenir": se acepta y cuesta cero; se arregla por WhatsApp (design.md,
- *    "Open Questions": si cobra cero o frena el pedido; `resolverCostoDeEnvio` ya
- *    elige cero).
- *  - Sucursal y domicilio: se rechazan. Un costo inventado sería plata mal cobrada.
- */
-export const cotizadorProvisorio: Cotizador = {
-  async cotizar(entrada: EntradaCotizador): Promise<ResultadoCotizacion> {
-    if (entrada.envio.modo === "a_convenir") {
-      return {tipo: "a_convenir", cotizacion: {fuente: "a_convenir", version: "sin-cotizador"}};
-    }
-    return {
-      tipo: "error",
-      codigo: "servicio_no_disponible",
-      mensaje: "Todavía no se puede calcular el envío a sucursal ni a domicilio: elegí «a convenir».",
-    };
-  },
-};
 
 /** El código del cupón se usa como id de documento: una barra o un id reservado abrirían otra ruta. */
 function codigoDeCuponLeible(codigo: string | undefined): string | undefined {
@@ -519,7 +499,7 @@ export async function crearPedidoNucleo(
 export const crearPedido = onCall({region: REGION, enforceAppCheck: true}, async (req) => {
   try {
     return await crearPedidoNucleo(firestoreDeProduccion(), contextoDe(req), req.data, {
-      cotizador: cotizadorProvisorio,
+      cotizador: new CotizadorAndreani(firestoreDeProduccion),
     });
   } catch (error) {
     throw aErrorDeLlamada(error);

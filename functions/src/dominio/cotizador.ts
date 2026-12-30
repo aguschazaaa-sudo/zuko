@@ -3,9 +3,9 @@
 // ADR 011, sección 7; ADR 021).
 //
 // `crearPedido` cotiza EN EL SERVIDOR, igual que el precio: lo que diga el navegador
-// sobre el costo del envío se ignora. El cotizador real (la tabla de Correo Argentino
-// y de Andreani, ADR 021) es de otro cambio; cuando exista, se escribe otra clase con
-// esta misma interfaz y se cambia una línea. Por eso la interfaz vive en el dominio.
+// sobre el costo del envío se ignora. El real es `CotizadorAndreani`
+// (funciones/comun/cotizador-andreani.ts, ADR 021); otro correo sería otra clase con
+// esta misma interfaz. Por eso la interfaz vive en el dominio.
 //
 // La interfaz devuelve UN costo, para el modo que eligió quien compra. (El ADR 021 prevé
 // que `cotizarEnvio`, otra function, devuelva las OPCIONES; eso no es esta interfaz.)

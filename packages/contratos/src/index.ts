@@ -9,3 +9,4 @@ export * from "./solicitud.js";
 export * from "./pedido.js";
 export * from "./gestion.js";
 export * from "./seguimiento.js";
+export * from "./tarifas.js";
