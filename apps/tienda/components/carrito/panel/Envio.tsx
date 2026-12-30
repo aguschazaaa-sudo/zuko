@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import { formatearPrecio } from '@/lib/catalogo/decir';
-import { aPesos, claveDe, leerCp, type Cotizacion, type Cotizar, type LineaACotizar } from '@/lib/envio/cuentas';
+import { aPesos, claveDe, leerCp, sinAConvenir, type Cotizacion, type Cotizar, type LineaACotizar } from '@/lib/envio/cuentas';
 import styles from './Envio.module.css';
 
 // Cuánto sale el envío, antes de comprar (ADR 021). Es para mostrar: lo que se cobra lo
@@ -96,7 +96,7 @@ export default function Envio({ lineas, subtotal, cotizar }: { lineas: readonly 
 
 function Resultado({ cp, respuesta, subtotal }: { cp: string; respuesta: Respuesta; subtotal: number }) {
   if (respuesta.tipo === 'fallo') return <p>{frases.fallo}</p>;
-  if (respuesta.tipo === 'sin-precio') return <p>{respuesta.motivo}</p>;
+  if (respuesta.tipo === 'sin-precio') return <p>{sinAConvenir(respuesta.motivo)}</p>;
   const costo = aPesos(respuesta.costo);
   return (
     <dl className={styles.precios}>
