@@ -50,7 +50,13 @@ export function leerExistencia(cuerpo: unknown, cp: string): boolean | undefined
   return (cuerpo as unknown[]).some((fila) => (fila as {codigoPostal?: unknown} | null)?.codigoPostal === cp);
 }
 
-type Consulta = {tipo: "json"; cuerpo: unknown} | {tipo: "rechazado"; estado: number} | SinRespuesta;
+/**
+ * Su cortafuegos contesta 500, como una caída, con una página que dice que no. Así le
+ * contesta a la red de las Cloud Functions (ADR 021, segunda enmienda del 2026-12-30).
+ */
+export const esBloqueo = (pagina: string): boolean => /web page blocked|has been blocked/i.test(pagina);
+
+type Consulta ={tipo: "json"; cuerpo: unknown} | {tipo: "rechazado"; estado: number} | SinRespuesta;
 
 async function consultar(ruta: string, cuerpo?: unknown): Promise<Consulta> {
   try {
@@ -62,7 +68,11 @@ async function consultar(ruta: string, cuerpo?: unknown): Promise<Consulta> {
     });
     if ([401, 403, 429].includes(respuesta.status)) return {tipo: "bloqueado", estado: respuesta.status};
     if (respuesta.status >= 400 && respuesta.status < 500) return {tipo: "rechazado", estado: respuesta.status};
-    if (!respuesta.ok) return {tipo: "fallo", detalle: `HTTP ${respuesta.status}`};
+    if (!respuesta.ok) {
+      return esBloqueo(await respuesta.text())
+        ? {tipo: "bloqueado", estado: respuesta.status}
+        : {tipo: "fallo", detalle: `HTTP ${respuesta.status}`};
+    }
     return {tipo: "json", cuerpo: await respuesta.json()};
   } catch (error) {
     return {tipo: "fallo", detalle: error instanceof Error ? error.name : "desconocido"};

@@ -21,7 +21,7 @@ import {
   sembrarProducto,
 } from "../test/fase5-fixtures.js";
 import {actualizarAndreaniNucleo} from "./actualizarAndreani.js";
-import {leerExistencia, leerPrecios, type Andreani, type SinRespuesta} from "./comun/andreani.js";
+import {esBloqueo, leerExistencia, leerPrecios, type Andreani, type SinRespuesta} from "./comun/andreani.js";
 import {CotizadorAndreani} from "./comun/cotizador-andreani.js";
 import {cotizarEnvioNucleo} from "./cotizarEnvio.js";
 import {crearPedidoNucleo} from "./crearPedido.js";
@@ -124,7 +124,25 @@ describe("leerPrecios", () => {
   });
 });
 
+describe("esBloqueo", () => {
+  it("reconoce la página de su cortafuegos, que contesta 500 como una caída", () => {
+    assert.equal(esBloqueo("<h1>The URL you requested has been blocked</h1><h2>Web Page Blocked!</h2>"), true);
+    assert.equal(esBloqueo("<h1>Internal Server Error</h1>"), false);
+    assert.equal(esBloqueo(""), false);
+  });
+});
+
 describe("actualizarAndreani", () => {
+  it("a pedido, vuelve a medir los precios aunque la tabla sea de recién", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const subio = new AndreaniFalso();
+    subio.aumento = 1.1;
+    const pedida = await actualizarAndreaniNucleo(db, {andreani: subio, ahoraMs: () => AHORA + HORA, forzarPrecios: true});
+    assert.equal(pedida.preciosNuevos, true);
+    assert.equal((await leer("envios/andreani"))?.tarifas.A["1"].domicilio, 1_430_000);
+  });
+
   it("sin config/envios, o con Andreani apagado, no pregunta nada", async () => {
     const andreani = new AndreaniFalso();
     assert.equal((await correr(andreani)).estado, "apagado");

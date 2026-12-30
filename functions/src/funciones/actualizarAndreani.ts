@@ -1,22 +1,21 @@
-// actualizarAndreani (ADR 021, secciones 1 y 8, y su enmienda del 2026-12-30): la
-// programada que lee el cotizador público de Andreani y mantiene la tabla propia.
+// actualizarAndreani (ADR 021 y sus enmiendas del 2026-12-30): lee el cotizador público
+// de Andreani y mantiene la tabla propia. NO es una function: su cortafuegos bloquea la red
+// de las Cloud Functions. La corre src/envios/cli.ts, a pedido, en Cloud Build.
 //
-// Cada hora hace, a lo sumo, dos cosas:
-//   1. Una vez por día vuelve a medir los precios: las ciudades de control a 5 kg y los
-//      nueve escalones de una ciudad por zona. Entran todos o no entra ninguno.
+// Cada llamada hace, a lo sumo, dos cosas:
+//   1. Vuelve a medir los precios si tienen un día, o si se lo piden: las ciudades de
+//      control a 5 kg y los nueve escalones de una ciudad por zona. Entran todos o ninguno.
 //   2. Mientras falte, averigua la zona de otro lote de códigos postales. Terminada la
 //      lista no pregunta más, hasta que pasen tres meses o cambie el origen.
 //
-// Sin `config/envios`, o sin "andreani" en sus correos activos, no hace NADA: está
-// desplegada y apagada hasta que Agus cargue la configuración.
+// Sin `config/envios`, o sin "andreani" en sus correos activos, no hace NADA.
 //
-// Va de a una consulta por vez. Si Andreani nos frena (401, 403 o 429), para y no
-// vuelve a preguntar por un día: no se insiste donde no nos quieren.
+// Va de a una consulta por vez. Si Andreani nos frena (401, 403, 429 o su cortafuegos),
+// para y no vuelve a preguntar por un día: no se insiste donde no nos quieren.
 
 import {Timestamp} from "firebase-admin/firestore";
 import type {Firestore} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
-import {onSchedule} from "firebase-functions/scheduler";
 import {
   barridoAndreani,
   configEnvios,
@@ -35,16 +34,14 @@ import {
   reconocerZona,
   type PrecioMedido,
 } from "../dominio/index.js";
-import {andreaniReal, type Andreani, type SinRespuesta} from "./comun/andreani.js";
-import {firestoreDeProduccion} from "./comun/fase5-ayudas.js";
-import {REGION} from "./comun/llamada.js";
+import type {Andreani, SinRespuesta} from "./comun/andreani.js";
 
 /** El texto fijo de los avisos: es lo que tiene que mirar la alerta. */
 export const MARCADOR_DE_FALLO = "actualizarAndreani: fallo";
 
 const HORA = 60 * 60 * 1000;
 const DIA = 24 * HORA;
-/** Un poco menos de un día, para que la corrida de cada hora no se vaya corriendo. */
+/** Un poco menos de un día. */
 const PRECIOS_VIEJOS = 23 * HORA;
 const SIN_ACTUALIZAR_AVISA = 15 * DIA;
 const ZONAS_VIEJAS = 90 * DIA;
@@ -53,7 +50,7 @@ const PRIMER_CP = 1000;
 const ULTIMO_CP = 9431;
 /** Entra en una sola escritura de Firestore (hasta 500) con lugar para el avance. */
 const LOTE = 400;
-/** Con el tope de la function en 540 s, deja tiempo para guardar. */
+/** Cada tanto guarda lo averiguado: si se corta, no se pierde más que esto. */
 const TIEMPO_DE_BARRIDO = 6 * 60 * 1000;
 /**
  * Tantos precios seguidos sin explicar, con una tabla que no es de recién, no son
@@ -72,6 +69,8 @@ export const CONTROLES = [
 export interface OpcionesActualizar {
   andreani: Andreani;
   ahoraMs: () => number;
+  /** Mide los precios aunque la tabla sea de hoy. */
+  forzarPrecios?: boolean;
 }
 
 export interface ResumenAndreani {
@@ -82,8 +81,11 @@ export interface ResumenAndreani {
 
 /** Corta la corrida. `bloqueado`: Andreani pidió que paremos. */
 class Corte extends Error {
-  constructor(mensaje: string, readonly bloqueado = false) {
+  // Escrito largo, sin `readonly` en el constructor: así Node lo corre sin compilar.
+  readonly bloqueado: boolean;
+  constructor(mensaje: string, bloqueado = false) {
     super(mensaje);
+    this.bloqueado = bloqueado;
   }
 }
 
@@ -243,7 +245,7 @@ export async function actualizarAndreaniNucleo(db: Firestore, opciones: Opciones
 
   try {
     let tabla = anterior;
-    if (tabla === undefined || ahora - tabla.medidoEn.toMillis() >= PRECIOS_VIEJOS) {
+    if (opciones.forzarPrecios === true || tabla === undefined || ahora - tabla.medidoEn.toMillis() >= PRECIOS_VIEJOS) {
       tabla = await medirTabla(config.data, anterior, opciones);
       await refTabla.set(tabla);
       resumen.preciosNuevos = true;
@@ -280,20 +282,3 @@ export async function actualizarAndreaniNucleo(db: Firestore, opciones: Opciones
   }
 }
 
-export const actualizarAndreani = onSchedule(
-  {
-    schedule: "every 60 minutes",
-    region: REGION,
-    timeZone: "America/Argentina/Buenos_Aires",
-    timeoutSeconds: 540,
-    // Dos corridas a la vez le preguntarían lo mismo dos veces.
-    maxInstances: 1,
-  },
-  async () => {
-    const resumen = await actualizarAndreaniNucleo(firestoreDeProduccion(), {
-      andreani: andreaniReal,
-      ahoraMs: Date.now,
-    });
-    logger.info("actualizarAndreani: corrida", resumen);
-  },
-);

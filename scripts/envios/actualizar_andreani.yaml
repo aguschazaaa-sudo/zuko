@@ -1,0 +1,15 @@
+# La corrida de actualizar_andreani.sh en Cloud Build. Escribe en Firestore con la cuenta
+# del propio proyecto: no hay ninguna clave.
+steps:
+  - name: node:24-slim
+    entrypoint: bash
+    env: ["GOOGLE_CLOUD_PROJECT=$PROJECT_ID"]
+    args:
+      - -ec
+      - |
+        npm ci --omit=dev --no-audit --no-fund
+        node --import ./semilla-ts.mjs src/envios/cli.ts
+# Medir los precios son minutos; averiguar todos los códigos postales, varias horas.
+timeout: 28800s
+options:
+  logging: CLOUD_LOGGING_ONLY

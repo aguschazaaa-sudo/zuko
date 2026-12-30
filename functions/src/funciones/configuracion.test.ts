@@ -20,7 +20,6 @@ import {before, describe, it} from "node:test";
 import {deleteApp, getApps, initializeApp} from "firebase-admin/app";
 import {onCall} from "firebase-functions/https";
 import {REGION} from "./comun/llamada.js";
-import {actualizarAndreani} from "./actualizarAndreani.js";
 import {ajustarStock} from "./ajustarStock.js";
 import {cambiarEstado} from "./cambiarEstado.js";
 import {cotizarEnvio} from "./cotizarEnvio.js";
@@ -286,14 +285,6 @@ describe("vencerPedidos está programada", () => {
     assert.notEqual(puntoFinalDe(vencerPedidos).scheduleTrigger?.schedule, "every 1 minutes");
     // La de antes (cada 5 minutos, hasta el 2026-12-16) tampoco.
     assert.notEqual(puntoFinalDe(vencerPedidos).scheduleTrigger?.schedule, "every 5 minutes");
-  });
-});
-
-describe("actualizarAndreani está programada", () => {
-  it("corre cada hora, en la región de REGION", () => {
-    const punto = puntoFinalDe(actualizarAndreani);
-    assert.equal(punto.scheduleTrigger?.schedule, "every 60 minutes");
-    assert.deepEqual(punto.region, [REGION]);
   });
 });
 
