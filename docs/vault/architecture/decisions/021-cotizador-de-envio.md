@@ -1,10 +1,10 @@
 # ADR 021 — El envío: una tabla propia de precios, y los datos para despachar
 
 - **Fecha:** 2026-12-12
-- **Estado:** **propuesta, corregida el mismo día.** La revisaron dos agentes a pedido de Agus,
-  que aprobó corregirla (qué cambió, al final). Falta que apruebe el ADR. No hay código en la
-  tienda ni en `functions/`. Existe sólo el script con el que se midió,
-  `scripts/envios/tabla_andreani.py`.
+- **Estado:** **en marcha con Andreani** (Agus, 2026-12-30: "se hace el módulo vía scrap a
+  Andreani"). Reemplaza el orden de la sección 9, que arrancaba por el Correo. Qué está escrito,
+  qué cambió y qué falta: [enmienda del 2026-12-30](#enmienda-2026-12-30-se-hace-con-andreani).
+  Escrito y sin desplegar; la tienda todavía no lo llama.
 - **Carril:** D (el envío entra en el total que se cobra; [workflows](../../workflows.md)).
 - **Decide:** Agus, qué correos se ofrecen, el margen y las cajas. El diseño técnico lo
   propone Claude.
@@ -407,3 +407,80 @@ La primera versión calculaba bien el precio y no alcanzaba para despachar. Se c
 
 Y tres arreglos técnicos de la misma revisión: la idempotencia se mira antes que el costo, hay una
 forma definida de cargar la tabla, y las tareas están en el orden en que se pueden hacer.
+
+## Enmienda (2026-12-30): se hace con Andreani
+
+**Decidió Agus:** el módulo se hace leyendo el cotizador público de Andreani. El Correo queda para
+cuando haya credenciales; sería otra clase con la misma interfaz.
+
+### Qué está escrito
+
+| Pieza | Qué hace |
+|---|---|
+| `actualizarAndreani` (programada, cada hora) | Una vez por día mide los precios. Mientras falte, averigua la zona de otro lote de códigos postales |
+| `cotizarEnvio` (con App Check) | Productos y código postal → precio a domicilio, o el motivo por el que no hay |
+| `CotizadorAndreani`, en `crearPedido` | La misma cuenta, para cobrar. Reemplaza al cotizador provisorio |
+| `functions/src/dominio/andreani.ts` | Caja, escalón, zona, recargo y el freno de una tabla rara, sin red ni base |
+| `packages/contratos/src/tarifas.ts` | La forma de `config/envios`, de la tabla y de la llamada |
+
+**Una compra nunca le pregunta nada a Andreani.** Sigue valiendo la sección 1.
+
+### Qué cambió del diseño
+
+- **No hay function de admin para cargar la tabla, ni barrido con script** (tareas 1, 5 y 7). La
+  gestión no tiene login: esa carga no la podía abrir nadie. Una sola programada mide, averigua y
+  guarda, y retoma sola si se corta.
+- **Un precio no prueba que el código exista.** El 9999 recibe la tarifa B. El control negativo de
+  arriba ("un código inventado devuelve un error") **es falso para `/prices`**: lo que lo rechaza es
+  el buscador, `/locations`. El barrido pregunta ahí primero.
+- **Lo que no entra en una caja no pasa solo a "a convenir"**: se rechaza y se lo ofrece. Si pasara
+  solo, quedaría un pedido a domicilio con envío en cero.
+- **Un salto de más del 30 % frena la tabla.** Para aceptarlo se sube `saltoMaximoPorcentaje` en
+  `config/envios`, y después se vuelve a bajar.
+- **`config/envios` lo puede leer un admin**, como el resto de `config/`. La sección 2 decía que nadie.
+- **Si Andreani responde 401, 403 o 429, no se le pregunta nada por un día.** De a una consulta por vez.
+
+### Qué falta
+
+- **A sucursal** (sección 4 y tarea 4): hoy se rechaza. Los precios ya se guardan; falta elegir y
+  comprobar el punto.
+- **El costo que vio quien compra** (sección 5): `crearPedido` cobra el de la tabla, sin avisar si
+  cambió desde que se lo mostraron. Va antes de prender el checkout.
+- El estado `devuelto` (sección 7) y la pantalla de la tienda.
+- **Los términos de uso del sitio de Andreani, sin leer:** si prohíben consultas automáticas, es
+  un riesgo que decide Agus. Pueden cortar o cambiar la página cuando quieran.
+- La alerta sobre `actualizarAndreani: fallo`: hoy sólo queda en el log.
+- `cd.yml` verifica que estén las siete functions de antes; estas dos no las mira.
+
+### Para prenderlo
+
+Agus carga `config/envios`: `correosActivos: ["andreani"]`, `cpOrigen` y `cajas`. **Sin ese
+documento, la programada no consulta nada y el envío a domicilio se rechaza**, como hoy. Con el
+documento cargado, el primer día se averiguan los códigos postales; los que faltan no se cotizan.
+
+### Costo
+
+```
+actualizarAndreani, corrida quieta:   3 lecturas (72 por día)
+precios, una vez por día:             58 consultas a Andreani y 1 escritura
+averiguar las zonas:                  8.432 códigos, de a 400 por hora: 1 escritura o borrado cada uno,
+                                      hasta 9.600 por día (el 48 % de la cuota sin cargo) y se termina;
+                                      se repite cada 90 días
+cotizarEnvio:                         3 lecturas + 1 por producto distinto
+```
+
+RAM de la máquina de Agus: cero.
+
+### Cómo se verificó y qué no
+
+Contra el sitio real, con un script aparte y origen CABA (un ejemplo, no el origen de Zuco):
+
+- **Control positivo:** la tabla armada con una ciudad por zona explicó al centavo 12 de 12 precios de
+  otras ciudades en otros pesos, incluido el 2354 (dos tarifas y recargo) en dos pesos. Las 26
+  ciudades de control dieron cuatro zonas.
+- **Control negativo:** el 9999 no aparece en el buscador; el 0000 devuelve 409.
+- **Rareza:** el 1001 (CABA) paga la tarifa B, y el 1003, la A. Es lo que cotiza Andreani, y es lo
+  que se va a cobrar.
+
+**No se verificó:** el código no se compiló ni corrió ningún test (eso es el CI), y no se probó desde
+una function de verdad, ni el barrido entero.

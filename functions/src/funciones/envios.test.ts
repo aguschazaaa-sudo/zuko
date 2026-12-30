@@ -1,0 +1,344 @@
+// Tests del envío contra el emulador (ADR 021): `actualizarAndreani`, `cotizarEnvio` y
+// el cotizador adentro de `crearPedido`. Andreani es SIEMPRE uno de mentira: el CI
+// nunca le pega al sitio de verdad.
+
+import assert from "node:assert/strict";
+import {after, beforeEach, describe, it} from "node:test";
+import {ESCALONES_KG, conRecargoAlejado} from "../dominio/index.js";
+import {AHORA, DIA, HORA} from "../dominio/ayudas-de-prueba.js";
+import {cerrarEmulador, dbEmulador, limpiarEmulador} from "../test/emulador.js";
+import {
+  CON_APP_CHECK,
+  PRECIO,
+  PRODUCTO,
+  SIN_APP_CHECK,
+  VARIANTE,
+  ahoraFijo,
+  compra,
+  contar,
+  rechazaLlamada,
+  sembrarConfig,
+  sembrarProducto,
+} from "../test/fase5-fixtures.js";
+import {actualizarAndreaniNucleo} from "./actualizarAndreani.js";
+import {leerExistencia, leerPrecios, type Andreani, type SinRespuesta} from "./comun/andreani.js";
+import {CotizadorAndreani} from "./comun/cotizador-andreani.js";
+import {cotizarEnvioNucleo} from "./cotizarEnvio.js";
+import {crearPedidoNucleo} from "./crearPedido.js";
+
+const PROYECTO = "demo-zuco-envios";
+const db = dbEmulador(PROYECTO);
+
+beforeEach(() => limpiarEmulador(PROYECTO));
+after(() => cerrarEmulador(PROYECTO));
+
+// --- Un Andreani de mentira ------------------------------------------------------
+
+const ALEJADO = "1005";
+const INEXISTENTE = "1007";
+const RARO = "1009";
+
+/** Dos zonas: los códigos que empiezan con 1, y el resto. Los precios son inventados. */
+class AndreaniFalso implements Andreani {
+  /** Los destinos a los que se les pidió precio, en orden. */
+  consultas: string[] = [];
+  aumento = 1;
+  /** Si devuelve algo, esa es la respuesta al pedido de precio número n (desde 1). */
+  interrumpir: (n: number) => SinRespuesta | undefined = () => undefined;
+
+  domicilio(cp: string, kg: number): number {
+    const base = cp.startsWith("1") ? 1_300_000 : 1_700_000;
+    return Math.round((base + ESCALONES_KG.indexOf(kg as 1) * 100_000) * this.aumento);
+  }
+
+  async existeCp(cp: string) {
+    return {tipo: "cp" as const, existe: cp !== INEXISTENTE};
+  }
+
+  // Como el de verdad: también le pone precio a un código que no existe.
+  async pedirPrecio(_origen: string, cp: string, kg: number) {
+    this.consultas.push(cp);
+    const corte = this.interrumpir(this.consultas.length);
+    if (corte !== undefined) return corte;
+    const comun = this.domicilio(cp, kg);
+    const domicilio = cp === ALEJADO ? conRecargoAlejado(comun) : cp === RARO ? comun + 777 : comun;
+    return {tipo: "precio" as const, precio: {sucursal: comun - 300_000, domicilio}};
+  }
+}
+
+const correr = (andreani: AndreaniFalso, ahoraMs = AHORA) =>
+  actualizarAndreaniNucleo(db, {andreani, ahoraMs: () => ahoraMs});
+
+const CONFIG = {
+  correosActivos: ["andreani"],
+  cpOrigen: "1425",
+  cajas: [
+    {
+      nombre: "de prueba",
+      afueraMm: {largo: 140, ancho: 140, alto: 140},
+      adentroMm: {largo: 130, ancho: 130, alto: 130},
+      pesoVacioGramos: 100,
+      maximoPiezas: 2,
+    },
+  ],
+};
+const sembrarEnvios = (cambios: Record<string, unknown> = {}) =>
+  db.collection("config").doc("envios").set({...CONFIG, ...cambios});
+
+/** Un producto con peso y medidas: entra en la caja y paga hasta 1 kg. */
+async function sembrarFigura(): Promise<void> {
+  await sembrarProducto(db, PRODUCTO, {stock: 5});
+  await db.collection("productos").doc(PRODUCTO).update({
+    [`variantes.${VARIANTE}.pesoGramos`]: 200,
+    [`variantes.${VARIANTE}.medidasMm`]: {largo: 80, ancho: 60, alto: 120},
+  });
+}
+
+const leer = async (ruta: string) => (await db.doc(ruta).get()).data();
+const LINEAS = [{productoId: PRODUCTO, varianteId: VARIANTE, cantidad: 1}];
+const cotizar = (cp: string, lineas: unknown = LINEAS) => cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas, cp});
+
+describe("leerExistencia", () => {
+  it("sólo cuenta el código exacto, no los que se parecen", () => {
+    const lista = [{codigoPostal: "7226", localidad: "KILOMETRO 146"}, {codigoPostal: "1425"}];
+    assert.equal(leerExistencia(lista, "1425"), true);
+    assert.equal(leerExistencia(lista, "1460"), false);
+    assert.equal(leerExistencia([], "9999"), false);
+    assert.equal(leerExistencia({message: "x"}, "1425"), undefined);
+  });
+});
+
+describe("leerPrecios", () => {
+  it("pasa a centavos, ignora la entrega en el día y acepta que falte la sucursal", () => {
+    // Lo que contestó el 2026-12-30 (CABA a La Plata, 1 kg), con un "today" agregado.
+    const real = [{type: "branch", price: 9242.14}, {type: "home", price: 12832.67}, {type: "today", price: 18718.57}];
+    assert.deepEqual(leerPrecios(real), {sucursal: 924_214, domicilio: 1_283_267});
+    assert.deepEqual(leerPrecios([{type: "home", price: 100}]), {sucursal: null, domicilio: 10_000});
+  });
+  it("lo que no tiene esa forma no se interpreta", () => {
+    assert.equal(leerPrecios({error: "x"}), undefined);
+    assert.equal(leerPrecios([{type: "home", price: "100"}]), undefined);
+    assert.equal(leerPrecios([{type: "home", price: 0}]), undefined);
+  });
+});
+
+describe("actualizarAndreani", () => {
+  it("sin config/envios, o con Andreani apagado, no pregunta nada", async () => {
+    const andreani = new AndreaniFalso();
+    assert.equal((await correr(andreani)).estado, "apagado");
+    await sembrarEnvios({correosActivos: []});
+    assert.equal((await correr(andreani)).estado, "apagado");
+    assert.equal(andreani.consultas.length, 0);
+    assert.equal(await contar(db, "envios"), 0);
+  });
+
+  it("arma la tabla y averigua el primer lote: común, alejado, inexistente y raro", async () => {
+    await sembrarEnvios();
+    const resumen = await correr(new AndreaniFalso());
+    assert.deepEqual(resumen, {estado: "bien", preciosNuevos: true, cpsAveriguados: 400});
+
+    const tabla = await leer("envios/andreani");
+    assert.deepEqual(Object.keys(tabla?.tarifas).sort(), ["A", "B"]);
+    assert.equal(tabla?.tarifas.A["1"].domicilio, 1_300_000);
+    assert.equal((await leer("envios/andreani/cps/1000"))?.zonaDomicilio, "A");
+    assert.equal((await leer(`envios/andreani/cps/${ALEJADO}`))?.alejado, true);
+    assert.equal(await leer(`envios/andreani/cps/${INEXISTENTE}`), undefined);
+    assert.equal(await leer(`envios/andreani/cps/${RARO}`), undefined);
+    const barrido = await leer("envios/barrido");
+    assert.deepEqual(barrido?.sinExplicar, [RARO]);
+    assert.equal(barrido?.siguiente, 1400);
+  });
+
+  it("la corrida siguiente retoma donde quedó, sin volver a medir los precios", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const segundo = new AndreaniFalso();
+    const resumen = await correr(segundo, AHORA + HORA);
+    assert.equal(resumen.preciosNuevos, false);
+    assert.equal(segundo.consultas[0], "1400");
+    assert.equal(segundo.consultas.length, 400);
+  });
+
+  it("terminada la lista, no pregunta más hasta los tres meses", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    await db.doc("envios/barrido").update({siguiente: 9430});
+    assert.equal((await correr(new AndreaniFalso(), AHORA + HORA)).cpsAveriguados, 2);
+    const quieto = new AndreaniFalso();
+    await correr(quieto, AHORA + 2 * HORA);
+    assert.equal(quieto.consultas.length, 0);
+    assert.equal((await correr(new AndreaniFalso(), AHORA + 100 * DIA)).cpsAveriguados, 400);
+  });
+
+  it("un corte a mitad del lote guarda lo averiguado y no se saltea ninguno", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const caido = new AndreaniFalso();
+    caido.interrumpir = (n) => (n > 5 ? {tipo: "fallo", detalle: "HTTP 500"} : undefined);
+    assert.equal((await correr(caido, AHORA + HORA)).estado, "fallo");
+    assert.equal((await leer("envios/barrido"))?.siguiente, 1405);
+    assert.notEqual(await leer("envios/andreani/cps/1404"), undefined);
+  });
+
+  it("si Andreani nos frena, para enseguida y no pregunta por un día", async () => {
+    await sembrarEnvios();
+    const freno = new AndreaniFalso();
+    freno.interrumpir = () => ({tipo: "bloqueado", estado: 429});
+    assert.equal((await correr(freno)).estado, "fallo");
+    assert.equal(freno.consultas.length, 1);
+
+    const despues = new AndreaniFalso();
+    assert.equal((await correr(despues, AHORA + 23 * HORA)).estado, "pausado");
+    assert.equal(despues.consultas.length, 0);
+    // Control positivo: pasado el día, vuelve solo.
+    assert.equal((await correr(despues, AHORA + 25 * HORA)).estado, "bien");
+  });
+
+  it("una tabla incompleta deja la anterior como estaba", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const antes = await leer("envios/andreani");
+    const caido = new AndreaniFalso();
+    caido.interrumpir = (n) => (n > 30 ? {tipo: "fallo", detalle: "TimeoutError"} : undefined);
+    assert.equal((await correr(caido, AHORA + DIA)).estado, "fallo");
+    assert.deepEqual(await leer("envios/andreani"), antes);
+  });
+
+  it("un aumento del 10 % entra solo; uno del 40 % espera a que alguien lo acepte", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const diez = new AndreaniFalso();
+    diez.aumento = 1.1;
+    assert.equal((await correr(diez, AHORA + DIA)).preciosNuevos, true);
+    assert.equal((await leer("envios/andreani"))?.tarifas.A["1"].domicilio, 1_430_000);
+
+    const cuarenta = new AndreaniFalso();
+    cuarenta.aumento = 1.54;
+    assert.equal((await correr(cuarenta, AHORA + 2 * DIA)).estado, "fallo");
+    assert.equal((await leer("envios/andreani"))?.tarifas.A["1"].domicilio, 1_430_000);
+    // A sucursal el salto es de algo más del 50 %: al falso se le restan $3.000 fijos.
+    await sembrarEnvios({saltoMaximoPorcentaje: 60});
+    assert.equal((await correr(cuarenta, AHORA + 2 * DIA)).preciosNuevos, true);
+  });
+
+  it("si la tarifa cambia entre la tabla y el lote, no da por raros a todos", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const cambiado = new AndreaniFalso();
+    cambiado.aumento = 1.1;
+    assert.equal((await correr(cambiado, AHORA + 5 * HORA)).estado, "fallo");
+    assert.equal(cambiado.consultas.length, 10);
+    const barrido = await leer("envios/barrido");
+    assert.equal(barrido?.siguiente, 1400);
+    assert.deepEqual(barrido?.sinExplicar, [RARO]);
+  });
+
+  it("cambiar el origen empieza las zonas de nuevo", async () => {
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+    const mapa = (await leer("envios/andreani"))?.mapa;
+    await sembrarEnvios({cpOrigen: "5000"});
+    await correr(new AndreaniFalso(), AHORA + HORA);
+    assert.notEqual((await leer("envios/andreani"))?.mapa, mapa);
+    assert.equal((await leer("envios/barrido"))?.siguiente, 1400);
+  });
+});
+
+describe("cotizarEnvio", () => {
+  beforeEach(async () => {
+    await sembrarFigura();
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+  });
+
+  it("devuelve el precio a domicilio, también con el código postal largo", async () => {
+    const esperado = [{modo: "domicilio", correo: "andreani", costo: 1_300_000}];
+    assert.deepEqual((await cotizar("1000")).opciones, esperado);
+    assert.deepEqual((await cotizar("c1000abc")).opciones, esperado);
+  });
+
+  it("un destino alejado paga el recargo, y el margen cargado se suma", async () => {
+    assert.equal((await cotizar(ALEJADO)).opciones[0].costo, conRecargoAlejado(1_300_000));
+    await sembrarEnvios({margenPorcentaje: 10});
+    assert.equal((await cotizar("1000")).opciones[0].costo, 1_430_000);
+  });
+
+  it("sin precio hay un motivo, no un número: inexistente, raro, sin averiguar y mal escrito", async () => {
+    for (const cp of [INEXISTENTE, RARO, "9410", "hola"]) {
+      const respuesta = await cotizar(cp);
+      assert.deepEqual(respuesta.opciones, [], cp);
+      assert.ok(respuesta.motivo, cp);
+    }
+  });
+
+  it("una figura sin peso, o que no entra en la caja, no se cotiza", async () => {
+    assert.deepEqual((await cotizar("1000", [{...LINEAS[0], cantidad: 3}])).opciones, []);
+    await sembrarProducto(db, PRODUCTO, {stock: 5});
+    assert.deepEqual((await cotizar("1000")).opciones, []);
+  });
+
+  it("con otro origen cargado, la tabla vieja no se usa", async () => {
+    await sembrarEnvios({cpOrigen: "5000"});
+    assert.deepEqual((await cotizar("1000")).opciones, []);
+  });
+
+  it("sin App Check, con un producto inventado o con un costo de más, se rechaza", async () => {
+    await rechazaLlamada(cotizarEnvioNucleo(db, SIN_APP_CHECK, {lineas: LINEAS, cp: "1000"}), "failed-precondition");
+    await rechazaLlamada(cotizar("1000", [{...LINEAS[0], productoId: "no-existe"}]), "not-found");
+    await rechazaLlamada(cotizar("1000", [{...LINEAS[0], costo: 1}]), "invalid-argument");
+  });
+});
+
+describe("crearPedido con Andreani", () => {
+  const DNI = "30111222";
+  const pedir = (envio: Record<string, unknown>) => {
+    const base = compra() as {comprador: Record<string, unknown>};
+    return crearPedidoNucleo(db, CON_APP_CHECK, {...base, envio, comprador: {...base.comprador, dni: DNI}}, {
+      cotizador: new CotizadorAndreani(() => db),
+      ahoraMs: ahoraFijo,
+    });
+  };
+  const direccion = (cp: string) => ({
+    calle: "Calle de Prueba", numero: "123", localidad: "Ciudad de Prueba", provincia: "Provincia de Prueba", cp,
+  });
+
+  beforeEach(async () => {
+    await sembrarConfig(db);
+    await sembrarFigura();
+    await sembrarEnvios();
+    await correr(new AndreaniFalso());
+  });
+
+  it("cobra lo mismo que mostró cotizarEnvio, y guarda con qué se calculó", async () => {
+    const mostrado = (await cotizar("1000")).opciones[0].costo;
+    const respuesta = await pedir({modo: "domicilio", correo: "andreani", direccion: direccion("1000")});
+    assert.equal(respuesta.total, PRECIO + mostrado);
+    const pedido = await leer(`pedidos/${respuesta.pedidoId}`);
+    assert.equal(pedido?.costoEnvio, mostrado);
+    assert.deepEqual(pedido?.envio.cotizacion, {
+      fuente: "andreani",
+      version: new Date(AHORA).toISOString(),
+      zona: "A",
+      alejado: false,
+      caja: "de prueba",
+      escalonKg: 1,
+      valorDeclarado: 3_000_000,
+    });
+  });
+
+  it("un código sin precio, o a sucursal, no crea el pedido ni toca el stock", async () => {
+    await rechazaLlamada(
+      pedir({modo: "domicilio", correo: "andreani", direccion: direccion(INEXISTENTE)}),
+      "failed-precondition",
+      "envio_no_cotizable",
+    );
+    const puntoRetiro = {tipo: "sucursal", id: "x", nombre: "x", direccion: "x", horario: "x"};
+    await rechazaLlamada(
+      pedir({modo: "sucursal", correo: "andreani", puntoRetiro}),
+      "failed-precondition",
+      "envio_no_cotizable",
+    );
+    assert.equal(await contar(db, "pedidos"), 0);
+    assert.equal((await leer(`productos/${PRODUCTO}`))?.variantes[VARIANTE].stock, 5);
+  });
+});
