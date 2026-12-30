@@ -15,6 +15,7 @@ type Pedido = { clave: string; respuesta: Respuesta | null };
 /** TODO(dato): inventado — las frases. */
 const frases = {
   cpMal: 'El código postal son cuatro números, como 5000.',
+  esperando: 'Le estamos preguntando a Andreani. Tarda unos segundos.',
   fallo: 'No pudimos calcularlo ahora. Probá de nuevo en un ratito.',
 };
 
@@ -76,6 +77,7 @@ export default function Envio({ lineas, subtotal, cotizar }: { lineas: readonly 
       </div>
       <div id={`${id}-respuesta`} className={styles.respuesta} aria-live="polite">
         {cpMal && <p>{frases.cpMal}</p>}
+        {calculando && <p className={styles.esperando}>{frases.esperando}</p>}
         {vigente?.respuesta?.tipo === 'fallo' && <p>{frases.fallo}</p>}
         {vigente?.respuesta?.tipo === 'sin-precio' && <p>{sinAConvenir(vigente.respuesta.motivo)}</p>}
         {vigente?.respuesta?.tipo === 'opciones' && (
