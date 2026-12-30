@@ -4,8 +4,8 @@
 - **Estado:** **en marcha con Andreani** (Agus, 2026-12-30: "se hace el módulo vía scrap a
   Andreani"). Reemplaza el orden de la sección 9, que arrancaba por el Correo. Qué está escrito,
   qué cambió y qué falta: [enmienda del 2026-12-30](#enmienda-2026-12-30-se-hace-con-andreani).
-  Prendido el 2026-12-30: el carrito cotiza a domicilio, y la actualización automática está
-  frenada ([segunda enmienda](#segunda-enmienda-2026-12-30-prendido-y-andreani-bloquea-a-las-functions)).
+  Prendido el 2026-12-30: el carrito cotiza a domicilio, y la tabla se actualiza a pedido, en
+  Cloud Build ([segunda enmienda](#segunda-enmienda-2026-12-30-prendido-y-andreani-bloquea-a-las-functions)).
 - **Carril:** D (el envío entra en el total que se cobra; [workflows](../../workflows.md)).
 - **Decide:** Agus, qué correos se ofrecen, el margen y las cajas. El diseño técnico lo
   propone Claude.
@@ -535,9 +535,30 @@ been blocked": es el cortafuegos de Andreani, y tapa todo su sitio, no sólo el 
 
 No es por el pedido (es idéntico) ni por ser Google: es la red que comparten las functions de todo el
 mundo. **El módulo lo tomaba por una caída** (sólo reconoce 401, 403 y 429) y sigue preguntando una vez
-por hora.
+por hora. Ahora reconoce la página del cortafuegos: para, y no pregunta más por un día.
 
-La tabla de precios y los códigos del 1000 al 1399 se cargaron corriendo el mismo núcleo desde la
-máquina de Agus. **Sin decidir:** desde dónde se actualiza.
+### Se actualiza a pedido, en Cloud Build (Agus, 2026-12-30: "liviano y onDemand")
+
+`bash scripts/envios/actualizar_andreani.sh` sube `functions/` y corre `src/envios/cli.ts` con el mismo
+núcleo de antes. Mide los precios (49 s, la primera vez) y, si faltan códigos postales, sigue hasta
+terminarlos; si se corta, la próxima retoma. La máquina de Agus no trabaja y se puede apagar.
+
+**La function `actualizarAndreani` se saca.** Su reloj quedó en pausa el 2026-12-30; la function se borra
+sola en el próximo deploy del backend, que va con `--force`.
+
+| Descartado | Por qué |
+|---|---|
+| Que cotice el navegador de quien compra | Andreani no deja que otro sitio lea sus respuestas (CORS). Probado en `zuko3d.com.ar`, con un control que sí anduvo |
+| Una tarea diaria, en la nube o en la máquina de Agus | Agus la quiere a pedido |
+| Sumar un porcentaje por inflación y avisar si la tabla envejece | Agus: es para empezar, y espera tener antes un medio en blanco |
+
+⚠️ **Si nadie corre el comando, los precios quedan viejos y nada avisa.** Es el costo aceptado.
+
+**Si Andreani bloquea también esta red, no se busca otra:** se pide su API.
+
+**Costo:** Cloud Build da 2.500 minutos por mes sin cargo por cuenta de facturación (e2-standard-2; después,
+USD 0,006 el minuto; leído el 2026-12-30), y los comparte con lo que compile la tienda. Medir los
+precios gasta un par; averiguar todos los códigos, unas horas, una vez cada tres meses. En
+Firestore, lo mismo que antes. RAM de la máquina de Agus: cero.
 
 **No se verificó:** los tests nuevos y el CI, ni `crearPedido` con envío.
