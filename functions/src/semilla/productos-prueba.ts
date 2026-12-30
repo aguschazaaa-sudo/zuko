@@ -33,6 +33,13 @@ const marca = (pose: string) => `marca:vistas/${pose}/frente`;
 /** Todas las figuras de prueba tienen una sola variante, con este id. */
 export const VARIANTE_UNICA = "unica";
 
+/**
+ * TODO(dato): inventado — el mismo peso y las mismas medidas para todas, sólo para poder
+ * probar la cotización de envío (Agus, 2026-12-30). Con el relleno estimado (2 cm por lado)
+ * da la caja más común, 20 x 15 x 10 cm. Los reales salen del slicer.
+ */
+const PARA_EL_ENVIO = {pesoGramos: 200, medidasMm: {largo: 160, ancho: 110, alto: 60}};
+
 interface Figura {
   slug: string;
   nombre: string;
@@ -58,7 +65,7 @@ function figura(f: Figura): ProductoDePrueba {
       limitada: f.limitada ?? false,
       fotos: [f.foto],
       variantes: {
-        [VARIANTE_UNICA]: {atributos: {tamano: f.medida}, activa: true, precio: f.pesos * 100},
+        [VARIANTE_UNICA]: {atributos: {tamano: f.medida}, activa: true, precio: f.pesos * 100, ...PARA_EL_ENVIO},
       },
     },
     stock: {[VARIANTE_UNICA]: f.stock},
@@ -76,7 +83,7 @@ const cajaSerie1: ProductoDePrueba = {
     limitada: false,
     fotos: [marca("saluda")],
     variantes: {
-      [VARIANTE_UNICA]: {atributos: {tamano: "5 cm"}, activa: true, precio: 12900 * 100},
+      [VARIANTE_UNICA]: {atributos: {tamano: "5 cm"}, activa: true, precio: 12900 * 100, ...PARA_EL_ENVIO},
     },
     // Las chances suman 100 justo: 4 x 22,92 + 8,32 (la secreta, "1 cada 12 cajas").
     versiones: [
