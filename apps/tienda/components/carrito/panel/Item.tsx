@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Foto from '@/components/tienda/Foto';
 import { decirLinea, hayAviso } from '@/lib/carrito/decir';
-import { fondo, formatearPrecio } from '@/lib/catalogo-simulado';
+import { fondo, formatearPrecio } from '@/lib/catalogo/decir';
 import Cantidad from '../Cantidad';
 import { useCarrito, type LineaCarrito } from '../contexto';
 import { duracionVuelo } from '../Vuelo';

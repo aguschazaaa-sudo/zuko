@@ -11,3 +11,10 @@
 .pagina :is(section, header)[tabindex='-1']:focus {
   outline: none;
 }
+
+/* Mientras llega el catálogo de Firestore (ADR 022): el color de la llegada, del alto de
+   la pantalla, para que al aparecer no salte ni cambie de color. */
+.esperando {
+  min-height: 100svh;
+  background: var(--amarillo);
+}

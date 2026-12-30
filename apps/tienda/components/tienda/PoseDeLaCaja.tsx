@@ -1,6 +1,7 @@
 import Foto from './Foto';
 import Volteable from './Volteable';
-import { fondo, type Producto } from '@/lib/catalogo-simulado';
+import { fondo } from '@/lib/catalogo/decir';
+import type { Producto } from '@/lib/catalogo/tipos';
 import styles from './PoseDeLaCaja.module.css';
 
 // Una de las poses que pueden salir en la caja. No se vende suelta, así que no tiene

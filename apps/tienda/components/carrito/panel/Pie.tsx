@@ -1,6 +1,6 @@
 'use client';
 
-import { formatearPrecio } from '@/lib/catalogo-simulado';
+import { formatearPrecio } from '@/lib/catalogo/decir';
 import styles from './Panel.module.css';
 
 // Cuánto va. El subtotal es para mostrar: lo que se cobra lo calcula el servidor. Todavía no

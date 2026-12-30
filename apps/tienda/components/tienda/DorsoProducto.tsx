@@ -1,6 +1,7 @@
 import BotonAgregar from '@/components/carrito/BotonAgregar';
 import Tirada from './Tirada';
-import { decirDisponibilidad, formatearPrecio, type Producto } from '@/lib/catalogo-simulado';
+import { decirDisponibilidad, formatearPrecio } from '@/lib/catalogo/decir';
+import type { Producto } from '@/lib/catalogo/tipos';
 import styles from './DorsoProducto.module.css';
 
 // El dorso de una card de producto (la abre CardProducto): lo que hace falta para
@@ -18,15 +19,18 @@ export default function DorsoProducto({ producto: p }: { producto: Producto }) {
           <dt>Mide</dt>
           <dd>{p.medida}</dd>
         </div>
-        <div>
-          <dt>Es de</dt>
-          <dd>{p.material}</dd>
-        </div>
+        {p.material && (
+          <div>
+            <dt>Es de</dt>
+            <dd>{p.material}</dd>
+          </div>
+        )}
       </dl>
       {p.nota && <p className={styles.nota}>“{p.nota}”</p>}
 
       <div className={styles.pie}>
-        {limitada && <Tirada de={limitada.de} quedan={limitada.quedan} />}
+        {/* Sin el tamaño de la tirada (el backend no lo guarda), no hay barra que dibujar. */}
+        {limitada?.de !== undefined && <Tirada de={limitada.de} quedan={limitada.quedan} />}
         <p className={urgente ? `${styles.estado} ${styles.urgente}` : styles.estado}>{decirDisponibilidad(d)}</p>
         <span className={styles.precio}>{formatearPrecio(p.precio)}</span>
         {limitada?.quedan === 0 ? (

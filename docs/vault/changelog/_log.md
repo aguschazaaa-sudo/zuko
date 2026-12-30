@@ -713,10 +713,10 @@ Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
 
 - **Salió de `_index.md`** el 2026-12-17, por el tope, cuando entró el primer deploy del backend.
 
-## 2026-12-30 — Sale del índice: el CI va de lo barato a lo caro (2026-12-12)
+## 2026-12-17 — Sale del índice: el CI va de lo barato a lo caro (2026-12-12)
 
-Entró el envío por Andreani y esta entrada salió de `_index.md` por el tope de 5. Va tal como
-estaba (el enlace al ADR, corregido a esta carpeta):
+Entraron los productos de prueba por script y esta entrada salió de `_index.md` por el tope
+de 5. Va tal como estaba (el enlace al ADR, corregido a esta carpeta):
 
 **Qué cambió** (carril B; [ADR 020](../architecture/decisions/020-lo-barato-primero-en-el-ci.md)).
 - **Lo que tarda segundos corre primero.** Si falla, no arranca nada más.
@@ -729,3 +729,47 @@ estaba (el enlace al ADR, corregido a esta carpeta):
 **Cómo se verificó y qué falta:** en el ADR. Ya corrió en GitHub, con todo en verde.
 
 **Qué sigue:** mirar un push de sólo documentación y uno de sólo la tienda.
+
+## 2026-12-17 — Sale del índice: el cotizador de envío, propuesto (2026-12-12)
+
+Entró `/tienda` leyendo Firestore y esta entrada salió de `_index.md` por el tope de 5. Va
+tal como estaba (los enlaces, corregidos a esta carpeta):
+
+**Qué hay** (carril D; [ADR 021](../architecture/decisions/021-cotizador-de-envio.md), **sin
+aprobar**). Nada de esto está en la tienda.
+- **Andreani se puede calcular exacto sin convenio:** su cotizador web es público y la tarifa
+  es una tabla chica.
+- **La propuesta, corregida el mismo día** después de que la revisaran dos agentes: el precio sale
+  siempre de una tabla propia, con todos los códigos postales averiguados de antemano.
+- **Quien compra elige en qué sucursal o punto HOP retira**, y el pedido guarda todo lo que hace
+  falta para despachar. La primera versión no lo tenía.
+- **Correo Argentino ya se cotizó de verdad** en MiCorreo: para la caja típica sale bastante menos
+  que Andreani, y Agus decidió empezar por ahí (sección 9 del ADR).
+- **`scripts/envios/tabla_andreani.py`** arma la tabla. Se corre a mano; su salida va a
+  `docs/privado/`, que no se versiona.
+- Costo en cuota de Firebase: hoy cero; el de la propuesta, en el ADR.
+
+**Cómo se verificó y qué no:** en el ADR.
+
+**Qué sigue:** que Agus lo apruebe y conteste lo "Abierto".
+
+## 2026-12-30 — Sale del índice: el castor nuevo, en los renders de la web (2026-12-14)
+
+Entró el envío por Andreani y esta entrada salió de `_index.md` por el tope de 5. Va tal como
+estaba (el enlace al ADR, corregido a esta carpeta):
+
+**Qué cambió** (carril B; [ADR 010](../architecture/decisions/010-assets-de-marca.md), enmienda).
+- **Zúko 3D saludando es el castor nuevo**, el mismo modelo que se imprime: en la home, en la
+  mesa y los impresos de `/a-pedido`, en la caja de la serie y en el juguete.
+- **Los dibujos 2D no cambiaron**, y no se modeló ninguna pose más (Agus).
+- **En la caja de la serie conviven los dos castores:** las otras tres poses son las viejas.
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué no:** en el ADR.
+
+**Desplegado el mismo día** desde `494a42f`, y mirada la home en producción. Ahí se vio que
+las fotos bajan enteras, sin achicar: pasaron a WebP (de unos 650 KB a 115 en la vitrina).
+
+**La órbita de cámara** también es del castor nuevo (`zuko-orbita-v2-*`); ninguna página la usa.
+
+**Qué sigue:** publicar las fotos en WebP.
