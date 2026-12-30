@@ -11,7 +11,7 @@ import { getApp, getApps, initializeApp } from 'firebase/app';
 import { ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { respuestaCotizarEnvio, type SolicitudCotizarEnvio } from '../contratos/index.ts';
-import type { Cotizar } from './cuentas.ts';
+import { nombrar, type Cotizar } from './cuentas.ts';
 
 // Públicos por diseño: viajan al navegador de cualquiera. Lo que protege la base son las
 // reglas y App Check, no esconder esto.
@@ -36,7 +36,16 @@ export const cotizar: Cotizar = async (cp, lineas) => {
   const llamar = httpsCallable<SolicitudCotizarEnvio, unknown>(getFunctions(app(), REGION), 'cotizarEnvio', { timeout: 20_000 });
   const { data } = await llamar({ cp, lineas: [...lineas] });
   const { opciones, motivo } = respuestaCotizarEnvio.parse(data);
-  const [domicilio] = opciones;
-  if (domicilio) return { tipo: 'precio', costo: domicilio.costo };
+  if (opciones.length > 0) {
+    return {
+      tipo: 'opciones',
+      domicilio: opciones.find((o) => o.modo === 'domicilio')?.costo ?? null,
+      retiros: opciones.flatMap((o) => {
+        if (o.modo !== 'sucursal') return [];
+        const { id, nombre, direccion, horario } = o.puntoRetiro;
+        return [{ id, nombre: nombrar(nombre), direccion, horario, costo: o.costo }];
+      }),
+    };
+  }
   return { tipo: 'sin-precio', motivo: motivo ?? 'No tenemos precio de envío para ese código postal.' };
 };

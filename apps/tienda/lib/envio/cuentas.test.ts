@@ -1,7 +1,7 @@
 // Tests de lo puro de la cotización de envío (ADR 021). Cada rechazo, con su control.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aPesos, claveDe, leerCp, sinAConvenir } from './cuentas.ts';
+import { aPesos, claveDe, costoElegido, leerCp, nombrar, sinAConvenir } from './cuentas.ts';
 
 test('el código postal: cuatro números o el formato largo', () => {
   assert.equal(leerCp('5000'), '5000');
@@ -34,6 +34,22 @@ test('el motivo no ofrece «a convenir», y el resto queda igual', () => {
     'Lo que llevás no entra en una sola caja.',
   );
   assert.equal(sinAConvenir('Otra cosa.'), 'Otra cosa.');
+});
+
+test('se paga lo elegido: a domicilio, o la sucursal marcada', () => {
+  const retiros = [
+    { id: 'a', nombre: 'A', direccion: 'x', horario: 'x', costo: 100 },
+    { id: 'b', nombre: 'B', direccion: 'x', horario: 'x', costo: 200 },
+  ];
+  assert.equal(costoElegido({ domicilio: 300, retiros }, 'domicilio', 'a'), 300);
+  assert.equal(costoElegido({ domicilio: 300, retiros }, 'retiro', 'b'), 200);
+  assert.equal(costoElegido({ domicilio: 300, retiros }, 'retiro', null), null);
+  assert.equal(costoElegido({ domicilio: null, retiros }, 'domicilio', null), null);
+});
+
+test('los nombres de sucursal dejan de gritar', () => {
+  assert.equal(nombrar('MONSERRAT (AV BELGRANO)'), 'Monserrat (Av Belgrano)');
+  assert.equal(nombrar('SAN MARTÍN'), 'San Martín');
 });
 
 test('los centavos se redondean para arriba', () => {

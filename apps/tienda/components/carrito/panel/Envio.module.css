@@ -58,13 +58,6 @@
 .respuesta:empty { display: none; }
 .respuesta p { margin: 0; font-size: 0.95rem; }
 
-.precios { display: grid; gap: 4px; margin: 0; }
-.precios > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.precios dt { font-size: 0.95rem; }
-.precios dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.total dt { font-weight: 700; }
-.total dd { font-size: 1.2rem; }
-
 .aviso { margin: 0; font-size: 0.75rem; line-height: 1.35; }
 .aviso a { color: inherit; }
 
