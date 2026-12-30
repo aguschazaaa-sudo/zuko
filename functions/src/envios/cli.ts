@@ -1,13 +1,15 @@
-// Actualiza la tabla de Andreani, a pedido (ADR 021, segunda enmienda del 2026-12-30).
+// Actualiza las sucursales y la tabla de precios de Andreani (ADR 021, tercera enmienda del
+// 2026-12-30). Corre en Cloud Build, porque Andreani bloquea la red de las functions:
 //
-//   bash scripts/envios/actualizar_andreani.sh
+//   - sola, cuando alguien cotiza y la tabla tiene más de un día (funciones/comun/disparo.ts);
+//   - a mano: bash scripts/envios/actualizar_andreani.sh
 //
-// Corre en Cloud Build sin compilar, como src/semilla/cli.ts. Vuelve a medir los precios y,
-// si faltan códigos postales, sigue hasta terminarlos. Si se corta, la próxima retoma.
-// No es una function: index.ts no lo exporta.
+// Vuelve a medir los precios y, si faltan códigos postales, sigue hasta terminarlos. Si se
+// corta, la próxima retoma. No es una function: index.ts no lo exporta.
 
 import {actualizarAndreaniNucleo} from "../funciones/actualizarAndreani.js";
-import {andreaniReal} from "../funciones/comun/andreani.js";
+import {actualizarSucursalesNucleo} from "../funciones/actualizarSucursales.js";
+import {andreaniReal, pedirSucursales} from "../funciones/comun/andreani.js";
 import {firestoreDeProduccion} from "../funciones/comun/base.js";
 
 /** Un tropiezo suelto no tira horas de trabajo. Un bloqueo no se reintenta: queda "pausado". */
@@ -16,6 +18,10 @@ const ESPERA_MS = 60_000;
 
 async function actualizar(): Promise<void> {
   const db = firestoreDeProduccion();
+  // Si falla se avisa y se sigue: la lista de ayer sirve igual, los precios importan más.
+  const sucursales = await actualizarSucursalesNucleo(db, {pedir: pedirSucursales, ahoraMs: Date.now()});
+  console.log(`Sucursales: ${JSON.stringify(sucursales)}`);
+
   let forzarPrecios = true;
   let fallos = 0;
   for (;;) {

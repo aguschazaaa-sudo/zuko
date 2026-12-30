@@ -9,6 +9,8 @@ import {VALOR_DECLARADO} from "../../dominio/index.js";
 import type {PrecioMedido} from "../../dominio/index.js";
 
 const BASE = "https://www.andreani.com/api/cotizador";
+/** Todas sus sucursales, con los códigos postales que atiende cada una. También pública. */
+const SUCURSALES = "https://apis.andreani.com/v2/sucursales";
 // Los identificadores de "paquetería" y "bulto" del formulario público.
 const PAQUETERIA = "9c16612c-a916-48cf-9fbb-dbad2b097e9e";
 const BULTO = "b1a076ac-5b7b-4b16-aec1-e0b90bae7c6c";
@@ -58,9 +60,9 @@ export const esBloqueo = (pagina: string): boolean => /web page blocked|has been
 
 type Consulta ={tipo: "json"; cuerpo: unknown} | {tipo: "rechazado"; estado: number} | SinRespuesta;
 
-async function consultar(ruta: string, cuerpo?: unknown): Promise<Consulta> {
+async function consultar(url: string, cuerpo?: unknown): Promise<Consulta> {
   try {
-    const respuesta = await fetch(BASE + ruta, {
+    const respuesta = await fetch(url, {
       signal: AbortSignal.timeout(TOPE_MS),
       ...(cuerpo === undefined
         ? {}
@@ -81,9 +83,16 @@ async function consultar(ruta: string, cuerpo?: unknown): Promise<Consulta> {
 
 const OTRA_FORMA: SinRespuesta = {tipo: "fallo", detalle: "respuesta con otra forma"};
 
+/** La lista cruda; la lee dominio/sucursales.ts. */
+export async function pedirSucursales(): Promise<{tipo: "lista"; cuerpo: unknown} | SinRespuesta> {
+  const consulta = await consultar(SUCURSALES);
+  if (consulta.tipo === "rechazado") return {tipo: "fallo", detalle: `HTTP ${consulta.estado}`};
+  return consulta.tipo === "json" ? {tipo: "lista", cuerpo: consulta.cuerpo} : consulta;
+}
+
 export const andreaniReal: Andreani = {
   async pedirPrecio(origen, destino, kg) {
-    const consulta = await consultar("/prices", {
+    const consulta = await consultar(`${BASE}/prices`, {
       codigoPostalOrigen: origen,
       codigoPostalDestino: destino,
       tipoDeEnvioId: PAQUETERIA,
@@ -110,7 +119,7 @@ export const andreaniReal: Andreani = {
   },
 
   async existeCp(cp) {
-    const consulta = await consultar(`/locations?search=${encodeURIComponent(cp)}`);
+    const consulta = await consultar(`${BASE}/locations?search=${encodeURIComponent(cp)}`);
     // Acá un rechazo no dice que el código no exista: es que cambió la página.
     if (consulta.tipo === "rechazado") return {tipo: "fallo", detalle: `HTTP ${consulta.estado}`};
     if (consulta.tipo !== "json") return consulta;
