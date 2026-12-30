@@ -17,6 +17,8 @@ export default function Entrega({ domicilio, retiros, subtotal }: { domicilio: n
   const id = useId();
 
   const costo = costoElegido({ domicilio, retiros }, modo, sucursal);
+  // Elegida una, la lista se cierra: el pie no puede tapar lo que lleva.
+  const elegida = retiros.find((r) => r.id === sucursal);
   const masBarato = Math.min(...retiros.map((r) => r.costo));
   const precio = (centavos: number) => formatearPrecio(aPesos(centavos));
 
@@ -43,20 +45,32 @@ export default function Entrega({ domicilio, retiros, subtotal }: { domicilio: n
         )}
       </fieldset>
 
-      {modo === 'retiro' && (
+      {modo === 'retiro' && elegida && (
+        <div className={styles.elegida}>
+          <p>
+            <b>{elegida.nombre}</b>
+            <small>{elegida.direccion}</small>
+            <small>{elegida.horario}</small>
+          </p>
+          {/* La lista que tenía el foco se fue: que no se pierda. */}
+          <button autoFocus type="button" className={styles.cambiar} onClick={() => setSucursal(null)}>
+            Cambiar
+          </button>
+        </div>
+      )}
+      {modo === 'retiro' && !elegida && (
         <fieldset className={styles.sucursales}>
           <legend className={styles.leyenda}>Elegí la sucursal</legend>
           <div className={styles.lista}>
             {retiros.map((r) => (
-              <label key={r.id} className={styles.opcion}>
-                <input type="radio" name={`${id}-sucursal`} checked={sucursal === r.id} onChange={() => setSucursal(r.id)} />
+              <button key={r.id} type="button" className={`${styles.opcion} ${styles.sucursal}`} onClick={() => setSucursal(r.id)}>
                 <span>
                   <b>{r.nombre}</b>
                   <small>{r.direccion}</small>
                   <small>{r.horario}</small>
                 </span>
                 <strong>{precio(r.costo)}</strong>
-              </label>
+              </button>
             ))}
           </div>
         </fieldset>

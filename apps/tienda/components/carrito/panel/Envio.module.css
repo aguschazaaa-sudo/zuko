@@ -1,6 +1,6 @@
 /* La cotización de envío, en el pie del panel (ADR 021). Sin recurso del castor. */
 
-.envio { display: grid; gap: 8px; }
+.envio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 .rotulo { font-weight: 700; line-height: 1.3; }
 

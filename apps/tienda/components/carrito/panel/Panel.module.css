@@ -97,8 +97,14 @@
   .cerrar:hover svg { animation: insiste 0.9s ease-in-out infinite; }
 }
 
+/* Hasta dos tercios: con las sucursales abiertas se desliza, y lo que lleva sigue a la vista. */
 .pie {
+  flex: none;
+  max-height: 66%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 14px 20px max(18px, env(safe-area-inset-bottom));
   border-radius: 24px 0 0 28px;
@@ -139,12 +145,13 @@
   line-height: 1.35;
 }
 
-/* En el celular ocupa toda la pantalla. Arrastrar la cabecera o el pie no mueve la tienda
-   que quedó atrás. */
+/* En el celular ocupa toda la pantalla. Arrastrar la cabecera no mueve la tienda que quedó
+   atrás; el pie se desliza adentro suyo. */
 @media (max-width: 600px) {
   .panel { width: 100%; border-radius: 0; }
   .pie { border-radius: 24px 24px 0 0; }
-  .cabecera, .pie { touch-action: pinch-zoom; }
+  .cabecera { touch-action: pinch-zoom; }
+  .pie { touch-action: pan-y pinch-zoom; }
 }
 
 @keyframes insiste {

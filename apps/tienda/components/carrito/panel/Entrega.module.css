@@ -1,6 +1,6 @@
 /* En tu casa o en una sucursal (ADR 021). Sin recurso del castor. */
 
-.entrega { display: grid; gap: 10px; }
+.entrega { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 
 .modos,
 .sucursales { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -48,17 +48,56 @@
   .opcion:hover input { animation: late 0.9s ease-in-out infinite; }
 }
 
-/* Se desliza sola: con cuatro sucursales, el pie no puede tapar lo que lleva. El aire de
-   los costados deja ver el anillo de foco. `pan-y`: el pie del celular no deja deslizar. */
-.lista {
-  display: grid;
-  gap: 6px;
-  max-height: min(210px, 28dvh);
-  margin: 0 -5px;
-  padding: 0 5px 5px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
+.lista { display: grid; gap: 6px; }
+
+/* Un botón por sucursal: tocarla la elige y cierra la lista. */
+.sucursal {
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  transition: transform 0.35s var(--rebote);
+}
+
+.sucursal:active { transform: scale(0.98); }
+.sucursal:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; animation: empuja 0.9s ease-in-out infinite; }
+
+.elegida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  border-radius: 14px;
+  background: var(--crema);
+  line-height: 1.3;
+  animation: entra 0.35s var(--rebote);
+}
+
+.elegida p { margin: 0; font-size: 0.95rem; }
+.elegida b, .elegida small { display: block; }
+.elegida small { font-size: 0.82rem; }
+
+.cambiar {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cambiar:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .sucursal:hover, .cambiar:hover { animation: empuja 0.9s ease-in-out infinite; }
 }
 
 .sucursales { animation: entra 0.35s var(--rebote); }
@@ -79,11 +118,17 @@
   50% { transform: scale(1.18); }
 }
 
+@keyframes empuja {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
 @keyframes entra {
   from { opacity: 0; transform: translateY(8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opcion input { transition: none; }
-  .opcion:hover input, .opcion:has(input:focus-visible) input, .sucursales { animation: none; }
+  .opcion input, .sucursal { transition: none; }
+  .opcion:hover input, .opcion:has(input:focus-visible) input, .sucursales, .elegida { animation: none; }
+  .sucursal:hover, .sucursal:focus-visible, .cambiar:hover { animation: none; }
 }
