@@ -376,6 +376,30 @@ describe("retirar en una sucursal", () => {
     assert.deepEqual((await cotizar("1002")).opciones.map((o) => o.modo), ["domicilio"]);
   });
 
+  it("en vivo manda el precio de ahora; lo que Andreani no contesta sale de la tabla", async () => {
+    await sembrarSucursales();
+    await sembrarEnvios({margenPorcentaje: 10});
+    const preguntas: unknown[] = [];
+    const {opciones} = await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "1000"}, {
+      preguntar: async (pregunta) => {
+        preguntas.push(pregunta);
+        return {existe: true, precios: new Map([["1000", {sucursal: 1, domicilio: 2_000_000}], ["1001", {sucursal: 1_100_000, domicilio: 1}]])};
+      },
+    });
+    assert.deepEqual(preguntas, [{origen: "1425", cp: "1000", sucursales: ["1001", "9410", "2000"], escalonKg: 1}]);
+    assert.deepEqual(opciones.map((o) => o.costo), [2_200_000, 1_210_000, 1_540_000]);
+  });
+
+  it("en vivo cotiza un código que la tabla no averiguó, y rechaza el que Andreani no conoce", async () => {
+    const con = (existe: boolean) =>
+      cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "5555"}, {
+        preguntar: async () => ({existe, precios: new Map([["5555", {sucursal: null, domicilio: 1_500_000}]])}),
+      });
+    assert.deepEqual((await cotizar("5555")).opciones, []);
+    assert.deepEqual((await con(true)).opciones, [{modo: "domicilio", correo: "andreani", costo: 1_500_000}]);
+    assert.deepEqual((await con(false)).opciones, []);
+  });
+
   it("una lista rota no pisa la guardada", async () => {
     await sembrarSucursales();
     const roto = await actualizarSucursalesNucleo(db, {pedir: async () => ({tipo: "lista", cuerpo: []}), ahoraMs: AHORA});
@@ -418,8 +442,8 @@ describe("la cotización dispara la actualización", () => {
     await correr(new AndreaniFalso());
     const edades: number[] = [];
     const anotar = async (medidoEnMs: number) => edades.push(medidoEnMs);
-    await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "1000"}, anotar);
-    await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: INEXISTENTE}, anotar);
+    await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "1000"}, {alCotizar: anotar});
+    await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: INEXISTENTE}, {alCotizar: anotar});
     assert.deepEqual(edades, [AHORA]);
   });
 

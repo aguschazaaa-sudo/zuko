@@ -1,6 +1,7 @@
 // La ÚNICA pieza que le pregunta algo a Andreani: su cotizador web público, sin
 // cuenta ni clave (ADR 021). Viajan dos códigos postales y un peso; ningún dato de
-// quien compra. La usa sólo `actualizarAndreani`, nunca una compra.
+// quien compra. La usa `actualizarAndreani`; la cotización en vivo (en-vivo.ts) manda lo
+// mismo por otro camino. Una compra, nunca.
 //
 // OJO: que dé un precio NO prueba que el código postal exista. El 9999, que no existe,
 // devuelve la tarifa B (medido el 2026-12-30). Por eso está `existeCp`.
@@ -8,7 +9,7 @@
 import {VALOR_DECLARADO} from "../../dominio/index.js";
 import type {PrecioMedido} from "../../dominio/index.js";
 
-const BASE = "https://www.andreani.com/api/cotizador";
+export const BASE = "https://www.andreani.com/api/cotizador";
 /** Todas sus sucursales, con los códigos postales que atiende cada una. También pública. */
 const SUCURSALES = "https://apis.andreani.com/v2/sucursales";
 // Los identificadores de "paquetería" y "bulto" del formulario público.
@@ -56,7 +57,8 @@ export function leerExistencia(cuerpo: unknown, cp: string): boolean | undefined
  * Su cortafuegos contesta 500, como una caída, con una página que dice que no. Así le
  * contesta a la red de las Cloud Functions (ADR 021, segunda enmienda del 2026-12-30).
  */
-export const esBloqueo = (pagina: string): boolean => /web page blocked|has been blocked/i.test(pagina);
+export const FRASE_DE_BLOQUEO = "web page blocked|has been blocked";
+export const esBloqueo = (pagina: string): boolean => new RegExp(FRASE_DE_BLOQUEO, "i").test(pagina);
 
 type Consulta ={tipo: "json"; cuerpo: unknown} | {tipo: "rechazado"; estado: number} | SinRespuesta;
 
@@ -83,6 +85,26 @@ async function consultar(url: string, cuerpo?: unknown): Promise<Consulta> {
 
 const OTRA_FORMA: SinRespuesta = {tipo: "fallo", detalle: "respuesta con otra forma"};
 
+/** Lo que se le manda para pedir un precio. También lo usa la cotización en vivo (en-vivo.ts). */
+export const cuerpoDePrecio = (origen: string, destino: string, kg: number) => ({
+  codigoPostalOrigen: origen,
+  codigoPostalDestino: destino,
+  tipoDeEnvioId: PAQUETERIA,
+  bultos: [
+    {
+      itemId: BULTO,
+      // Caja mínima y kilos justos: así manda el peso, y no se cae en su error de los
+      // 2001 g, que devuelve el precio de 50 kg.
+      altoCm: "5",
+      anchoCm: "5",
+      largoCm: "5",
+      peso: String(kg * 1000),
+      unidad: "grs",
+      valorDeclarado: String(VALOR_DECLARADO / 100),
+    },
+  ],
+});
+
 /** La lista cruda; la lee dominio/sucursales.ts. */
 export async function pedirSucursales(): Promise<{tipo: "lista"; cuerpo: unknown} | SinRespuesta> {
   const consulta = await consultar(SUCURSALES);
@@ -92,24 +114,7 @@ export async function pedirSucursales(): Promise<{tipo: "lista"; cuerpo: unknown
 
 export const andreaniReal: Andreani = {
   async pedirPrecio(origen, destino, kg) {
-    const consulta = await consultar(`${BASE}/prices`, {
-      codigoPostalOrigen: origen,
-      codigoPostalDestino: destino,
-      tipoDeEnvioId: PAQUETERIA,
-      bultos: [
-        {
-          itemId: BULTO,
-          // Caja mínima y kilos justos: así manda el peso, y no se cae en su error de los
-          // 2001 g, que devuelve el precio de 50 kg.
-          altoCm: "5",
-          anchoCm: "5",
-          largoCm: "5",
-          peso: String(kg * 1000),
-          unidad: "grs",
-          valorDeclarado: String(VALOR_DECLARADO / 100),
-        },
-      ],
-    });
+    const consulta = await consultar(`${BASE}/prices`, cuerpoDePrecio(origen, destino, kg));
     // Un destino que no acepta (el 0000) contesta 409.
     if (consulta.tipo === "rechazado") return {tipo: "sin_precio"};
     if (consulta.tipo !== "json") return consulta;
