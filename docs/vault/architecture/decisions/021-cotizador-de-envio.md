@@ -380,7 +380,7 @@ sucursal y otro a un HOP**: si el HOP sale otro precio, se ofrecen sólo las suc
 | Pregunta | Qué pasa mientras tanto |
 |---|---|
 | **Qué margen** se suma al precio. Con actualización diaria puede ser cero o redondear para arriba | Sin margen, al peso |
-| **Qué cajas** se van a usar, medidas por afuera | Sin cajas cargadas, no se cotiza |
+| **Qué cajas** se van a usar, medidas por afuera | Sin cajas cargadas, se estima (enmienda del 2026-12-30) |
 | **Cuántas figuras entran en cada caja.** Sumar volúmenes no alcanza: dos piezas pueden entrar por separado y no juntas | Un tope de piezas por caja, cargado a mano; sin ese dato, la caja no se usa |
 | **A cuántos kilómetros** como máximo se ofrece un punto de retiro | Sin el dato, sólo domicilio |
 | **Si un paquete vuelve, quién paga** el segundo envío | Se arregla por WhatsApp |
@@ -437,6 +437,11 @@ cuando haya credenciales; sería otra clase con la misma interfaz.
   solo, quedaría un pedido a domicilio con envío en cero.
 - **El origen es también una ciudad de control.** Hay una tarifa más barata para los destinos cercanos,
   y con un origen fuera de la lista ninguna ciudad la mostraba: esos destinos quedaban sin precio.
+- **Sin cajas cargadas, el paquete se estima** (Agus, 2026-12-30: todavía no hay cajas ni stock).
+  Reemplaza a "sin cajas, no se cotiza" de la sección 3. Cada figura suma 2 cm de relleno de cada
+  lado, y el paquete, 200 g: son propuestas, se corrigen en `config/envios.embalajeEstimado`. El
+  pedido guarda `caja: "estimada"`, para compararlo con lo que cobre Andreani al despachar. Si la caja
+  real es más grande, la diferencia la paga Zuco. En cuanto se carga una caja, se usan sólo las cargadas.
 - **Un salto de más del 30 % frena la tabla.** Para aceptarlo se sube `saltoMaximoPorcentaje` en
   `config/envios`, y después se vuelve a bajar.
 - **`config/envios` lo puede leer un admin**, como el resto de `config/`. La sección 2 decía que nadie.
@@ -456,7 +461,7 @@ cuando haya credenciales; sería otra clase con la misma interfaz.
 
 ### Para prenderlo
 
-Agus carga `config/envios`: `correosActivos: ["andreani"]`, `cpOrigen` y `cajas`. **Sin ese
+Agus carga `config/envios`: `correosActivos: ["andreani"]` y `cpOrigen`; `cajas`, cuando haya. **Sin ese
 documento, la programada no consulta nada y el envío a domicilio se rechaza**, como hoy. Con el
 documento cargado, el primer día se averiguan los códigos postales; los que faltan no se cotizan.
 

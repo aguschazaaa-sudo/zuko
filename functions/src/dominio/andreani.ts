@@ -40,15 +40,31 @@ export function normalizarCp(cp: string): string | undefined {
 }
 
 export type Paquete =
-  | { tipo: "paquete"; caja: CajaEnvio; pesoGramos: number }
+  /** `caja`: el nombre de la caja cargada, o CAJA_ESTIMADA. El volumen es el de afuera. */
+  | { tipo: "paquete"; caja: string; volumenMm3: number; pesoGramos: number }
   | { tipo: "variante_sin_medidas" }
   | { tipo: "no_entra_en_ninguna_caja" };
 
-/** La caja más chica (por afuera, que es lo que se paga) donde entra todo. */
-export function armarPaquete(lineas: readonly ItemACotizar[], cajas: readonly CajaEnvio[]): Paquete {
+/** Queda en el pedido: dice cuáles se cobraron con una estimación. */
+export const CAJA_ESTIMADA = "estimada";
+/** Una propuesta (ADR 021, enmienda): se corrige en `config/envios` cuando se embale de verdad. */
+const EMBALAJE_ESTIMADO = { rellenoMm: 20, pesoGramos: 200 };
+
+/**
+ * Lo que se despacha, para cobrarlo. Sin cajas cargadas se estima: cada figura con su
+ * relleno de los seis lados, una al lado de la otra. Con cajas, la más chica por afuera
+ * (que es lo que se paga) donde entra todo.
+ */
+export function armarPaquete(
+  lineas: readonly ItemACotizar[],
+  cajas: readonly CajaEnvio[],
+  embalaje: { rellenoMm: number; pesoGramos: number } = EMBALAJE_ESTIMADO,
+): Paquete {
   let piezas = 0;
   let pesoPiezas = 0;
   let volumenPiezas = 0;
+  let volumenConRelleno = 0;
+  const relleno = 2 * embalaje.rellenoMm;
   const medidas: Medidas[] = [];
   for (const { cantidad, pesoGramos, medidasMm } of lineas) {
     // Falla cerrado: un peso inventado es plata mal cobrada.
@@ -56,7 +72,17 @@ export function armarPaquete(lineas: readonly ItemACotizar[], cajas: readonly Ca
     piezas += cantidad;
     pesoPiezas += pesoGramos * cantidad;
     volumenPiezas += volumen(medidasMm) * cantidad;
+    volumenConRelleno +=
+      (medidasMm.largo + relleno) * (medidasMm.ancho + relleno) * (medidasMm.alto + relleno) * cantidad;
     medidas.push(medidasMm);
+  }
+  if (cajas.length === 0) {
+    return {
+      tipo: "paquete",
+      caja: CAJA_ESTIMADA,
+      volumenMm3: volumenConRelleno,
+      pesoGramos: pesoPiezas + embalaje.pesoGramos,
+    };
   }
   const caja = cajas
     .filter(
@@ -67,13 +93,18 @@ export function armarPaquete(lineas: readonly ItemACotizar[], cajas: readonly Ca
     )
     .sort((a, b) => volumen(a.afueraMm) - volumen(b.afueraMm))[0];
   if (caja === undefined) return { tipo: "no_entra_en_ninguna_caja" };
-  return { tipo: "paquete", caja, pesoGramos: pesoPiezas + caja.pesoVacioGramos };
+  return {
+    tipo: "paquete",
+    caja: caja.nombre,
+    volumenMm3: volumen(caja.afueraMm),
+    pesoGramos: pesoPiezas + caja.pesoVacioGramos,
+  };
 }
 
 /** El escalón que se paga, o undefined si pasa los 30 kg. */
-export function escalonDe(pesoGramos: number, afueraMm: Medidas): number | undefined {
+export function escalonDe(pesoGramos: number, volumenMm3: number): number | undefined {
   // Se compara multiplicando, no dividiendo: así no hay ningún número con coma.
-  return ESCALONES_KG.find((kg) => pesoGramos <= kg * 1000 && volumen(afueraMm) <= kg * CM3_POR_KG * 1000);
+  return ESCALONES_KG.find((kg) => pesoGramos <= kg * 1000 && volumenMm3 <= kg * CM3_POR_KG * 1000);
 }
 
 /** El precio a domicilio de un destino alejado: el recargo no alcanza al seguro. */

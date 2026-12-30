@@ -61,7 +61,7 @@ describe("armarPaquete", () => {
   it("elige la caja más chica donde entra, y suma el peso de la caja vacía", () => {
     const paquete = armarPaquete([item()], [caja("grande", 300), caja("chica", 130)]);
     assert.equal(paquete.tipo, "paquete");
-    assert.equal(paquete.tipo === "paquete" && paquete.caja.nombre, "chica");
+    assert.equal(paquete.tipo === "paquete" && paquete.caja, "chica");
     assert.equal(paquete.tipo === "paquete" && paquete.pesoGramos, 300);
   });
   it("una pieza más larga que la caja no entra aunque sobre volumen", () => {
@@ -82,13 +82,32 @@ describe("armarPaquete", () => {
     assert.equal(armarPaquete([item({ pesoGramos: undefined })], [caja("c", 300)]).tipo, "variante_sin_medidas");
     assert.equal(armarPaquete([item(), item({ medidasMm: undefined })], [caja("c", 300)]).tipo, "variante_sin_medidas");
   });
-  it("sin cajas cargadas no hay paquete", () => {
-    assert.equal(armarPaquete([item()], []).tipo, "no_entra_en_ninguna_caja");
+});
+
+describe("armarPaquete sin cajas cargadas: estima", () => {
+  it("suma 2 cm de relleno de cada lado de la figura, y 200 g de embalaje", () => {
+    // 8 × 6 × 12 cm pasa a 12 × 10 × 16 = 1.920 cm³.
+    assert.deepEqual(armarPaquete([item()], []), {
+      tipo: "paquete", caja: "estimada", volumenMm3: 1_920_000, pesoGramos: 400,
+    });
+  });
+  it("cada figura suma su lugar, y el embalaje se cuenta una vez", () => {
+    const paquete = armarPaquete([item(), item({ varianteId: "w", cantidad: 2 })], []);
+    assert.deepEqual(paquete, { tipo: "paquete", caja: "estimada", volumenMm3: 5_760_000, pesoGramos: 800 });
+  });
+  it("usa el relleno y el peso que se carguen", () => {
+    assert.deepEqual(armarPaquete([item()], [], { rellenoMm: 10, pesoGramos: 50 }), {
+      tipo: "paquete", caja: "estimada", volumenMm3: 1_120_000, pesoGramos: 250,
+    });
+  });
+  it("una figura sin peso o sin medidas tampoco se estima", () => {
+    assert.equal(armarPaquete([item({ pesoGramos: undefined })], []).tipo, "variante_sin_medidas");
+    assert.equal(armarPaquete([item({ medidasMm: undefined })], []).tipo, "variante_sin_medidas");
   });
 });
 
 describe("escalonDe", () => {
-  const cm = (largo: number, ancho: number, alto: number) => ({ largo: largo * 10, ancho: ancho * 10, alto: alto * 10 });
+  const cm = (largo: number, ancho: number, alto: number) => largo * ancho * alto * 1000;
   it("cuenta el volumen: 2850 cm³ paga 1 kg y 2860 paga 2", () => {
     assert.equal(escalonDe(200, cm(19, 15, 10)), 1);
     assert.equal(escalonDe(200, cm(22, 13, 10)), 2);

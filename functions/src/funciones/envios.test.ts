@@ -291,6 +291,14 @@ describe("cotizarEnvio", () => {
     assert.deepEqual((await cotizar("1000")).opciones, []);
   });
 
+  it("sin cajas cargadas estima el paquete: una figura paga 1 kg, dos pagan 2", async () => {
+    await db.collection("config").doc("envios").set({correosActivos: ["andreani"], cpOrigen: "1425"});
+    assert.equal((await cotizar("1000")).opciones[0].costo, 1_300_000);
+    assert.equal((await cotizar("1000", [{...LINEAS[0], cantidad: 2}])).opciones[0].costo, 1_400_000);
+    // Más de 30 kg de volumen: no hay precio, se ofrece a convenir.
+    assert.deepEqual((await cotizar("1000", [{...LINEAS[0], cantidad: 50}])).opciones, []);
+  });
+
   it("con otro origen cargado, la tabla vieja no se usa", async () => {
     await sembrarEnvios({cpOrigen: "5000"});
     assert.deepEqual((await cotizar("1000")).opciones, []);

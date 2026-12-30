@@ -44,8 +44,17 @@ export type CajaEnvio = z.infer<typeof cajaEnvio>;
 export const configEnvios = z.object({
   correosActivos: z.array(correo),
   cpOrigen: cpCorto,
-  /** Sin cajas, no se cotiza. */
-  cajas: z.array(cajaEnvio),
+  /** Las cajas compradas. Sin ninguna, el paquete se estima con las medidas de las figuras. */
+  cajas: z.array(cajaEnvio).default([]),
+  /** Con qué se estima mientras no haya cajas. Sin cargar, los valores de dominio/andreani.ts. */
+  embalajeEstimado: z
+    .strictObject({
+      /** De cada lado de cada figura. */
+      rellenoMm: cantidadPositiva,
+      /** Cartón, relleno y cinta, por paquete. */
+      pesoGramos: cantidadPositiva,
+    })
+    .optional(),
   /** Se suma al precio de Andreani. Sin cargar, cero. */
   margenPorcentaje: z.number().gt(0).max(100).optional(),
   /** Cuánto puede moverse un precio de un día al otro sin que lo mire una persona. Sin cargar, 30. */

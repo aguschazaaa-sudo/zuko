@@ -64,9 +64,9 @@ export async function cotizarDomicilio(
   const zona = zonaDeCp.safeParse(snapCp.data());
   if (!zona.success || zona.data.mapa !== tabla.data.mapa) return rechazo("destino_no_cotizable");
 
-  const paquete = armarPaquete(lineas, config.data.cajas);
+  const paquete = armarPaquete(lineas, config.data.cajas, config.data.embalajeEstimado);
   if (paquete.tipo !== "paquete") return rechazo(paquete.tipo);
-  const escalonKg = escalonDe(paquete.pesoGramos, paquete.caja.afueraMm);
+  const escalonKg = escalonDe(paquete.pesoGramos, paquete.volumenMm3);
   if (escalonKg === undefined) return rechazo("no_entra_en_ninguna_caja");
   const precio = precioADomicilio(tabla.data, zona.data, escalonKg);
   if (precio === undefined) return rechazo("destino_no_cotizable");
@@ -81,7 +81,7 @@ export async function cotizarDomicilio(
       version: new Date(medidoEnMs).toISOString(),
       zona: zona.data.zonaDomicilio,
       alejado: zona.data.alejado,
-      caja: paquete.caja.nombre,
+      caja: paquete.caja,
       escalonKg,
       valorDeclarado: VALOR_DECLARADO,
     },
