@@ -1,6 +1,8 @@
 // cotizarEnvio (ADR 021, sección 5): cuánto sale mandar esto a ese código postal, ANTES
-// de comprar. Sólo muestra: `crearPedido` hace la misma cuenta de nuevo para cobrar.
-// No le pregunta nada a Andreani y no escribe nada.
+// de comprar: a domicilio y en las sucursales más cercanas. Le pregunta a Andreani en el
+// momento (comun/en-vivo.ts, unos 8 segundos) y, si no contesta, usa la tabla. Sólo muestra:
+// `crearPedido` cobra con la tabla, y por eso, si tiene más de un día, se dispara su
+// actualización (comun/disparo.ts).
 //
 // Que no haya precio no es un error de la llamada: devuelve cero opciones y el motivo.
 
@@ -13,12 +15,27 @@ import {
   type RespuestaCotizarEnvio,
 } from "../contratos/index.js";
 import {ErrorDeDominio, esIdReservado, leerPropio, type ItemACotizar} from "../dominio/index.js";
-import {cotizarDomicilio} from "./comun/cotizador-andreani.js";
+import {cotizarOpciones} from "./comun/cotizador-andreani.js";
+import {dispararSiEsVieja, lanzarActualizacion} from "./comun/disparo.js";
+import {preguntarEnVivo, type Pregunta, type RespuestaEnVivo} from "./comun/en-vivo.js";
 import {firestoreDeProduccion} from "./comun/fase5-ayudas.js";
 import {REGION, aErrorDeLlamada, contextoDe, exigirAppCheck} from "./comun/llamada.js";
 import type {Contexto} from "./comun/llamada.js";
 
-export async function cotizarEnvioNucleo(db: Firestore, ctx: Contexto, datos: unknown): Promise<RespuestaCotizarEnvio> {
+/** Sin ninguna, cotiza con la tabla y nada más. */
+export interface OpcionesCotizarEnvio {
+  /** Le consulta a Andreani en el momento. */
+  preguntar?: (pregunta: Pregunta) => Promise<RespuestaEnVivo | undefined>;
+  /** Qué hacer con la edad de la tabla. En producción, dispara la actualización. */
+  alCotizar?: (medidoEnMs: number) => Promise<unknown>;
+}
+
+export async function cotizarEnvioNucleo(
+  db: Firestore,
+  ctx: Contexto,
+  datos: unknown,
+  {preguntar = async () => undefined, alCotizar = async () => undefined}: OpcionesCotizarEnvio = {},
+): Promise<RespuestaCotizarEnvio> {
   exigirAppCheck(ctx);
   const analisis = solicitudCotizarEnvio.safeParse(datos);
   if (!analisis.success) {
@@ -38,20 +55,25 @@ export async function cotizarEnvioNucleo(db: Firestore, ctx: Contexto, datos: un
     return {productoId, varianteId, cantidad, pesoGramos: variante.pesoGramos, medidasMm: variante.medidasMm};
   });
 
-  const resultado = await cotizarDomicilio(db, cp, items);
+  const resultado = await cotizarOpciones(db, cp, items, preguntar);
   if (resultado.tipo === "error") {
     return respuestaCotizarEnvio.parse({opciones: [], motivo: resultado.mensaje});
   }
+  await alCotizar(resultado.medidoEnMs);
   return respuestaCotizarEnvio.parse({
-    opciones: [{modo: "domicilio", correo: "andreani", costo: resultado.costo}],
-    preciosDel: new Date(resultado.medidoEnMs).toISOString(),
+    opciones: resultado.opciones,
+    preciosDel: new Date(resultado.enVivo ? Date.now() : resultado.medidoEnMs).toISOString(),
   });
 }
 
 /** La function que llama la tienda. Con App Check. */
 export const cotizarEnvio = onCall({region: REGION, enforceAppCheck: true}, async (req) => {
   try {
-    return await cotizarEnvioNucleo(firestoreDeProduccion(), contextoDe(req), req.data);
+    const db = firestoreDeProduccion();
+    return await cotizarEnvioNucleo(db, contextoDe(req), req.data, {
+      preguntar: (pregunta) => preguntarEnVivo(db, pregunta),
+      alCotizar: (medidoEnMs) => dispararSiEsVieja(db, medidoEnMs, {ahoraMs: Date.now(), lanzar: lanzarActualizacion}),
+    });
   } catch (error) {
     throw aErrorDeLlamada(error);
   }

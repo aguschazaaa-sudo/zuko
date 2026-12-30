@@ -8,9 +8,12 @@
 /** Lo que viaja: qué lleva y cuánto. Nunca precios ni medidas: los pone el servidor. */
 export type LineaACotizar = { productoId: string; varianteId: string; cantidad: number };
 
+/** Una sucursal donde retirar. `costo`: el de mandar hasta ahí; cada una puede salir distinto. */
+export type Retiro = { id: string; nombre: string; direccion: string; horario: string; costo: number };
+
 export type Cotizacion =
-  /** `costo`: centavos, como lo devuelve el servidor. */
-  | { tipo: 'precio'; costo: number }
+  /** Los costos, en centavos, como los devuelve el servidor. Hay al menos una forma. */
+  | { tipo: 'opciones'; domicilio: number | null; retiros: Retiro[] }
   /** El servidor contestó que no hay precio, y por qué. */
   | { tipo: 'sin-precio'; motivo: string };
 
@@ -31,6 +34,18 @@ export const claveDe = (cp: string, lineas: readonly LineaACotizar[]) =>
  * carrito esa opción todavía no existe: se saca. TODO(ruta): se borra cuando haya checkout.
  */
 export const sinAConvenir = (motivo: string) => motivo.replace(/(?:[:,]| y)?\s*(?:o\s+)?elegí «a convenir».*$/, '.');
+
+/** Lo que sale lo elegido. Sin sucursal marcada todavía, null: no se adivina cuál. */
+export function costoElegido(
+  { domicilio, retiros }: { domicilio: number | null; retiros: readonly Retiro[] },
+  modo: 'domicilio' | 'retiro',
+  sucursal: string | null,
+): number | null {
+  return modo === 'domicilio' ? domicilio : (retiros.find((r) => r.id === sucursal)?.costo ?? null);
+}
+
+/** "MONSERRAT (AV BELGRANO)" → "Monserrat (Av Belgrano)": Andreani las grita. */
+export const nombrar = (nombre: string) => nombre.toLowerCase().replace(/(^|[\s(])(\p{L})/gu, (_, antes: string, letra: string) => antes + letra.toUpperCase());
 
 /** De centavos a pesos enteros, para arriba: nunca mostrar menos de lo que se va a cobrar. */
 export const aPesos = (centavos: number) => Math.ceil(centavos / 100);

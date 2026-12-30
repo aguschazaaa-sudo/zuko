@@ -1,0 +1,134 @@
+/* En tu casa o en una sucursal (ADR 021). Sin recurso del castor. */
+
+.entrega { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+.modos,
+.sucursales { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.modos { display: grid; gap: 6px; }
+
+.leyenda { padding: 0 0 6px; font-weight: 700; line-height: 1.3; }
+
+.opcion {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px 8px 12px;
+  border-radius: 14px;
+  background: var(--crema);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.opcion:has(input:checked) { background: var(--teal-claro); }
+
+.opcion input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--teal-oscuro);
+  cursor: pointer;
+}
+
+.opcion b, .opcion small { display: block; }
+.opcion small { font-size: 0.82rem; }
+.opcion strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.opcion:has(input:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.opcion input:focus-visible { outline: none; }
+
+/* Entra al señalarla y el punto sigue latiendo mientras tanto. */
+.opcion input { transition: transform 0.35s var(--rebote); }
+.opcion:has(input:focus-visible) input { animation: late 0.9s ease-in-out infinite; }
+
+@media (hover: hover) {
+  .opcion:hover input { animation: late 0.9s ease-in-out infinite; }
+}
+
+.lista { display: grid; gap: 6px; }
+
+/* Un botón por sucursal: tocarla la elige y cierra la lista. */
+.sucursal {
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  transition: transform 0.35s var(--rebote);
+}
+
+.sucursal:active { transform: scale(0.98); }
+.sucursal:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; animation: empuja 0.9s ease-in-out infinite; }
+
+.elegida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  border-radius: 14px;
+  background: var(--crema);
+  line-height: 1.3;
+  animation: entra 0.35s var(--rebote);
+}
+
+.elegida p { margin: 0; font-size: 0.95rem; }
+.elegida b, .elegida small { display: block; }
+.elegida small { font-size: 0.82rem; }
+
+.cambiar {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cambiar:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .sucursal:hover, .cambiar:hover { animation: empuja 0.9s ease-in-out infinite; }
+}
+
+.sucursales { animation: entra 0.35s var(--rebote); }
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.total strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+
+@keyframes late {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+@keyframes empuja {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+@keyframes entra {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcion input, .sucursal { transition: none; }
+  .opcion:hover input, .opcion:has(input:focus-visible) input, .sucursales, .elegida { animation: none; }
+  .sucursal:hover, .sucursal:focus-visible, .cambiar:hover { animation: none; }
+}

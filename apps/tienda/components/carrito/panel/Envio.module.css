@@ -1,6 +1,6 @@
 /* La cotización de envío, en el pie del panel (ADR 021). Sin recurso del castor. */
 
-.envio { display: grid; gap: 8px; }
+.envio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 .rotulo { font-weight: 700; line-height: 1.3; }
 
@@ -58,12 +58,8 @@
 .respuesta:empty { display: none; }
 .respuesta p { margin: 0; font-size: 0.95rem; }
 
-.precios { display: grid; gap: 4px; margin: 0; }
-.precios > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.precios dt { font-size: 0.95rem; }
-.precios dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.total dt { font-weight: 700; }
-.total dd { font-size: 1.2rem; }
+/* Mientras espera, respira: que se note que sigue trabajando. */
+.esperando { animation: respira 1.6s ease-in-out infinite; }
 
 .aviso { margin: 0; font-size: 0.75rem; line-height: 1.35; }
 .aviso a { color: inherit; }
@@ -73,7 +69,12 @@
   50% { transform: translateY(-3px); }
 }
 
+@keyframes respira {
+  50% { opacity: 0.75; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .esperando { animation: none; }
   .boton { transition: none; }
   .boton:hover, .boton:focus-visible { animation: none; }
 }

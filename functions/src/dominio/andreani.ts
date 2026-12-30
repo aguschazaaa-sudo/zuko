@@ -121,6 +121,16 @@ export function precioADomicilio(tabla: TablaAndreani, zona: ZonaDeCp, escalonKg
   return zona.alejado ? conRecargoAlejado(precio) : precio;
 }
 
+/**
+ * Lo que cobra a sucursal. `zona` es la del código postal DE LA SUCURSAL. El recargo por
+ * alejado no corre. undefined: la tabla no lo sabe.
+ */
+export function precioASucursal(tabla: TablaAndreani, zona: ZonaDeCp, escalonKg: number): number | undefined {
+  if (zona.zonaSucursal === null) return undefined;
+  const tarifa = leerPropio(tabla.tarifas, zona.zonaSucursal);
+  return (tarifa === undefined ? undefined : leerPropio(tarifa, String(escalonKg))?.sucursal) ?? undefined;
+}
+
 // --- Reconocer la zona de un código postal --------------------------------------
 
 /** Lo que devolvió Andreani para un destino y un peso, en centavos. */

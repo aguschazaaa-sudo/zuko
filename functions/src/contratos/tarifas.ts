@@ -8,12 +8,14 @@
 //  - `envios/andreani`          la tabla de precios. La escribe sólo `actualizarAndreani`.
 //  - `envios/andreani/cps/{cp}` qué tarifa le toca a cada código postal. Ídem.
 //  - `envios/barrido`           por dónde va la averiguación de códigos postales. Ídem.
+//  - `envios/sucursales`        dónde se retira. La escribe `actualizarSucursales`.
+//  - `envios/disparo`           cuándo se lanzó la última actualización (comun/disparo.ts).
 //
 // Ningún precio, medida ni origen vive en este archivo: el repo es público.
 
 import { z } from "zod";
 import { cantidadPositiva, centavos, fechaIso, instante, textoCorto } from "./comun.js";
-import { correo } from "./envio.js";
+import { correo, puntoRetiro } from "./envio.js";
 import { lineaSolicitud, MAXIMO_LINEAS_POR_PEDIDO } from "./solicitud.js";
 
 /** Un código postal de cuatro números, ya sin las letras del formato nuevo. */
@@ -110,6 +112,29 @@ export const barridoAndreani = z.object({
 });
 export type BarridoAndreani = z.infer<typeof barridoAndreani>;
 
+// --- envios/sucursales ---------------------------------------------------------
+
+/** Una sucursal propia de Andreani donde se retira. */
+export const sucursalAndreani = z.object({
+  id: textoCorto,
+  nombre: textoCorto,
+  direccion: textoCorto,
+  horario: textoCorto,
+  /** El de la sucursal: el precio es el de mandar hasta ahí, no hasta la casa. */
+  cp: cpCorto,
+  lat: z.number(),
+  lng: z.number(),
+});
+export type SucursalAndreani = z.infer<typeof sucursalAndreani>;
+
+export const sucursalesAndreani = z.object({
+  medidoEn: instante,
+  lista: z.array(sucursalAndreani),
+  /** Dónde queda, más o menos, cada código postal: "lat,lng" de quien lo atiende. */
+  ubicaciones: z.record(cpCorto, z.string()),
+});
+export type SucursalesAndreani = z.infer<typeof sucursalesAndreani>;
+
 // --- cotizarEnvio --------------------------------------------------------------
 
 /** El navegador manda qué lleva y a qué código postal. Nada más: ni nombre ni dirección. */
@@ -119,13 +144,12 @@ export const solicitudCotizarEnvio = z.strictObject({
 });
 export type SolicitudCotizarEnvio = z.infer<typeof solicitudCotizarEnvio>;
 
-export const opcionEnvio = z.strictObject({
-  // A sucursal se suma cuando se pueda elegir en cuál (ADR 021, sección 4).
-  modo: z.literal("domicilio"),
-  correo,
-  /** Para mostrar. El que se cobra lo vuelve a calcular `crearPedido`. */
-  costo: centavos,
-});
+/** `costo` es para mostrar: el que se cobra lo vuelve a calcular `crearPedido`. */
+export const opcionEnvio = z.discriminatedUnion("modo", [
+  z.strictObject({ modo: z.literal("domicilio"), correo, costo: centavos }),
+  // Una por sucursal, de la más cercana a la más lejana: cada una puede costar distinto.
+  z.strictObject({ modo: z.literal("sucursal"), correo, costo: centavos, puntoRetiro }),
+]);
 export type OpcionEnvio = z.infer<typeof opcionEnvio>;
 
 export const respuestaCotizarEnvio = z.strictObject({

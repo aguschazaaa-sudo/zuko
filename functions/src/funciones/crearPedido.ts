@@ -44,8 +44,8 @@
 // que un pedido nuevo lee ~2x. Es un pedido por compra, no por visita.
 //
 // EL ENVÍO. La envoltura usa `CotizadorAndreani` (ADR 021): a domicilio, con la tabla
-// guardada; "a convenir", cero. A sucursal se rechaza hasta que se pueda comprobar el
-// punto elegido, y sin tabla o sin `config/envios` también se rechaza a domicilio.
+// guardada; a sucursal, con la que eligió, si está en la lista guardada; "a convenir",
+// cero. Sin tabla o sin `config/envios`, se rechazan las dos primeras.
 
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
@@ -62,7 +62,6 @@ import {
   transicion as esquemaTransicion,
   type ConfigTienda,
   type CompradorPedido,
-  type Cotizacion,
   type Cupon,
   type EnvioPedido,
   type EnvioSolicitud,
@@ -151,7 +150,10 @@ function respuestaGuardada(datos: unknown): RespuestaCrearPedido {
 }
 
 /** Lo que el pedido guarda del envío: lo que eligió quien compra, más el costo y con qué se cotizó. */
-function envioDelPedido(envio: EnvioSolicitud, costo: number, cotizacion: Cotizacion): EnvioPedido {
+function envioDelPedido(
+  envio: EnvioSolicitud,
+  {costo, cotizacion, puntoRetiro}: ReturnType<typeof resolverCostoDeEnvio>,
+): EnvioPedido {
   const base = {
     modo: envio.modo,
     ...(envio.correo !== undefined ? {correo: envio.correo} : {}),
@@ -159,7 +161,8 @@ function envioDelPedido(envio: EnvioSolicitud, costo: number, cotizacion: Cotiza
     cotizacion,
   };
   if (envio.modo === "sucursal") {
-    return {...base, puntoRetiro: envio.puntoRetiro};
+    // El de la lista guardada, si el cotizador lo comprobó: es a donde se va a despachar.
+    return {...base, puntoRetiro: puntoRetiro ?? envio.puntoRetiro};
   }
   if (envio.modo === "domicilio") {
     return {...base, direccion: envio.direccion};
@@ -403,7 +406,7 @@ export async function crearPedidoNucleo(
           estado: "esperando_pago" as const,
           medioPago: solicitud.medioPago,
           comprador: compradorDelPedido(solicitud),
-          envio: envioDelPedido(solicitud.envio, cotizado.costo, cotizado.cotizacion),
+          envio: envioDelPedido(solicitud.envio, cotizado),
           lineas: partidas.lineas,
           subtotal: desglose.subtotal,
           descuentos: desglose.descuentos,

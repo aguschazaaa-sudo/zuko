@@ -15,3 +15,4 @@ export * from "./transiciones.js";
 export * from "./arrepentimiento.js";
 export * from "./cotizador.js";
 export * from "./andreani.js";
+export * from "./sucursales.js";

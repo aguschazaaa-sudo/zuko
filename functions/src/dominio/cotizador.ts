@@ -13,7 +13,7 @@
 // No hay nada de Firestore acá. Un cotizador real que lea su tabla de la base la
 // recibirá por constructor; la interfaz es asíncrona justamente para eso.
 
-import type { Cotizacion, EnvioSolicitud } from "../contratos/index.js";
+import type { Cotizacion, EnvioSolicitud, PuntoRetiro } from "../contratos/index.js";
 import { ErrorDeDominio, esCentavos } from "./errores.js";
 
 /** Lo que el cotizador necesita saber de cada línea: cuánto pesa y mide lo que se manda. */
@@ -41,7 +41,8 @@ export type CodigoErrorCotizador =
 
 export type ResultadoCotizacion =
   /** El envío cuesta `costo` centavos, calculado con `cotizacion.fuente` y `cotizacion.version`. */
-  | { tipo: "costo"; costo: number; cotizacion: Cotizacion }
+  /** `puntoRetiro`: el de la lista guardada. El pedido se queda con ése, no con el del navegador. */
+  | { tipo: "costo"; costo: number; cotizacion: Cotizacion; puntoRetiro?: PuntoRetiro }
   /** Se arregla por WhatsApp (el modo `a_convenir`, o una caja que no entra en ninguna). */
   | { tipo: "a_convenir"; cotizacion: Cotizacion }
   /** No se pudo cotizar: el pedido no se crea. */
@@ -58,7 +59,9 @@ export interface Cotizador {
  * `modo: a_convenir` y se arregla por WhatsApp). La otra opción, frenar el pedido, queda
  * abierta (design.md, "Open Questions"); si Agus la elige, es acá.
  */
-export function resolverCostoDeEnvio(resultado: ResultadoCotizacion): { costo: number; cotizacion: Cotizacion } {
+export function resolverCostoDeEnvio(
+  resultado: ResultadoCotizacion,
+): { costo: number; cotizacion: Cotizacion; puntoRetiro?: PuntoRetiro } {
   if (resultado.tipo === "error") {
     throw new ErrorDeDominio("envio_no_cotizable", resultado.mensaje);
   }
@@ -68,7 +71,11 @@ export function resolverCostoDeEnvio(resultado: ResultadoCotizacion): { costo: n
   if (!esCentavos(resultado.costo)) {
     throw new ErrorDeDominio("monto_invalido", "El cotizador devolvió un costo que no es un entero de centavos");
   }
-  return { costo: resultado.costo, cotizacion: resultado.cotizacion };
+  return {
+    costo: resultado.costo,
+    cotizacion: resultado.cotizacion,
+    ...(resultado.puntoRetiro === undefined ? {} : { puntoRetiro: resultado.puntoRetiro }),
+  };
 }
 
 // --- La implementación falsa, para los tests ----------------------------------------

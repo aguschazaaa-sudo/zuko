@@ -4,7 +4,8 @@
 - **Estado:** **en marcha con Andreani** (Agus, 2026-12-30: "se hace el módulo vía scrap a
   Andreani"). Reemplaza el orden de la sección 9, que arrancaba por el Correo. Qué está escrito,
   qué cambió y qué falta: [enmienda del 2026-12-30](#enmienda-2026-12-30-se-hace-con-andreani).
-  Escrito y sin desplegar; la tienda todavía no lo llama.
+  Prendido el 2026-12-30: el carrito cotiza a domicilio, y la tabla se actualiza a pedido, en
+  Cloud Build ([segunda enmienda](#segunda-enmienda-2026-12-30-prendido-y-andreani-bloquea-a-las-functions)).
 - **Carril:** D (el envío entra en el total que se cobra; [workflows](../../workflows.md)).
 - **Decide:** Agus, qué correos se ofrecen, el margen y las cajas. El diseño técnico lo
   propone Claude.
@@ -497,3 +498,108 @@ emulador, dio el mismo precio que su sitio en 8 de 8 códigos.
 
 **No se verificó:** la corrida del CI en GitHub (Node 24; acá fue Node 22), el módulo desde una function
 desplegada, ni el barrido entero.
+
+**Desplegado a mano el mismo día** desde `c04e522`, con la CLI 15.10 en la máquina de Agus, que
+autorizó saltear el CI y compilar ahí por esa vez. Sólo `crearPedido`, `cotizarEnvio` y
+`actualizarAndreani`: las reglas, los índices y la tienda no cambiaban. El primer intento falló al
+compilar, sin subir nada: a `functions/node_modules` le faltaban dos paquetes de los tests. La CLI
+prendió además la API `firebaseextensions.googleapis.com`, que el proyecto no tenía.
+Después: nueve functions `ACTIVE` en `us-east4`, las otras seis con su fecha de antes, y las dos
+llamables responden 401 sin App Check (una inventada, 404). Sigue sin verificarse una cotización real.
+
+## Segunda enmienda (2026-12-30): prendido, y Andreani bloquea a las functions
+
+**Qué se hizo.** `config/envios` cargado (origen y Andreani; sin cajas ni margen). El carrito llama a
+`cotizarEnvio` con App Check, con reCAPTCHA Enterprise sin cartel (clave por dominio). El SDK de
+Firebase se baja con la primera cotización.
+
+**La clave web de Firebase está en el código a propósito**: viaja al navegador de cualquiera. GitHub
+la marcó como secreto. Se limitó a App Check y a las direcciones de la tienda (control: contra otro
+servicio, o sin venir de la tienda, Google la rechaza) y se cerró la alerta. Si la tienda usa otro
+servicio de Firebase desde el navegador, hay que sumarlo a la clave.
+
+**Un error que tenían todas las llamadas.** Con App Check válido, `firebase-functions` inicia una app
+propia; `getApps().length === 0` la tomaba por la nuestra y la base no se abría. Los tests no lo veían
+porque llaman al núcleo. Vive en un solo lugar: `functions/src/funciones/comun/base.ts`.
+
+### Por qué no se actualiza solo
+
+`actualizarAndreani` recibió HTTP 500 en todas sus corridas. La página dice "The URL you requested has
+been blocked": es el cortafuegos de Andreani, y tapa todo su sitio, no sólo el cotizador.
+
+| Desde dónde | Resultado |
+|---|---|
+| La function, y un trabajo de Cloud Run en `us-east4` | Bloqueado, siempre |
+| Cloud Build, también en `us-east4` | Anda |
+| La máquina de Agus | Anda (20 de 20) |
+
+No es por el pedido (es idéntico) ni por ser Google: es la red que comparten las functions de todo el
+mundo. **El módulo lo tomaba por una caída** (sólo reconoce 401, 403 y 429) y sigue preguntando una vez
+por hora. Ahora reconoce la página del cortafuegos: para, y no pregunta más por un día.
+
+### Se actualiza a pedido, en Cloud Build (Agus, 2026-12-30: "liviano y onDemand")
+
+`bash scripts/envios/actualizar_andreani.sh` sube `functions/` y corre `src/envios/cli.ts` con el mismo
+núcleo de antes. Mide los precios (49 s, la primera vez) y, si faltan códigos postales, sigue hasta
+terminarlos; si se corta, la próxima retoma. La máquina de Agus no trabaja y se puede apagar.
+
+**La function `actualizarAndreani` se saca.** Su reloj quedó en pausa el 2026-12-30; la function se borra
+sola en el próximo deploy del backend, que va con `--force`.
+
+| Descartado | Por qué |
+|---|---|
+| Que cotice el navegador de quien compra | Andreani no deja que otro sitio lea sus respuestas (CORS). Probado en `zuko3d.com.ar`, con un control que sí anduvo |
+| Una tarea diaria, en la nube o en la máquina de Agus | Agus la quiere a pedido |
+| Sumar un porcentaje por inflación y avisar si la tabla envejece | Agus: es para empezar, y espera tener antes un medio en blanco |
+
+**Reemplazado el mismo día por la tercera enmienda:** "a pedido" era del cliente, no de Agus. El comando
+queda para forzarla a mano.
+
+**Si Andreani bloquea también esta red, no se busca otra:** se pide su API.
+
+**Costo:** Cloud Build da 2.500 minutos por mes sin cargo por cuenta de facturación (e2-standard-2; después,
+USD 0,006 el minuto; leído el 2026-12-30), y los comparte con lo que compile la tienda. Medir los
+precios gasta un par; averiguar todos los códigos, unas horas, una vez cada tres meses. En
+Firestore, lo mismo que antes. RAM de la máquina de Agus: cero.
+
+**No se verificó:** `crearPedido` con envío, desde la tienda.
+
+## Tercera enmienda (2026-12-30): se cotiza en vivo, y se elige dónde retirar
+
+**Aprobado por Agus** ("armá las dos"). Reemplaza "una compra nunca le pregunta nada a Andreani" sólo para
+mostrar: cobrar sigue saliendo de la tabla.
+
+### Cada cotización le pregunta a Andreani
+
+```
+cotiza ──▶ Cloud Build: ¿existe el código? + un precio por destino ──▶ lo ve, en unos 10 s
+      ├──▶ si no contesta en 25 s, o nos bloquea: el precio de la tabla
+      └──▶ ¿la tabla tiene más de 24 h, y nadie la lanzó hoy? ──▶ se actualiza por detrás
+```
+
+- **A Agus no le molestan 15 segundos** ("es lo que vi que suele demorar"), y eso cambió el diseño: la
+  primera versión mostraba la tabla. Medido: 7,5 s, y 10 s con tres a la vez, con una imagen que las
+  máquinas ya tienen (`funciones/comun/en-vivo.ts`). El carrito avisa que está preguntando.
+- **Vale para cualquier código postal**, también los que la tabla no averiguó.
+- **La tabla queda para cobrar y de respaldo.** Por eso se sigue actualizando, una vez por día como mucho
+  (`envios/disparo`), con el mismo paquete con que se desplegó `cotizarEnvio` (`funciones/comun/disparo.ts`).
+- **Si nos bloquean, por un día no se pregunta**, ni en vivo ni para la tabla. Una caída no cuenta como bloqueo.
+- ⚠️ **Lo que se cobra puede no ser lo que se vio** si Andreani aumentó ese día. Antes del checkout,
+  `crearPedido` tiene que cobrar lo mostrado, o avisar.
+- **Costo:** cada cotización gasta unos 10 s de los 2.500 minutos gratis por mes: unas 15.000. Después,
+  USD 0,001 cada una. App Check es lo que frena a un programa que cotice sin parar.
+
+### Dónde se retira
+
+Cambia la sección 4: **sin Georef, y la lista de sucursales no se pide en vivo.** Una sola consulta a la lista pública de Andreani
+trae todas las sucursales, con los códigos que atiende cada una. Se baja con cada actualización.
+
+- Un código se ubica por la sucursal que lo atiende, y se ofrecen **las 4 más cercanas a menos de 25 km**
+  (propuestas; las define Agus). Sin ninguna, sólo a domicilio.
+- **Cada sucursal tiene su precio**, el de su propio código postal: dos sucursales que se le ofrecen a la
+  misma persona pueden costar distinto (medido en el sitio de Andreani).
+- **El pedido guarda la sucursal de la lista.** Del navegador se usa sólo el id; una inventada se rechaza.
+- **Sólo sucursales propias.** Los HOP quedan afuera hasta saber si cobran lo mismo.
+- Lo elegido en el carrito todavía no viaja: lo va a usar el checkout.
+
+**Costo en Firestore:** cotizar pasa de 4 lecturas a unas 10. La lista es 1 escritura por actualización, y ocupa 1 documento.

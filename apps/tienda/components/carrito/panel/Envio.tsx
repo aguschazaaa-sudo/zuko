@@ -1,8 +1,8 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
-import { formatearPrecio } from '@/lib/catalogo/decir';
-import { aPesos, claveDe, leerCp, sinAConvenir, type Cotizacion, type Cotizar, type LineaACotizar } from '@/lib/envio/cuentas';
+import { claveDe, leerCp, sinAConvenir, type Cotizacion, type Cotizar, type LineaACotizar } from '@/lib/envio/cuentas';
+import Entrega from './Entrega';
 import styles from './Envio.module.css';
 
 // Cuánto sale el envío, antes de comprar (ADR 021). Es para mostrar: lo que se cobra lo
@@ -10,11 +10,12 @@ import styles from './Envio.module.css';
 // Recibe `cotizar` de afuera (app/tienda/PanelConEnvio.tsx): esta pieza no sabe de Firebase.
 
 type Respuesta = Cotizacion | { tipo: 'fallo' };
-type Pedido = { clave: string; cp: string; respuesta: Respuesta | null };
+type Pedido = { clave: string; respuesta: Respuesta | null };
 
 /** TODO(dato): inventado — las frases. */
 const frases = {
   cpMal: 'El código postal son cuatro números, como 5000.',
+  esperando: 'Le estamos preguntando a Andreani. Tarda unos segundos.',
   fallo: 'No pudimos calcularlo ahora. Probá de nuevo en un ratito.',
 };
 
@@ -37,7 +38,7 @@ export default function Envio({ lineas, subtotal, cotizar }: { lineas: readonly 
       return;
     }
     const clave = claveDe(cp, lineas);
-    setPedido({ clave, cp, respuesta: null });
+    setPedido({ clave, respuesta: null });
     let respuesta: Respuesta;
     try {
       respuesta = await cotizar(cp, lineas);
@@ -46,7 +47,7 @@ export default function Envio({ lineas, subtotal, cotizar }: { lineas: readonly 
       respuesta = { tipo: 'fallo' };
     }
     // Si mientras tanto preguntó otra cosa, esta respuesta llegó tarde.
-    setPedido((actual) => (actual?.clave === clave ? { clave, cp, respuesta } : actual));
+    setPedido((actual) => (actual?.clave === clave ? { clave, respuesta } : actual));
   }
 
   return (
@@ -76,7 +77,12 @@ export default function Envio({ lineas, subtotal, cotizar }: { lineas: readonly 
       </div>
       <div id={`${id}-respuesta`} className={styles.respuesta} aria-live="polite">
         {cpMal && <p>{frases.cpMal}</p>}
-        {vigente?.respuesta && <Resultado cp={vigente.cp} respuesta={vigente.respuesta} subtotal={subtotal} />}
+        {calculando && <p className={styles.esperando}>{frases.esperando}</p>}
+        {vigente?.respuesta?.tipo === 'fallo' && <p>{frases.fallo}</p>}
+        {vigente?.respuesta?.tipo === 'sin-precio' && <p>{sinAConvenir(vigente.respuesta.motivo)}</p>}
+        {vigente?.respuesta?.tipo === 'opciones' && (
+          <Entrega key={vigente.clave} domicilio={vigente.respuesta.domicilio} retiros={vigente.respuesta.retiros} subtotal={subtotal} />
+        )}
       </div>
       {/* Google lo pide a cambio de no mostrar su cartel flotante. */}
       <p className={styles.aviso}>
@@ -91,23 +97,5 @@ export default function Envio({ lineas, subtotal, cotizar }: { lineas: readonly 
         de Google.
       </p>
     </form>
-  );
-}
-
-function Resultado({ cp, respuesta, subtotal }: { cp: string; respuesta: Respuesta; subtotal: number }) {
-  if (respuesta.tipo === 'fallo') return <p>{frases.fallo}</p>;
-  if (respuesta.tipo === 'sin-precio') return <p>{sinAConvenir(respuesta.motivo)}</p>;
-  const costo = aPesos(respuesta.costo);
-  return (
-    <dl className={styles.precios}>
-      <div>
-        <dt>A domicilio por Andreani, al {cp}</dt>
-        <dd>{formatearPrecio(costo)}</dd>
-      </div>
-      <div className={styles.total}>
-        <dt>Con envío</dt>
-        <dd>{formatearPrecio(subtotal + costo)}</dd>
-      </div>
-    </dl>
   );
 }

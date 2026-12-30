@@ -1,8 +1,9 @@
 // Punto de entrada de las Cloud Functions de Zuco (ADR 008).
 //
 // Las siete del backend de pedidos (ADR 011, openspec/changes/backend-de-pedidos) y
-// las dos del envío (ADR 021): son las únicas que escriben en Firestore. Las de
-// Mercado Pago van en otro cambio, carril D, con el contrato del ADR 004.
+// la que cotiza el envío (ADR 021). La tabla de Andreani no la actualiza una function:
+// la corre src/envios/cli.ts en Cloud Build, a pedido. Las de Mercado Pago van en otro
+// cambio, carril D, con el contrato del ADR 004.
 //
 // La región (REGION en funciones/comun/llamada.ts) va con la ubicación de
 // Firestore: us-east4, elegida por Agus el 2026-12-16 (ADR 019, enmienda).
@@ -25,6 +26,3 @@ export {cambiarEstado} from "./funciones/cambiarEstado.js";
 
 // Programada: cada 30 minutos suelta reservas y vence pedidos sin pagar.
 export {vencerPedidos} from "./funciones/vencerPedidos.js";
-
-// Programada: cada hora mantiene la tabla de Andreani. Sin `config/envios` no hace nada.
-export {actualizarAndreani} from "./funciones/actualizarAndreani.js";
