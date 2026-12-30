@@ -85,7 +85,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
 | 2026-12-11 | **Elegir entre las tres propuestas del taller experimental** (la caja de práctica, el calibre, la mezcladora: [ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda). La elegida se muda a `/tienda`; el resto se borra con `app/exploracion/taller-experimental` y `components/experimentos/` | Agus las prueba en `next dev` |
 | 2026-12-12 | **El carrito no vende** ([ADR 017](architecture/decisions/017-carrito.md), tareas 4 y 5): falta el stock real y el paso de datos, envío y pago. Hasta entonces el panel dice "Todavía no se puede comprar" (`components/carrito/panel/Pie.tsx`, `TODO(ruta)`) | hay catálogo real en Firestore y arranca la tarea del checkout |
-| 2026-12-30 | **`crearPedido` tiene que exigir una tabla del día** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), tercera enmienda): el primero que cotiza después de un aumento ve el precio viejo | antes de prender el checkout |
+| 2026-12-30 | **Cobrar lo que se mostró** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), tercera enmienda): el carrito cotiza en vivo y `crearPedido` cobra con la tabla del día; si Andreani aumentó en el medio, no coinciden | antes de prender el checkout |
 | 2026-12-30 | **Confirmar con Agus** cuántas sucursales se ofrecen (4) y hasta qué distancia (25 km), y si un HOP cobra lo mismo que una sucursal (hoy no se ofrecen) | Agus lo mira en el carrito |
 | 2026-12-30 | **Borrar la function `actualizarAndreani`**, bloqueada por Andreani: su reloj está en pausa y el código ya no la exporta | el próximo deploy del backend por el CD la borra sola |
 | 2026-12-30 | **Peso y medidas reales de cada figura** (salen del slicer). Los cargados son inventados. Siguen abiertos el margen, el tope de distancia a un punto de retiro y quién paga si un paquete vuelve | antes de prender el checkout |
@@ -126,7 +126,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 - **En el carrito se pone el código postal y dice cuánto sale a domicilio** y el total con envío.
   Todavía no se puede comprar.
 - **`/tienda` publicada leyendo Firestore** ([ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)).
-- **Escrito y sin publicar:** la cotización de un cliente dispara la actualización de precios, en Cloud
+- **Escrito y sin publicar:** cada cotización le pregunta a Andreani en el momento (unos 10 s), por Cloud
   Build (Andreani bloquea la red de las functions), y se elige envío a casa o en qué sucursal retirar.
 - Peso y medidas de los productos de prueba: inventados, iguales para todos.
 - Costo en cuota de Firebase: 4 lecturas por cotización de un producto.
@@ -134,7 +134,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 **Cómo se verificó y qué no:** cotizado en `zuko3d.com.ar`: el 1003 da el precio del sitio de Andreani
 para esa caja, y un código sin averiguar no inventa precio. Se publicó a mano desde `a944b9c`,
 autorizado por Agus, y el CI dio verde después. El retiro se miró en `next dev`, en 375 px, con una
-respuesta simulada: **sus tests y el disparo no corrieron todavía**. Sin probar en un teléfono.
+respuesta simulada; el trabajo en vivo se corrió de verdad, a mano, con tres códigos. **Falta verlo desde
+la function publicada.** Sin probar en un teléfono.
 
 **Qué sigue:** el CI de la rama, publicarla, y ver terminada la corrida de los códigos postales.
 

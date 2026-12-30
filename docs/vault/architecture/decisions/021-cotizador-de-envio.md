@@ -564,29 +564,34 @@ Firestore, lo mismo que antes. RAM de la máquina de Agus: cero.
 
 **No se verificó:** `crearPedido` con envío, desde la tienda.
 
-## Tercera enmienda (2026-12-30): la dispara el cliente, y se elige dónde retirar
+## Tercera enmienda (2026-12-30): se cotiza en vivo, y se elige dónde retirar
 
-**Aprobado por Agus** ("armá las dos"): primero la actualización, después el retiro.
+**Aprobado por Agus** ("armá las dos"). Reemplaza "una compra nunca le pregunta nada a Andreani" sólo para
+mostrar: cobrar sigue saliendo de la tabla.
 
-### La cotización dispara la actualización
+### Cada cotización le pregunta a Andreani
 
 ```
-cotiza ──▶ precio de la tabla, al instante
-      └──▶ ¿la tabla tiene más de 24 h, y nadie la lanzó hoy? ──▶ Cloud Build ──▶ tabla nueva
+cotiza ──▶ Cloud Build: ¿existe el código? + un precio por destino ──▶ lo ve, en unos 10 s
+      ├──▶ si no contesta en 25 s, o nos bloquea: el precio de la tabla
+      └──▶ ¿la tabla tiene más de 24 h, y nadie la lanzó hoy? ──▶ se actualiza por detrás
 ```
 
-- **Quien cotiza no espera.** El que viene después ya ve lo nuevo. Sin visitas no corre nada.
-- **Una por día como mucho**, aunque coticen muchos a la vez: la frena `envios/disparo`.
-- Corre el mismo paquete con que se desplegó `cotizarEnvio` (`funciones/comun/disparo.ts`): no hay otra
-  copia del código ni depende de GitHub.
-- **Descartado: preguntarle a Andreani en el momento.** Cloud Build prende una máquina por pedido (15 s
-  la prueba más chica), y desde las functions está bloqueado.
-- ⚠️ **El primero que cotiza después de un aumento ve el precio viejo.** Antes del checkout, `crearPedido`
-  tiene que exigir una tabla del día.
+- **A Agus no le molestan 15 segundos** ("es lo que vi que suele demorar"), y eso cambió el diseño: la
+  primera versión mostraba la tabla. Medido: 7,5 s, y 10 s con tres a la vez, con una imagen que las
+  máquinas ya tienen (`funciones/comun/en-vivo.ts`). El carrito avisa que está preguntando.
+- **Vale para cualquier código postal**, también los que la tabla no averiguó.
+- **La tabla queda para cobrar y de respaldo.** Por eso se sigue actualizando, una vez por día como mucho
+  (`envios/disparo`), con el mismo paquete con que se desplegó `cotizarEnvio` (`funciones/comun/disparo.ts`).
+- **Si nos bloquean, por un día no se pregunta**, ni en vivo ni para la tabla. Una caída no cuenta como bloqueo.
+- ⚠️ **Lo que se cobra puede no ser lo que se vio** si Andreani aumentó ese día. Antes del checkout,
+  `crearPedido` tiene que cobrar lo mostrado, o avisar.
+- **Costo:** cada cotización gasta unos 10 s de los 2.500 minutos gratis por mes: unas 15.000. Después,
+  USD 0,001 cada una. App Check es lo que frena a un programa que cotice sin parar.
 
 ### Dónde se retira
 
-Cambia la sección 4: **sin Georef ni consultas en vivo.** Una sola consulta a la lista pública de Andreani
+Cambia la sección 4: **sin Georef, y la lista de sucursales no se pide en vivo.** Una sola consulta a la lista pública de Andreani
 trae todas las sucursales, con los códigos que atiende cada una. Se baja con cada actualización.
 
 - Un código se ubica por la sucursal que lo atiende, y se ofrecen **las 4 más cercanas a menos de 25 km**
@@ -597,4 +602,4 @@ trae todas las sucursales, con los códigos que atiende cada una. Se baja con ca
 - **Sólo sucursales propias.** Los HOP quedan afuera hasta saber si cobran lo mismo.
 - Lo elegido en el carrito todavía no viaja: lo va a usar el checkout.
 
-**Costo:** cotizar pasa de 4 lecturas a unas 9. La lista es 1 escritura por actualización, y ocupa 1 documento.
+**Costo en Firestore:** cotizar pasa de 4 lecturas a unas 10. La lista es 1 escritura por actualización, y ocupa 1 documento.
