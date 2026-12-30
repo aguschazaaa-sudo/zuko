@@ -126,8 +126,8 @@ de esto se ve en la tienda.
 - **Está apagado** hasta que se cargue `config/envios`. A sucursal todavía no.
 - Costo en cuota de Firebase: en el ADR.
 
-**Cómo se verificó y qué no:** 12 de 12 precios reales explicados al centavo. **No se compiló ni
-corrió ningún test**: eso es el CI.
+**Cómo se verificó y qué no:** compila y pasan los tests en una máquina de la nube, y el módulo dio
+los mismos precios que el sitio de Andreani. **Falta el CI de GitHub**, que estaba trabado en cola.
 
 **Qué sigue:** ver el CI, y los dos pendientes de arriba.
 

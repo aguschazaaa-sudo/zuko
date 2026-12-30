@@ -489,5 +489,11 @@ Contra el sitio real, con un script aparte y origen CABA (un ejemplo, no el orig
 - **Rareza:** el 1001 (CABA) paga la tarifa B, y el 1003, la A. Es lo que cotiza Andreani, y es lo
   que se va a cobrar.
 
-**No se verificó:** el código no se compiló ni corrió ningún test (eso es el CI), y no se probó desde
-una function de verdad, ni el barrido entero.
+**En una máquina de la nube** (2026-12-30; el CI de GitHub estaba trabado en cola y Agus habilitó
+probar ahí): compila, y con el emulador de Firestore pasan 390 tests, con 0 fallos y 1 salteado (el control
+negativo de las reglas, que corrido aparte falla como tiene que fallar). Con dos errores metidos a
+propósito en una copia, 5 tests fallan. Y el módulo de verdad, contra Andreani y con la base del
+emulador, dio el mismo precio que su sitio en 8 de 8 códigos.
+
+**No se verificó:** la corrida del CI en GitHub (Node 24; acá fue Node 22), el módulo desde una function
+desplegada, ni el barrido entero.
