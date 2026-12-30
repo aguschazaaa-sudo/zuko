@@ -1,6 +1,7 @@
 import Foto from './Foto';
 import Volteable from './Volteable';
-import { fondo, formatearPrecio, type Producto } from '@/lib/catalogo-simulado';
+import { fondo, formatearPrecio } from '@/lib/catalogo/decir';
+import type { Producto } from '@/lib/catalogo/tipos';
 import styles from './TicketDrop.module.css';
 
 // Ticket de drop (receta de zuco-paginas): lo que todavía no salió, con su fecha. Se
@@ -39,7 +40,7 @@ export default function TicketDrop({ producto: p }: { producto: Producto }) {
       <span className={styles.troquel} aria-hidden />
       <div className={styles.talon}>
         <p className={styles.detalle}>
-          Mide {p.medida}. Es de {p.material}.
+          Mide {p.medida}.{p.material && ` Es de ${p.material}.`}
         </p>
         <p className={styles.precio}>{formatearPrecio(p.precio)}</p>
       </div>

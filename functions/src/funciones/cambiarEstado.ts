@@ -15,10 +15,8 @@
 // ya pide una sesión de admin (`admins/{uid}`) en cada llamada, que es la defensa que
 // importa acá. Cuando la gestión tenga App Check se suma `enforceAppCheck: true`.
 
-import {getApps, initializeApp} from "firebase-admin/app";
-import {FieldValue, getFirestore, Timestamp, type DocumentData, type Firestore} from "firebase-admin/firestore";
+import {FieldValue, Timestamp, type DocumentData, type Firestore} from "firebase-admin/firestore";
 import {HttpsError, onCall} from "firebase-functions/https";
-import {logger} from "firebase-functions/logger";
 import {
   cambioDeEstado,
   pedido as esquemaPedido,
@@ -30,13 +28,13 @@ import {
 import {
   ErrorDeDominio,
   calcularRelojes,
-  esErrorDeDominio,
   motivosDeRevisionAlPagar,
   resolverEfectoDeReserva,
   resolverTransicion,
   textoDeRevision,
   type MotivoRevision,
 } from "../dominio/index.js";
+import {firestoreDeProduccion} from "./comun/base.js";
 import {aErrorDeLlamada, contextoDe, exigirAdmin, REGION, type Contexto} from "./comun/llamada.js";
 import {escribirReserva, leerReserva, notaDeSalteadas, relojesAEscribir} from "./comun/reserva.js";
 
@@ -254,22 +252,10 @@ export async function cambiarEstadoNucleo(
   });
 }
 
-/** La base de la function real. Los tests pasan su propio `db` al núcleo y no pasan por acá. */
-function dbPerezosa(): Firestore {
-  if (getApps().length === 0) {
-    initializeApp();
-  }
-  return getFirestore();
-}
-
 export const cambiarEstado = onCall({region: REGION}, async (req) => {
   try {
-    return await cambiarEstadoNucleo(dbPerezosa(), contextoDe(req), req.data, {ahoraMs: Date.now()});
+    return await cambiarEstadoNucleo(firestoreDeProduccion(),contextoDe(req), req.data, {ahoraMs: Date.now()});
   } catch (error) {
-    if (!(error instanceof HttpsError) && !esErrorDeDominio(error)) {
-      // Sólo el tipo: el mensaje de un error de datos podría traer un valor del pedido.
-      logger.error("cambiarEstado: error no controlado", {tipo: error instanceof Error ? error.name : typeof error});
-    }
     throw aErrorDeLlamada(error);
   }
 });

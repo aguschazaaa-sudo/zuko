@@ -64,7 +64,9 @@
         "lib/**/*.test.js.map",
         "lib/test/**",
         "lib/dominio/ayudas-de-prueba.js",
-        "lib/dominio/ayudas-de-prueba.js.map"
+        "lib/dominio/ayudas-de-prueba.js.map",
+        "lib/semilla/**",
+        "semilla-ts.mjs"
       ],
       "predeploy": [
         "npm --prefix \"$RESOURCE_DIR\" run build"

@@ -1,0 +1,79 @@
+/* La cotización de envío, en el pie del panel (ADR 021). Sin recurso del castor. */
+
+.envio { display: grid; gap: 8px; }
+
+.rotulo { font-weight: 700; line-height: 1.3; }
+
+.fila { display: flex; gap: 8px; }
+
+/* 16 px de letra: con menos, el iPhone agranda la página al tocar el campo. */
+.campo {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--marron-claro);
+  border-radius: 999px;
+  background: var(--crema);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.campo::placeholder { color: var(--tinta); opacity: 0.75; }
+.campo[aria-invalid='true'] { border-color: var(--naranja-sombra); }
+
+.boton {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.35s var(--rebote);
+}
+
+.boton[aria-disabled='true'] { cursor: progress; }
+
+.campo:focus-visible,
+.boton:focus-visible,
+.aviso a:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+/* Hover/foco: salta (entrada) y sigue latiendo (loop). */
+.boton:focus-visible { animation: anima 0.9s ease-in-out infinite; }
+.boton:active { transform: scale(0.95); }
+
+@media (hover: hover) {
+  .boton:hover { animation: anima 0.9s ease-in-out infinite; }
+}
+
+.respuesta { line-height: 1.35; }
+.respuesta:empty { display: none; }
+.respuesta p { margin: 0; font-size: 0.95rem; }
+
+.precios { display: grid; gap: 4px; margin: 0; }
+.precios > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.precios dt { font-size: 0.95rem; }
+.precios dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total dt { font-weight: 700; }
+.total dd { font-size: 1.2rem; }
+
+.aviso { margin: 0; font-size: 0.75rem; line-height: 1.35; }
+.aviso a { color: inherit; }
+
+@keyframes anima {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton { transition: none; }
+  .boton:hover, .boton:focus-visible { animation: none; }
+}
