@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { decirPiezas } from '@/lib/carrito/decir';
+import type { Cotizar } from '@/lib/envio/cuentas';
 import { useCarrito } from '../contexto';
 import Vuelo from '../Vuelo';
 import BotonFlotante from './BotonFlotante';
@@ -11,13 +12,18 @@ import styles from './Panel.module.css';
 
 // "El panel": el carrito de siempre, al costado, pero vivo. Se abre sólo cuando la persona
 // toca a Zúko. En la compu no tapa ni bloquea la tienda: lo que agregás cae en la lista.
-// Lo monta app/tienda/page.tsx.
+// Lo monta app/tienda/PanelConEnvio.tsx, que le da con qué cotizar el envío.
 
 /** Hasta acá ocupa toda la pantalla (el mismo corte que en Panel.module.css). */
 const pantallaEntera = '(max-width: 600px)';
 
-export default function Panel() {
-  const { unidades, subtotal } = useCarrito();
+export default function Panel({ cotizar }: { cotizar: Cotizar }) {
+  const { lineas, unidades, subtotal } = useCarrito();
+  // Lo agotado sigue en la lista, con cero: no viaja.
+  const aCotizar = useMemo(
+    () => lineas.filter((l) => l.cantidad > 0).map(({ productoId, varianteId, cantidad }) => ({ productoId, varianteId, cantidad })),
+    [lineas],
+  );
   const [abierto, setAbierto] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -105,7 +111,7 @@ export default function Panel() {
             </button>
           </header>
           <Lista abierto={abierto} alCerrar={cerrar} />
-          {unidades > 0 && <Pie subtotal={subtotal} />}
+          {unidades > 0 && <Pie subtotal={subtotal} lineas={aCotizar} cotizar={cotizar} />}
         </section>
       </div>
       {/* Al final: mide el destino después de que la lista hizo lugar. */}

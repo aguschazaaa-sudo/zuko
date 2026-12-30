@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import CarritoProvider from '@/components/carrito/CarritoProvider';
-import Panel from '@/components/carrito/panel/Panel';
 import AnclasSuaves from '@/components/tienda/AnclasSuaves';
 import Llegada from '@/components/tienda/Llegada';
 import Tienda from '@/components/tienda/Tienda';
 import { puertaTienda } from '@/components/compartido/textos';
 import { leerCatalogo } from '@/lib/server/catalogo';
+import PanelConEnvio from './PanelConEnvio';
 import styles from './page.module.css';
 
 // /tienda: estantes por colección (ADR 016 y su enmienda), con el catálogo de Firestore
@@ -21,7 +21,8 @@ import styles from './page.module.css';
 // - De series (teal oscuro): hasta que haya preventa con fecha, cards como las demás.
 // - El último estante (teal, A pedido): vacío; Zúko sentado espera, y el pie de página.
 // - El carrito (ADR 017): un panel al costado, que abre Zúko desde el botón flotante. Guarda
-//   lo elegido en el navegador; todavía no hay pago, y el panel lo dice.
+//   lo elegido en el navegador y cotiza el envío a domicilio (ADR 021); todavía no hay pago,
+//   y el panel lo dice.
 export const metadata: Metadata = {
   title: 'Tienda · Zuco',
   description: puertaTienda.linea,
@@ -45,7 +46,7 @@ async function TiendaConCatalogo() {
         <Llegada catalogo={catalogo} />
         <Tienda catalogo={catalogo} />
       </AnclasSuaves>
-      <Panel />
+      <PanelConEnvio />
     </CarritoProvider>
   );
 }

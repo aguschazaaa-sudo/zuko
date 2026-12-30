@@ -69,7 +69,11 @@ export type Caja = {
 
 /** Algo que se puede agregar al carrito: una pieza suelta o una caja cerrada. */
 export type Vendible = {
+  /** El slug: lo que guarda el carrito. */
   id: string;
+  /** Los ids de Firestore: con ellos se le pregunta al backend (el envío, el pedido). */
+  productoId: string;
+  varianteId: string;
   nombre: string;
   /** Pesos, sin centavos. */
   precio: number;

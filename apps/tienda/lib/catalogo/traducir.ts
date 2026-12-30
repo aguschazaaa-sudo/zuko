@@ -119,6 +119,8 @@ export function traducir(docs: readonly DocumentoCrudo[], resolverFoto: Resolver
       };
       vendibles.push({
         id: p.slug,
+        productoId: doc.id,
+        varianteId: variante.id,
         nombre: `Caja ${p.nombre}`,
         precio,
         foto: portada.foto,
@@ -146,6 +148,8 @@ export function traducir(docs: readonly DocumentoCrudo[], resolverFoto: Resolver
     productos.push(pieza);
     vendibles.push({
       id: p.slug,
+      productoId: doc.id,
+      varianteId: variante.id,
       nombre: p.nombre,
       precio,
       foto: portada.foto,

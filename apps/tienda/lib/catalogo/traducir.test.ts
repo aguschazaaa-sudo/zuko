@@ -64,6 +64,17 @@ test('una figura llega con precio en pesos, su stock y su presentación', () => 
   assert.deepEqual(catalogo.vendibles[0].existencia, { tipo: 'se-repone', impresas: 3 });
 });
 
+test('lo que se vende lleva los ids de Firestore, con los que se cotiza el envío', () => {
+  const { vendibles } = traducir([doc('a1', figura()), doc('k', caja)], resolver).catalogo;
+  assert.deepEqual(
+    vendibles.map(({ id, productoId, varianteId }) => ({ id, productoId, varianteId })),
+    [
+      { id: 'dragon', productoId: 'a1', varianteId: 'unica' },
+      { id: 'caja-zuko-serie-1', productoId: 'k', varianteId: 'unica' },
+    ],
+  );
+});
+
 test('un producto apagado no aparece, y no es un problema (control: prendido sí)', () => {
   const apagado = traducir([doc('a1', figura({ activo: false }))], resolver);
   assert.equal(apagado.catalogo.productos.length, 0);
