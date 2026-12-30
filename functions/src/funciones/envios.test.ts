@@ -43,11 +43,13 @@ class AndreaniFalso implements Andreani {
   /** Los destinos a los que se les pidió precio, en orden. */
   consultas: string[] = [];
   aumento = 1;
+  /** Destinos cercanos al origen: pagan una tarifa más barata que todas las otras. */
+  cercanos: string[] = [];
   /** Si devuelve algo, esa es la respuesta al pedido de precio número n (desde 1). */
   interrumpir: (n: number) => SinRespuesta | undefined = () => undefined;
 
   domicilio(cp: string, kg: number): number {
-    const base = cp.startsWith("1") ? 1_300_000 : 1_700_000;
+    const base = this.cercanos.includes(cp) ? 900_000 : cp.startsWith("1") ? 1_300_000 : 1_700_000;
     return Math.round((base + ESCALONES_KG.indexOf(kg as 1) * 100_000) * this.aumento);
   }
 
@@ -231,6 +233,18 @@ describe("actualizarAndreani", () => {
     const barrido = await leer("envios/barrido");
     assert.equal(barrido?.siguiente, 1400);
     assert.deepEqual(barrido?.sinExplicar, [RARO]);
+  });
+
+  it("la tarifa de los cercanos entra en la tabla aunque ninguna ciudad de control la pague", async () => {
+    // 2400 no está en CONTROLES: si no se midiera el origen, 1003 quedaría sin explicar.
+    await sembrarEnvios({cpOrigen: "2400"});
+    const andreani = new AndreaniFalso();
+    andreani.cercanos = ["2400", "1003"];
+    assert.equal((await correr(andreani)).estado, "bien");
+    assert.equal(Object.keys((await leer("envios/andreani"))?.tarifas).length, 3);
+    assert.equal((await leer("envios/andreani/cps/1003"))?.zonaDomicilio, "A");
+    assert.equal((await leer("envios/andreani/cps/1000"))?.zonaDomicilio, "B");
+    assert.deepEqual((await leer("envios/barrido"))?.sinExplicar, [RARO]);
   });
 
   it("cambiar el origen empieza las zonas de nuevo", async () => {

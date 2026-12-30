@@ -117,7 +117,10 @@ async function medirTabla(
   {andreani, ahoraMs}: OpcionesActualizar,
 ): Promise<TablaAndreani> {
   const medidos: Record<string, PrecioMedido> = {};
-  for (const cp of CONTROLES) {
+  // El propio origen también: la tarifa más barata es la de los destinos cercanos, y las
+  // ciudades de la lista pueden no pagarla. Sin él, los vecinos quedarían sin explicar.
+  const ciudades = [...new Set<string>([...CONTROLES, config.cpOrigen])];
+  for (const cp of ciudades) {
     const precio = await medir(andreani, config.cpOrigen, cp, KG_PARA_RECONOCER);
     if (precio === null) throw new Corte(`la ciudad de control ${cp} no tiene precio`);
     medidos[cp] = precio;
@@ -135,7 +138,7 @@ async function medirTabla(
   }
 
   const controles: Record<string, string> = {};
-  for (const cp of CONTROLES) {
+  for (const cp of ciudades) {
     const zona = reconocerZona(medidos[cp], tarifas);
     if (zona === undefined) throw new Corte(`la tabla no explica el precio del control ${cp}`);
     controles[cp] = `${zona.zonaSucursal ?? "-"}/${zona.zonaDomicilio}${zona.alejado ? "+" : ""}`;

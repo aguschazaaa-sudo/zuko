@@ -435,6 +435,8 @@ cuando haya credenciales; sería otra clase con la misma interfaz.
   el buscador, `/locations`. El barrido pregunta ahí primero.
 - **Lo que no entra en una caja no pasa solo a "a convenir"**: se rechaza y se lo ofrece. Si pasara
   solo, quedaría un pedido a domicilio con envío en cero.
+- **El origen es también una ciudad de control.** Hay una tarifa más barata para los destinos cercanos,
+  y con un origen fuera de la lista ninguna ciudad la mostraba: esos destinos quedaban sin precio.
 - **Un salto de más del 30 % frena la tabla.** Para aceptarlo se sube `saltoMaximoPorcentaje` en
   `config/envios`, y después se vuelve a bajar.
 - **`config/envios` lo puede leer un admin**, como el resto de `config/`. La sección 2 decía que nadie.
@@ -462,7 +464,7 @@ documento cargado, el primer día se averiguan los códigos postales; los que fa
 
 ```
 actualizarAndreani, corrida quieta:   3 lecturas (72 por día)
-precios, una vez por día:             58 consultas a Andreani y 1 escritura
+precios, una vez por día:             unas 60 consultas a Andreani y 1 escritura
 averiguar las zonas:                  8.432 códigos, de a 400 por hora: 1 escritura o borrado cada uno,
                                       hasta 9.600 por día (el 48 % de la cuota sin cargo) y se termina;
                                       se repite cada 90 días
