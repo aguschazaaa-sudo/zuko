@@ -8,6 +8,7 @@
 import type {Firestore} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/https";
 import type {CallableRequest} from "firebase-functions/https";
+import {logger} from "firebase-functions/logger";
 import {esErrorDeDominio} from "../../dominio/index.js";
 import type {CodigoErrorDominio} from "../../dominio/errores.js";
 
@@ -78,12 +79,18 @@ const CODIGO_DE_LLAMADA: Record<CodigoErrorDominio, "invalid-argument" | "failed
 /**
  * Traduce un error a uno que el cliente puede ver. El código del dominio viaja
  * en `details.codigo` para que la UI y los tests pregunten por él, no por el texto.
- * Un error que no es de dominio ni HttpsError se oculta como `internal`.
+ * Un error que no es de dominio ni HttpsError se oculta como `internal`, y queda en el
+ * log: sólo el tipo, porque el mensaje podría traer un dato de quien compra.
  */
 export function aErrorDeLlamada(error: unknown): HttpsError {
   if (error instanceof HttpsError) return error;
   if (esErrorDeDominio(error)) {
     return new HttpsError(CODIGO_DE_LLAMADA[error.codigo], error.message, {codigo: error.codigo});
   }
+  const {code} = (error ?? {}) as {code?: unknown};
+  logger.error("Error no controlado en una llamada", {
+    tipo: error instanceof Error ? error.name : typeof error,
+    ...(typeof code === "string" || typeof code === "number" ? {codigo: code} : {}),
+  });
   return new HttpsError("internal", "Algo salió mal.");
 }

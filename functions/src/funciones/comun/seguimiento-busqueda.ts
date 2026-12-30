@@ -5,24 +5,13 @@
 // igualdad sobre un solo campo: Firestore la resuelve con el índice automático,
 // sin índice compuesto.
 
-import {getApps, initializeApp} from "firebase-admin/app";
-import {
-  getFirestore,
-  type DocumentReference,
-  type Firestore,
-  type Query,
-} from "firebase-admin/firestore";
+import type {DocumentReference, Firestore, Query} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/https";
 import {logger} from "firebase-functions/logger";
 import {hashDeToken} from "./token.js";
 
 /** La base de la function real. Los tests pasan su propio `db` al núcleo y no pasan por acá. */
-export function dbPerezosa(): Firestore {
-  if (getApps().length === 0) {
-    initializeApp();
-  }
-  return getFirestore();
-}
+export {firestoreDeProduccion as dbPerezosa} from "./base.js";
 
 /** La consulta que encuentra el pedido de un token. Dos resultados como máximo: alcanza para detectar un duplicado. */
 function consultaPorToken(db: Firestore, token: string): Query {

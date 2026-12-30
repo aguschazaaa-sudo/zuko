@@ -21,12 +21,12 @@
 // vence nunca. Por eso un fallo se loguea con el marcador fijo `MARCADOR_DE_FALLO`,
 // que es lo que mira la alerta (tarea 6.4).
 
-import {getApps, initializeApp} from "firebase-admin/app";
-import {getFirestore, Timestamp, type Firestore, type Query} from "firebase-admin/firestore";
+import {Timestamp, type Firestore, type Query} from "firebase-admin/firestore";
 import {logger} from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/scheduler";
 import {pedido as esquemaPedido} from "../contratos/index.js";
 import {debeSoltarReserva, debeVencerPedido, resolverEfectoDeReserva, resolverTransicion} from "../dominio/index.js";
+import {firestoreDeProduccion} from "./comun/base.js";
 import {REGION} from "./comun/llamada.js";
 import {escribirReserva, leerReserva, notaDeSalteadas, relojesAEscribir} from "./comun/reserva.js";
 
@@ -228,14 +228,6 @@ export async function vencerPedidosNucleo(db: Firestore, opciones: OpcionesDeVen
   return resumen;
 }
 
-/** La base de la function real. Los tests pasan su propio `db` al núcleo y no pasan por acá. */
-function dbPerezosa(): Firestore {
-  if (getApps().length === 0) {
-    initializeApp();
-  }
-  return getFirestore();
-}
-
 export const vencerPedidos = onSchedule(
   {
     // Cada 30 minutos (Agus, 2026-12-16): con transferencia (72 h) la diferencia no se nota,
@@ -247,7 +239,7 @@ export const vencerPedidos = onSchedule(
     timeoutSeconds: 300,
   },
   async () => {
-    const resumen = await vencerPedidosNucleo(dbPerezosa(), {ahoraMs: Date.now()});
+    const resumen = await vencerPedidosNucleo(firestoreDeProduccion(),{ahoraMs: Date.now()});
     logger.info("vencerPedidos: corrida", resumen);
     if (resumen.errores > 0) {
       // Que la corrida figure como fallida, además del log de cada error.

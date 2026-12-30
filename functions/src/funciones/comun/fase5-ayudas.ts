@@ -2,21 +2,7 @@
 // guardarProducto, ajustarStock). Viven acá, y no en `llamada.ts`, para no tocar
 // lo de otra fase.
 
-import {getApps, initializeApp} from "firebase-admin/app";
-import {getFirestore} from "firebase-admin/firestore";
-import type {Firestore} from "firebase-admin/firestore";
-
-/**
- * El Firestore real, para las envolturas `onCall`. El `initializeApp()` es
- * perezoso: sólo corre si nadie lo hizo antes (otra function del mismo proceso,
- * o un test que arma su propia app).
- */
-export function firestoreDeProduccion(): Firestore {
-  if (getApps().length === 0) {
-    initializeApp();
-  }
-  return getFirestore();
-}
+export {firestoreDeProduccion} from "./base.js";
 
 function esObjetoPlano(valor: unknown): valor is Record<string, unknown> {
   if (typeof valor !== "object" || valor === null) return false;
