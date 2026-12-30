@@ -552,7 +552,8 @@ sola en el próximo deploy del backend, que va con `--force`.
 | Una tarea diaria, en la nube o en la máquina de Agus | Agus la quiere a pedido |
 | Sumar un porcentaje por inflación y avisar si la tabla envejece | Agus: es para empezar, y espera tener antes un medio en blanco |
 
-⚠️ **Si nadie corre el comando, los precios quedan viejos y nada avisa.** Es el costo aceptado.
+**Reemplazado el mismo día por la tercera enmienda:** "a pedido" era del cliente, no de Agus. El comando
+queda para forzarla a mano.
 
 **Si Andreani bloquea también esta red, no se busca otra:** se pide su API.
 
@@ -561,4 +562,39 @@ USD 0,006 el minuto; leído el 2026-12-30), y los comparte con lo que compile la
 precios gasta un par; averiguar todos los códigos, unas horas, una vez cada tres meses. En
 Firestore, lo mismo que antes. RAM de la máquina de Agus: cero.
 
-**No se verificó:** los tests nuevos y el CI, ni `crearPedido` con envío.
+**No se verificó:** `crearPedido` con envío, desde la tienda.
+
+## Tercera enmienda (2026-12-30): la dispara el cliente, y se elige dónde retirar
+
+**Aprobado por Agus** ("armá las dos"): primero la actualización, después el retiro.
+
+### La cotización dispara la actualización
+
+```
+cotiza ──▶ precio de la tabla, al instante
+      └──▶ ¿la tabla tiene más de 24 h, y nadie la lanzó hoy? ──▶ Cloud Build ──▶ tabla nueva
+```
+
+- **Quien cotiza no espera.** El que viene después ya ve lo nuevo. Sin visitas no corre nada.
+- **Una por día como mucho**, aunque coticen muchos a la vez: la frena `envios/disparo`.
+- Corre el mismo paquete con que se desplegó `cotizarEnvio` (`funciones/comun/disparo.ts`): no hay otra
+  copia del código ni depende de GitHub.
+- **Descartado: preguntarle a Andreani en el momento.** Cloud Build prende una máquina por pedido (15 s
+  la prueba más chica), y desde las functions está bloqueado.
+- ⚠️ **El primero que cotiza después de un aumento ve el precio viejo.** Antes del checkout, `crearPedido`
+  tiene que exigir una tabla del día.
+
+### Dónde se retira
+
+Cambia la sección 4: **sin Georef ni consultas en vivo.** Una sola consulta a la lista pública de Andreani
+trae todas las sucursales, con los códigos que atiende cada una. Se baja con cada actualización.
+
+- Un código se ubica por la sucursal que lo atiende, y se ofrecen **las 4 más cercanas a menos de 25 km**
+  (propuestas; las define Agus). Sin ninguna, sólo a domicilio.
+- **Cada sucursal tiene su precio**, el de su propio código postal: dos sucursales que se le ofrecen a la
+  misma persona pueden costar distinto (medido en el sitio de Andreani).
+- **El pedido guarda la sucursal de la lista.** Del navegador se usa sólo el id; una inventada se rechaza.
+- **Sólo sucursales propias.** Los HOP quedan afuera hasta saber si cobran lo mismo.
+- Lo elegido en el carrito todavía no viaja: lo va a usar el checkout.
+
+**Costo:** cotizar pasa de 4 lecturas a unas 9. La lista es 1 escritura por actualización, y ocupa 1 documento.

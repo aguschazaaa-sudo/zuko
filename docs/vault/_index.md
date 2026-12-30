@@ -85,10 +85,11 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
 | 2026-12-11 | **Elegir entre las tres propuestas del taller experimental** (la caja de práctica, el calibre, la mezcladora: [ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda). La elegida se muda a `/tienda`; el resto se borra con `app/exploracion/taller-experimental` y `components/experimentos/` | Agus las prueba en `next dev` |
 | 2026-12-12 | **El carrito no vende** ([ADR 017](architecture/decisions/017-carrito.md), tareas 4 y 5): falta el stock real y el paso de datos, envío y pago. Hasta entonces el panel dice "Todavía no se puede comprar" (`components/carrito/panel/Pie.tsx`, `TODO(ruta)`) | hay catálogo real en Firestore y arranca la tarea del checkout |
-| 2026-12-30 | ⚠️ **Los precios de Andreani se actualizan a mano**: `bash scripts/envios/actualizar_andreani.sh` ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), segunda enmienda). Nada avisa si la tabla queda vieja (elegido por Agus) | cada aumento de Andreani; se reemplaza cuando haya un medio en blanco (su API) |
+| 2026-12-30 | **`crearPedido` tiene que exigir una tabla del día** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), tercera enmienda): el primero que cotiza después de un aumento ve el precio viejo | antes de prender el checkout |
+| 2026-12-30 | **Confirmar con Agus** cuántas sucursales se ofrecen (4) y hasta qué distancia (25 km), y si un HOP cobra lo mismo que una sucursal (hoy no se ofrecen) | Agus lo mira en el carrito |
 | 2026-12-30 | **Borrar la function `actualizarAndreani`**, bloqueada por Andreani: su reloj está en pausa y el código ya no la exporta | el próximo deploy del backend por el CD la borra sola |
 | 2026-12-30 | **Peso y medidas reales de cada figura** (salen del slicer). Los cargados son inventados. Siguen abiertos el margen, el tope de distancia a un punto de retiro y quién paga si un paquete vuelve | antes de prender el checkout |
-| 2026-12-30 | **Lo que le falta al envío** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), "Qué falta"): a sucursal, avisar si el costo cambió desde que se mostró, la alerta de `actualizarAndreani: fallo`, leer los términos del sitio de Andreani, y sumar las dos functions nuevas a la lista que verifica `cd.yml` | antes de prender el checkout |
+| 2026-12-30 | **Lo que le falta al envío** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), "Qué falta"): avisar si el costo cambió desde que se mostró, la alerta de `actualizarAndreani: fallo` (ahora en el log de Cloud Build), y sumar `cotizarEnvio` a la lista que verifica `cd.yml` | antes de prender el checkout |
 | 2026-12-12 | **Preguntarle a Andreani** si acepta las figuras (su lista de prohibidos incluye "frágiles") y quién paga la vuelta de un paquete no retirado (ADR 021, "Abierto") | Agus les consulta, antes de prender el envío |
 | 2026-12-12 | **Credenciales de la API del Correo Argentino** (ADR 021, sección 9). Ya no frena el envío: se arranca por Andreani (Agus, 2026-12-30). Falta también medir las zonas dentro de la provincia de origen | Agus envía el [formulario de contacto](https://www.correoargentino.com.ar/MiCorreo/public/contact) pidiendo la **API MiCorreo** (no la Paq.ar) y le contestan |
 | 2026-12-14 | **El dominio `zuko3d.com.ar` está conectado a App Hosting (`tienda`) y responde con certificado válido (2026-12-14).** El DNS se administra en Cloudflare, con los registros que pide Firebase (`A`, `TXT`, `CNAME`) en **DNS only**: con el proxy prendido, Firebase no ve su propia IP, y Cloudflare lo trae prendido por defecto en cada registro `A` nuevo. **`www` entró el mismo día** (`A` y `TXT`): Firebase lo redirige (302) al dominio sin `www`, medido con `curl`; el panel todavía decía "Requiere configuración". **Anda de a ratos, y no es la tienda:** `c.dns.ar`, uno de los cinco servidores de `.com.ar`, tiene la zona vieja (serial `2026121412` contra `2026121417` de los otros cuatro, 20:37 UTC) y contesta que el dominio no existe | `nslookup -type=NS zuko3d.com.ar c.dns.ar` devuelve los servidores de Cloudflare, y `www` figura "Conectado" en Firebase |
@@ -121,20 +122,21 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 ### El carrito cotiza el envío en zuko3d.com.ar (2026-12-30)
 
-**Qué cambió** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), segunda enmienda del 2026-12-30).
+**Qué cambió** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), segunda y tercera enmiendas del 2026-12-30).
 - **En el carrito se pone el código postal y dice cuánto sale a domicilio** y el total con envío.
   Todavía no se puede comprar.
 - **`/tienda` publicada leyendo Firestore** ([ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)).
-- **Los precios se actualizan a pedido, en Cloud Build**: Andreani bloquea la red de las functions.
-  La primera corrida, del mismo día, averigua además los códigos que faltan (del 1400 en adelante).
+- **Escrito y sin publicar:** la cotización de un cliente dispara la actualización de precios, en Cloud
+  Build (Andreani bloquea la red de las functions), y se elige envío a casa o en qué sucursal retirar.
 - Peso y medidas de los productos de prueba: inventados, iguales para todos.
 - Costo en cuota de Firebase: 4 lecturas por cotización de un producto.
 
 **Cómo se verificó y qué no:** cotizado en `zuko3d.com.ar`: el 1003 da el precio del sitio de Andreani
 para esa caja, y un código sin averiguar no inventa precio. Se publicó a mano desde `a944b9c`,
-autorizado por Agus: **ni el CI ni los tests nuevos corrieron**. Sin probar en un teléfono.
+autorizado por Agus, y el CI dio verde después. El retiro se miró en `next dev`, en 375 px, con una
+respuesta simulada: **sus tests y el disparo no corrieron todavía**. Sin probar en un teléfono.
 
-**Qué sigue:** ver terminada la corrida de los códigos postales.
+**Qué sigue:** el CI de la rama, publicarla, y ver terminada la corrida de los códigos postales.
 
 ### `/tienda` lee el catálogo de Firestore, en `next dev` (2026-12-17)
 
