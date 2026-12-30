@@ -118,7 +118,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 ## Últimas entradas (máximo 5)
 
-### El envío por Andreani, escrito y sin desplegar (2026-12-30)
+### El envío por Andreani está publicado, y apagado (2026-12-30)
 
 **Qué hay** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), enmienda). Nada
 de esto se ve en la tienda.
@@ -128,8 +128,13 @@ de esto se ve en la tienda.
 - **Está apagado** hasta que se cargue `config/envios`. A sucursal todavía no.
 - Costo en cuota de Firebase: en el ADR.
 
-**Cómo se verificó y qué no:** compila y pasan los tests en una máquina de la nube, y el módulo dio
-los mismos precios que el sitio de Andreani. **Falta el CI de GitHub**, que estaba trabado en cola.
+- **Se desplegó a mano, desde la máquina de Agus y sin el CI** (trabado en cola), porque él lo
+  autorizó por esta vez: `c04e522`, sólo `crearPedido`, `cotizarEnvio` y `actualizarAndreani`.
+
+**Cómo se verificó y qué no:** las nueve functions `ACTIVE` en `us-east4`, con las otras seis sin
+tocar; la programada, prendida cada hora; y las dos que llama la tienda rechazan (401) a quien no
+trae App Check, mientras que una inventada da 404. Los tests pasaron sólo en la nube. **No se
+verificó** una cotización real en producción, ni el CI de GitHub.
 
 **Qué sigue:** ver el CI, y los dos pendientes de arriba.
 

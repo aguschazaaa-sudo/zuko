@@ -95,3 +95,10 @@ las siete functions, en `us-east4`. Sus cuatro líneas pasaron al
 [changelog](changelog/_log.md). **La tienda no se republicó en esa corrida**: el paso
 "Verificar el backend publicado" falló por un error del propio verificador (arreglado en
 `cd.yml`, línea de arriba) y cortó el job antes de "Desplegar".
+
+**2026-12-30, deploy a mano de tres functions desde `c04e522`** (sin CD: el CI estaba trabado,
+[ADR 021](architecture/decisions/021-cotizador-de-envio.md)): `crearPedido`, `cotizarEnvio` y
+`actualizarAndreani`. Antes se comprobó que producción estaba en `7cd1b5b`, lo último de `main`
+antes de ese merge: no viajó nada más, y no se movió ninguna línea. **La tienda no se republicó**:
+su `version.txt` sigue diciendo `7cd1b5b`, así que el próximo CD va a volver a publicar el
+backend, y es inofensivo.

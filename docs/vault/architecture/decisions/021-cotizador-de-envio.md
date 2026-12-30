@@ -4,7 +4,7 @@
 - **Estado:** **en marcha con Andreani** (Agus, 2026-12-30: "se hace el módulo vía scrap a
   Andreani"). Reemplaza el orden de la sección 9, que arrancaba por el Correo. Qué está escrito,
   qué cambió y qué falta: [enmienda del 2026-12-30](#enmienda-2026-12-30-se-hace-con-andreani).
-  Escrito y sin desplegar; la tienda todavía no lo llama.
+  Desplegado el 2026-12-30 y apagado (sin `config/envios`); la tienda todavía no lo llama.
 - **Carril:** D (el envío entra en el total que se cobra; [workflows](../../workflows.md)).
 - **Decide:** Agus, qué correos se ofrecen, el margen y las cajas. El diseño técnico lo
   propone Claude.
@@ -497,3 +497,11 @@ emulador, dio el mismo precio que su sitio en 8 de 8 códigos.
 
 **No se verificó:** la corrida del CI en GitHub (Node 24; acá fue Node 22), el módulo desde una function
 desplegada, ni el barrido entero.
+
+**Desplegado a mano el mismo día** desde `c04e522`, con la CLI 15.10 en la máquina de Agus, que
+autorizó saltear el CI y compilar ahí por esa vez. Sólo `crearPedido`, `cotizarEnvio` y
+`actualizarAndreani`: las reglas, los índices y la tienda no cambiaban. El primer intento falló al
+compilar, sin subir nada: a `functions/node_modules` le faltaban dos paquetes de los tests. La CLI
+prendió además la API `firebaseextensions.googleapis.com`, que el proyecto no tenía.
+Después: nueve functions `ACTIVE` en `us-east4`, las otras seis con su fecha de antes, y las dos
+llamables responden 401 sin App Check (una inventada, 404). Sigue sin verificarse una cotización real.
