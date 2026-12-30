@@ -102,3 +102,7 @@ las siete functions, en `us-east4`. Sus cuatro líneas pasaron al
 antes de ese merge: no viajó nada más, y no se movió ninguna línea. **La tienda no se republicó**:
 su `version.txt` sigue diciendo `7cd1b5b`, así que el próximo CD va a volver a publicar el
 backend, y es inofensivo.
+
+**2026-12-30, deploy a mano de las nueve functions desde `db6f981` y de la tienda desde `a944b9c`**
+(sin CD, [ADR 021](architecture/decisions/021-cotizador-de-envio.md)): canal de prueba y producción.
+Con la tienda viajó el PR 6 (`/tienda` lee Firestore), a sabiendas. `version.txt` dice `a944b9c`.

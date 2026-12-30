@@ -55,7 +55,6 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-15 | **Ver el CI del branch `backend-de-pedidos`** (nada del backend corrió todavía): los tests bajo el emulador en verde leyendo el log (con la resta contra la corrida anterior), el control negativo del job `functions` en rojo donde tiene que estar, el job `functions-aislado` y `sincronizar_contratos.sh --verificar`. Y que los hallazgos de la revisión de riesgo estén de verdad cerrados | Agus autoriza el push |
 | 2026-12-15 | ⚠️ **Antes del primer deploy del backend:** (a) **cargar `config/tienda` completa** (plazos por medio de pago, `arrepentimientoDias`, `preventa`, descuentos): sin ella `crearPedido` rechaza todo, a propósito; (b) **crear el primer `admins/{uid}` a mano**; (c) el **proyecto de Firebase de prueba aparte** (si no, un pedido de prueba baja stock real): Agus decidió el 2026-12-16 desplegar por ahora en `zuko-3d` solo y separarlo **antes del checkout**; (d) la ubicación de Firestore: **`us-east4`** (Agus, 2026-12-16). (a) y (b) no frenan el deploy: sin UI nadie llama a las functions | (a) y (b) antes del primer pedido; (c) antes del checkout |
 | 2026-12-17 | **Confirmar las tres de "Abierto" del [ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)**, ya implementadas con la propuesta: se refresca cada 4 minutos, una figura sin stock que no es limitada dice "Se imprime a pedido", y los drops son cards comunes hasta que haya preventa con fecha | Agus lo mira en el canal de prueba |
-| 2026-12-17 | **Publicar la tienda que lee Firestore** ([ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)): el CI del PR (compila la tienda y corre `traducir.test.ts`), el merge a `main` (lo hace Agus) y el canal de prueba. **Ahí se ve si la cuenta de App Hosting puede leer Firestore**: si `/tienda` falla, le falta un rol de lectura de Datastore | Agus mergea el PR |
 | 2026-12-15 | **Alerta de Cloud Monitoring sobre `vencerPedidos`** (tarea 6.4, parcial): hoy sólo escribe el log `vencerPedidos: fallo`. Filtro propuesto: `resource.type="cloud_run_revision" AND resource.labels.service_name="vencerpedidos" AND (jsonPayload.message="vencerPedidos: fallo" OR severity>=ERROR)`. **El nombre del servicio, `vencerpedidos`, se verificó el 2026-12-17** (`gcloud run services list`, después del primer deploy) | Agus aprueba crear la alerta |
 | 2026-12-15 | La gestión no puede leer `pedidos/{id}/transiciones` (cae en la regla cerrada): hace falta una regla de lectura para admins | arranca la gestión de pedidos |
 | 2026-12-15 | **Menores aceptados del backend** (enmienda del ADR 011, "Abierto"): un cupón de 100 % o mayor que el subtotal deja el total en 0; `devuelto → cancelado → pago_tardio` con cupón cobra un segundo uso (queda en `requiereRevision`); la lista pública de productos incluye los apagados | alguien compra con cupón, o se arma el catálogo real |
@@ -86,7 +85,8 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Lo aplica Agus** (una sesión no edita `.claude/`): escribir en `.claude/skills/zuco-excepciones.md` que la card de la secreta va mordida (la lista negra dice "card con mordida" y "mordida sólo en el botón de agregar") y que las cards se dan vuelta también en la compu ([ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda) | Agus edita las excepciones |
 | 2026-12-11 | **Elegir entre las tres propuestas del taller experimental** (la caja de práctica, el calibre, la mezcladora: [ADR 016](architecture/decisions/016-tienda-estantes.md), enmienda). La elegida se muda a `/tienda`; el resto se borra con `app/exploracion/taller-experimental` y `components/experimentos/` | Agus las prueba en `next dev` |
 | 2026-12-12 | **El carrito no vende** ([ADR 017](architecture/decisions/017-carrito.md), tareas 4 y 5): falta el stock real y el paso de datos, envío y pago. Hasta entonces el panel dice "Todavía no se puede comprar" (`components/carrito/panel/Pie.tsx`, `TODO(ruta)`) | hay catálogo real en Firestore y arranca la tarea del checkout |
-| 2026-12-30 | **Prender el envío por Andreani** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), enmienda del 2026-12-30): cargar `config/envios` con el código postal de origen, y el margen si va a haber. Cada figura necesita su peso y sus medidas (salen del slicer): sin eso, a domicilio se rechaza. Las cajas pueden esperar: hasta que se carguen, el paquete se estima. Siguen abiertos el tope de distancia a un punto de retiro y quién paga si un paquete vuelve | el código está desplegado y hay figuras con peso y medidas |
+| 2026-12-30 | ⚠️ **Los precios de Andreani no se actualizan solos.** Su cortafuegos bloquea la red de las functions ("Web Page Blocked"; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), segunda enmienda). La tabla es del 2026-12-30 y faltan los códigos del 1400 al 9431. Nada avisa que la tabla envejece: sólo un log, a los 15 días | Agus decide desde dónde se actualiza |
+| 2026-12-30 | **Peso y medidas reales de cada figura** (salen del slicer). Los cargados son inventados. Siguen abiertos el margen, el tope de distancia a un punto de retiro y quién paga si un paquete vuelve | antes de prender el checkout |
 | 2026-12-30 | **Lo que le falta al envío** ([ADR 021](architecture/decisions/021-cotizador-de-envio.md), "Qué falta"): a sucursal, avisar si el costo cambió desde que se mostró, la alerta de `actualizarAndreani: fallo`, leer los términos del sitio de Andreani, y sumar las dos functions nuevas a la lista que verifica `cd.yml` | antes de prender el checkout |
 | 2026-12-12 | **Preguntarle a Andreani** si acepta las figuras (su lista de prohibidos incluye "frágiles") y quién paga la vuelta de un paquete no retirado (ADR 021, "Abierto") | Agus les consulta, antes de prender el envío |
 | 2026-12-12 | **Credenciales de la API del Correo Argentino** (ADR 021, sección 9). Ya no frena el envío: se arranca por Andreani (Agus, 2026-12-30). Falta también medir las zonas dentro de la provincia de origen | Agus envía el [formulario de contacto](https://www.correoargentino.com.ar/MiCorreo/public/contact) pidiendo la **API MiCorreo** (no la Paq.ar) y le contestan |
@@ -118,25 +118,22 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 ## Últimas entradas (máximo 5)
 
-### El envío por Andreani está publicado, y apagado (2026-12-30)
+### El carrito cotiza el envío en zuko3d.com.ar (2026-12-30)
 
-**Qué hay** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), enmienda). Nada
-de esto se ve en la tienda.
-- **Una tarea programada lee el cotizador público de Andreani** y arma una tabla propia de precios
-  y códigos postales. Las compras usan la tabla: si Andreani se cae, se vende igual.
-- **`cotizarEnvio`** dice cuánto sale a domicilio, y `crearPedido` cobra con la misma cuenta.
-- **Está apagado** hasta que se cargue `config/envios`. A sucursal todavía no.
-- Costo en cuota de Firebase: en el ADR.
+**Qué cambió** (carril D; [ADR 021](architecture/decisions/021-cotizador-de-envio.md), segunda enmienda del 2026-12-30).
+- **En el carrito se pone el código postal y dice cuánto sale a domicilio** y el total con envío.
+  Todavía no se puede comprar.
+- **`/tienda` publicada leyendo Firestore** ([ADR 022](architecture/decisions/022-la-tienda-lee-el-catalogo.md)).
+- **Sólo cotiza del 1000 al 1399.** Los demás códigos no se averiguaron: Andreani bloquea la red de
+  las functions, y por eso **los precios tampoco se actualizan solos** (pendiente arriba).
+- Peso y medidas de los productos de prueba: inventados, iguales para todos.
+- Costo en cuota de Firebase: 4 lecturas por cotización de un producto.
 
-- **Se desplegó a mano, desde la máquina de Agus y sin el CI** (trabado en cola), porque él lo
-  autorizó por esta vez: `c04e522`, sólo `crearPedido`, `cotizarEnvio` y `actualizarAndreani`.
+**Cómo se verificó y qué no:** cotizado en `zuko3d.com.ar`: el 1003 da el precio del sitio de Andreani
+para esa caja, y un código sin averiguar no inventa precio. Se publicó a mano desde `a944b9c`,
+autorizado por Agus: **ni el CI ni los tests nuevos corrieron**. Sin probar en un teléfono.
 
-**Cómo se verificó y qué no:** las nueve functions `ACTIVE` en `us-east4`, con las otras seis sin
-tocar; la programada, prendida cada hora; y las dos que llama la tienda rechazan (401) a quien no
-trae App Check, mientras que una inventada da 404. Los tests pasaron sólo en la nube. **No se
-verificó** una cotización real en producción, ni el CI de GitHub.
-
-**Qué sigue:** ver el CI, y los dos pendientes de arriba.
+**Qué sigue:** decidir desde dónde se actualizan los precios.
 
 ### `/tienda` lee el catálogo de Firestore, en `next dev` (2026-12-17)
 

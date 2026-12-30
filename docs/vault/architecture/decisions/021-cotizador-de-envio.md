@@ -4,7 +4,8 @@
 - **Estado:** **en marcha con Andreani** (Agus, 2026-12-30: "se hace el módulo vía scrap a
   Andreani"). Reemplaza el orden de la sección 9, que arrancaba por el Correo. Qué está escrito,
   qué cambió y qué falta: [enmienda del 2026-12-30](#enmienda-2026-12-30-se-hace-con-andreani).
-  Desplegado el 2026-12-30 y apagado (sin `config/envios`); la tienda todavía no lo llama.
+  Prendido el 2026-12-30: el carrito cotiza a domicilio, y la actualización automática está
+  frenada ([segunda enmienda](#segunda-enmienda-2026-12-30-prendido-y-andreani-bloquea-a-las-functions)).
 - **Carril:** D (el envío entra en el total que se cobra; [workflows](../../workflows.md)).
 - **Decide:** Agus, qué correos se ofrecen, el margen y las cajas. El diseño técnico lo
   propone Claude.
@@ -505,3 +506,38 @@ compilar, sin subir nada: a `functions/node_modules` le faltaban dos paquetes de
 prendió además la API `firebaseextensions.googleapis.com`, que el proyecto no tenía.
 Después: nueve functions `ACTIVE` en `us-east4`, las otras seis con su fecha de antes, y las dos
 llamables responden 401 sin App Check (una inventada, 404). Sigue sin verificarse una cotización real.
+
+## Segunda enmienda (2026-12-30): prendido, y Andreani bloquea a las functions
+
+**Qué se hizo.** `config/envios` cargado (origen y Andreani; sin cajas ni margen). El carrito llama a
+`cotizarEnvio` con App Check, con reCAPTCHA Enterprise sin cartel (clave por dominio). El SDK de
+Firebase se baja con la primera cotización.
+
+**La clave web de Firebase está en el código a propósito**: viaja al navegador de cualquiera. GitHub
+la marcó como secreto. Se limitó a App Check y a las direcciones de la tienda (control: contra otro
+servicio, o sin venir de la tienda, Google la rechaza) y se cerró la alerta. Si la tienda usa otro
+servicio de Firebase desde el navegador, hay que sumarlo a la clave.
+
+**Un error que tenían todas las llamadas.** Con App Check válido, `firebase-functions` inicia una app
+propia; `getApps().length === 0` la tomaba por la nuestra y la base no se abría. Los tests no lo veían
+porque llaman al núcleo. Vive en un solo lugar: `functions/src/funciones/comun/base.ts`.
+
+### Por qué no se actualiza solo
+
+`actualizarAndreani` recibió HTTP 500 en todas sus corridas. La página dice "The URL you requested has
+been blocked": es el cortafuegos de Andreani, y tapa todo su sitio, no sólo el cotizador.
+
+| Desde dónde | Resultado |
+|---|---|
+| La function, y un trabajo de Cloud Run en `us-east4` | Bloqueado, siempre |
+| Cloud Build, también en `us-east4` | Anda |
+| La máquina de Agus | Anda (20 de 20) |
+
+No es por el pedido (es idéntico) ni por ser Google: es la red que comparten las functions de todo el
+mundo. **El módulo lo tomaba por una caída** (sólo reconoce 401, 403 y 429) y sigue preguntando una vez
+por hora.
+
+La tabla de precios y los códigos del 1000 al 1399 se cargaron corriendo el mismo núcleo desde la
+máquina de Agus. **Sin decidir:** desde dónde se actualiza.
+
+**No se verificó:** los tests nuevos y el CI, ni `crearPedido` con envío.
