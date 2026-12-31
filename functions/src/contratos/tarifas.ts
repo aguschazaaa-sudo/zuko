@@ -135,6 +135,18 @@ export const sucursalesAndreani = z.object({
 });
 export type SucursalesAndreani = z.infer<typeof sucursalesAndreani>;
 
+/**
+ * `envios/hop/puntos/{id}`: un comercio adherido que se le ofreció a alguien. Entran y salen,
+ * así que no se baja la lista entera: se guarda el ofrecido, para que el pedido lo reconozca.
+ */
+export const puntoHop = z.object({
+  punto: puntoRetiro,
+  /** El que decide su precio. */
+  cp: cpCorto,
+  ofrecidoEn: instante,
+});
+export type PuntoHop = z.infer<typeof puntoHop>;
+
 // --- cotizarEnvio --------------------------------------------------------------
 
 /** El navegador manda qué lleva y a qué código postal. Nada más: ni nombre ni dirección. */
@@ -147,7 +159,8 @@ export type SolicitudCotizarEnvio = z.infer<typeof solicitudCotizarEnvio>;
 /** `costo` es para mostrar: el que se cobra lo vuelve a calcular `crearPedido`. */
 export const opcionEnvio = z.discriminatedUnion("modo", [
   z.strictObject({ modo: z.literal("domicilio"), correo, costo: centavos }),
-  // Una por sucursal, de la más cercana a la más lejana: cada una puede costar distinto.
+  // Una por punto (sucursal propia o HOP), del más cercano al más lejano: cada uno puede
+  // costar distinto.
   z.strictObject({ modo: z.literal("sucursal"), correo, costo: centavos, puntoRetiro }),
 ]);
 export type OpcionEnvio = z.infer<typeof opcionEnvio>;

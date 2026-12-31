@@ -8,8 +8,11 @@
 /** Lo que viaja: qué lleva y cuánto. Nunca precios ni medidas: los pone el servidor. */
 export type LineaACotizar = { productoId: string; varianteId: string; cantidad: number };
 
-/** Una sucursal donde retirar. `costo`: el de mandar hasta ahí; cada una puede salir distinto. */
-export type Retiro = { id: string; nombre: string; direccion: string; horario: string; costo: number };
+/**
+ * Dónde retirar: una sucursal de Andreani o un comercio adherido (HOP). `costo`: el de
+ * mandar hasta ahí; cada uno puede salir distinto.
+ */
+export type Retiro = { id: string; adherido: boolean; nombre: string; direccion: string; horario: string; costo: number };
 
 export type Cotizacion =
   /** Los costos, en centavos, como los devuelve el servidor. Hay al menos una forma. */

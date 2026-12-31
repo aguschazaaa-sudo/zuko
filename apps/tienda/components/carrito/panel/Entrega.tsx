@@ -11,6 +11,12 @@ import styles from './Entrega.module.css';
 
 type Modo = 'domicilio' | 'retiro';
 
+/** TODO(dato): inventado — las frases. */
+const frases = {
+  direccion: 'La dirección te la pedimos al comprar: el precio depende sólo del código postal.',
+  adherido: 'Comercio adherido a Andreani',
+};
+
 export default function Entrega({ domicilio, retiros, subtotal }: { domicilio: number | null; retiros: Retiro[]; subtotal: number }) {
   const [modo, setModo] = useState<Modo>(domicilio === null ? 'retiro' : 'domicilio');
   const [sucursal, setSucursal] = useState<string | null>(null);
@@ -45,10 +51,12 @@ export default function Entrega({ domicilio, retiros, subtotal }: { domicilio: n
         )}
       </fieldset>
 
+      {modo === 'domicilio' && <p className={styles.nota}>{frases.direccion}</p>}
       {modo === 'retiro' && elegida && (
         <div className={styles.elegida}>
           <p>
             <b>{elegida.nombre}</b>
+            {elegida.adherido && <small>{frases.adherido}</small>}
             <small>{elegida.direccion}</small>
             <small>{elegida.horario}</small>
           </p>
@@ -60,12 +68,13 @@ export default function Entrega({ domicilio, retiros, subtotal }: { domicilio: n
       )}
       {modo === 'retiro' && !elegida && (
         <fieldset className={styles.sucursales}>
-          <legend className={styles.leyenda}>Elegí la sucursal</legend>
+          <legend className={styles.leyenda}>Elegí dónde, del más cercano al más lejano</legend>
           <div className={styles.lista}>
             {retiros.map((r) => (
               <button key={r.id} type="button" className={`${styles.opcion} ${styles.sucursal}`} onClick={() => setSucursal(r.id)}>
                 <span>
                   <b>{r.nombre}</b>
+                  {r.adherido && <small>{frases.adherido}</small>}
                   <small>{r.direccion}</small>
                   <small>{r.horario}</small>
                 </span>

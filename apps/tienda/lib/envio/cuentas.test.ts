@@ -38,8 +38,8 @@ test('el motivo no ofrece «a convenir», y el resto queda igual', () => {
 
 test('se paga lo elegido: a domicilio, o la sucursal marcada', () => {
   const retiros = [
-    { id: 'a', nombre: 'A', direccion: 'x', horario: 'x', costo: 100 },
-    { id: 'b', nombre: 'B', direccion: 'x', horario: 'x', costo: 200 },
+    { id: 'a', adherido: true, nombre: 'A', direccion: 'x', horario: 'x', costo: 100 },
+    { id: 'b', adherido: false, nombre: 'B', direccion: 'x', horario: 'x', costo: 200 },
   ];
   assert.equal(costoElegido({ domicilio: 300, retiros }, 'domicilio', 'a'), 300);
   assert.equal(costoElegido({ domicilio: 300, retiros }, 'retiro', 'b'), 200);

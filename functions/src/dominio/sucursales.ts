@@ -5,8 +5,10 @@
 import type { SucursalAndreani, SucursalesAndreani } from "../contratos/index.js";
 import { leerPropio } from "./errores.js";
 
-/** Cuántas se muestran, y hasta qué distancia. TODO(dato): propuestas, las define Agus. */
+/** Cuántos se muestran, y hasta qué distancia. TODO(dato): propuestas, las define Agus. */
 export const MAXIMO_SUCURSALES = 4;
+/** En vivo entran también los comercios adheridos (HOP), que son muchos más. */
+export const MAXIMO_PUNTOS = 6;
 export const DISTANCIA_MAXIMA_KM = 25;
 /** Con menos que esto la lista vino rota: son unas 160 (medido el 2026-12-30). */
 const MINIMO_CREIBLE = 80;
@@ -91,11 +93,18 @@ function kilometros(a: Punto, b: Punto): number {
   return 6371 * Math.hypot(x, (b.lat - a.lat) * radianes);
 }
 
-/** Las más cercanas a un código postal, en orden. Sin ninguna cerca, vacío: se ofrece domicilio. */
-export function sucursalesCercanas({ lista, ubicaciones }: Pick<SucursalesAndreani, "lista" | "ubicaciones">, cp: string): SucursalAndreani[] {
+/** Dónde queda un código postal, más o menos: [lat, lng]. null si nadie lo atiende. */
+export function ubicacionDe({ ubicaciones }: Pick<SucursalesAndreani, "ubicaciones">, cp: string): [number, number] | null {
   const [lat, lng] = (leerPropio(ubicaciones, cp) ?? "").split(",").map(Number);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
-  return lista
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+}
+
+/** Las más cercanas a un código postal, en orden. Sin ninguna cerca, vacío: se ofrece domicilio. */
+export function sucursalesCercanas(guardadas: Pick<SucursalesAndreani, "lista" | "ubicaciones">, cp: string): SucursalAndreani[] {
+  const ubicacion = ubicacionDe(guardadas, cp);
+  if (ubicacion === null) return [];
+  const [lat, lng] = ubicacion;
+  return guardadas.lista
     .map((sucursal) => ({ sucursal, km: kilometros({ lat, lng }, sucursal) }))
     .filter(({ km }) => km <= DISTANCIA_MAXIMA_KM)
     .sort((a, b) => a.km - b.km)

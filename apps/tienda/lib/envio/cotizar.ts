@@ -33,7 +33,7 @@ function app() {
 
 /** Lanza si no se pudo preguntar. Que no haya precio no es un error: vuelve con su motivo. */
 export const cotizar: Cotizar = async (cp, lineas) => {
-  // Le pregunta a Andreani en el momento: suelen ser unos 8 segundos; el servidor corta a los 25.
+  // Le pregunta a Andreani en el momento: suelen ser unos 12 segundos; el servidor corta a los 30.
   const llamar = httpsCallable<SolicitudCotizarEnvio, unknown>(getFunctions(app(), REGION), 'cotizarEnvio', { timeout: 45_000 });
   const { data } = await llamar({ cp, lineas: [...lineas] });
   const { opciones, motivo } = respuestaCotizarEnvio.parse(data);
@@ -43,8 +43,8 @@ export const cotizar: Cotizar = async (cp, lineas) => {
       domicilio: opciones.find((o) => o.modo === 'domicilio')?.costo ?? null,
       retiros: opciones.flatMap((o) => {
         if (o.modo !== 'sucursal') return [];
-        const { id, nombre, direccion, horario } = o.puntoRetiro;
-        return [{ id, nombre: nombrar(nombre), direccion, horario, costo: o.costo }];
+        const { tipo, id, nombre, direccion, horario } = o.puntoRetiro;
+        return [{ id, adherido: tipo === 'hop', nombre: nombrar(nombre), direccion, horario, costo: o.costo }];
       }),
     };
   }
