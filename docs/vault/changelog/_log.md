@@ -773,3 +773,33 @@ las fotos bajan enteras, sin achicar: pasaron a WebP (de unos 650 KB a 115 en la
 **La órbita de cámara** también es del castor nuevo (`zuko-orbita-v2-*`); ninguna página la usa.
 
 **Qué sigue:** publicar las fotos en WebP.
+
+## 2026-12-31 — Sale del índice: el backend de pedidos está escrito, y todavía no corrió nada (2026-12-15)
+
+Entró el pipeline único y esta entrada salió de `_index.md` por el tope de 5. Va tal como
+estaba (los enlaces, corregidos a esta carpeta):
+
+**Qué hay** (carril D; [ADR 011](../architecture/decisions/011-productos-stock-y-pedidos.md),
+enmienda del 2026-12-15, y el cambio
+[`backend-de-pedidos`](../../../openspec/changes/backend-de-pedidos/proposal.md)). Nada de esto
+se ve en la tienda.
+- **Las siete functions de pedidos** (crear, ver el seguimiento, pedir arrepentimiento,
+  guardar producto, ajustar stock, cambiar estado y vencer pedidos), con sus reglas de
+  Firestore, sus índices y los tests.
+- **Las reglas nuevas de Agus entraron:** sin plazo de impresión prometido (hay preventa
+  con fecha), arrepentimiento con el plazo de la ley, cajas con chances públicas y la
+  devolución de plata a mano.
+- **El CI aprendió a probar esto bajo el emulador**, con un test que tiene que fallar y se
+  exige que falle.
+- **Lo que NO se hizo:** **no se compiló, no se testeó, ni corrió en CI, y no se desplegó.**
+  La tarea 0.1 (aprobar las secciones 6 y 7 del ADR 021) sigue sin hacerse: el contrato sigue
+  la sección 6 como está escrita.
+- Costo en cuota de Firebase: hoy cero (nada desplegado); el estimado, en el ADR 011, sin medir.
+
+**Cómo se verificó y qué no:** `cazador-de-puertas` (cada function tiene su test y su export)
+y una revisión de riesgo sin bloqueantes. **No se verificó que sus hallazgos estén cerrados**
+ni nada del comportamiento: eso es el CI.
+
+**Qué sigue:** que Agus autorice el push para ver el CI, y valide las decisiones de la
+implementación (tabla "Abierto" de la enmienda). Antes del primer deploy, la configuración, el
+primer admin y el proyecto de prueba (pendientes arriba).

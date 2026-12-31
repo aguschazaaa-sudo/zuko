@@ -208,7 +208,7 @@ Tests, hooks, scripts, CI, documentación y refactors **sin** cambio observable.
 ### El tripwire (paso 4)
 
 ```bash
-LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|\.github/workflows/(ci|sonar|zap)\.yml$|sonar-project\.properties$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
+LISTA_BLANCA='^(scripts/|docs/|\.claude/|openspec/|sonar-project\.properties$|\.gitignore$|\.gitattributes$|[^/]*\.md$)'
 
 # Trabajando en una rama:
 git diff --name-only main... | grep -vE "$LISTA_BLANCA"
@@ -232,15 +232,13 @@ nunca no está midiendo.
 | `scripts/`, `docs/`, `.claude/` | Herramientas y documentación: Firebase no las publica |
 | `.gitignore`, `.gitattributes` | Configuración de git |
 | `openspec/` | Configuración y specs de OpenSpec: Firebase no las publica (entró el 2026-12-09, cuando el tripwire la marcó) |
-| `.github/workflows/ci.yml` | El CI que **no despliega**: compila, lintea y testea, y no publica nada. Entró el 2026-12-09, **con su ruta exacta**, cuando el archivo existió |
-| `.github/workflows/sonar.yml`, `.github/workflows/zap.yml` | SonarQube Cloud y ZAP: avisan y no despliegan. Salieron de `ci.yml` el 2026-12-12, para que el CD no los espere ([ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)) |
 | `sonar-project.properties` | Qué analiza SonarQube Cloud desde el CI ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md)). Está en la raíz y ningún deploy la sube: App Hosting lleva sólo `apps/tienda`, Hosting el build de la gestión y functions `functions/`. Entró el 2026-12-11, cuando el tripwire la marcó |
 | `[^/]*\.md$` | **Sólo** el markdown de la raíz (`README.md`, `CLAUDE.md`) |
 
-**El cambio:** el kit incluye `.github/` entero y acá **no entra**: sólo entran
-`ci.yml`, `sonar.yml` y `zap.yml`, con su nombre. La intención es CI/CD con GitHub Actions, y un
-workflow que despliega cambia qué se publica: ése, cuando exista, no entra
-(ver abajo). Cualquier otro archivo de `.github/` sale en el tripwire.
+**El cambio:** el kit incluye `.github/` entero y acá **no entra nada**.
+Desde el 2026-12-31 hay un solo workflow, y despliega
+([ADR 023](architecture/decisions/023-un-solo-pipeline.md)): tocarlo es B, aunque el
+cambio sea sólo de un test.
 
 Candidatos que se agregan con su nombre el día que existan y el tripwire los
 marque: `.mcp.json`, `skills-lock.json`.
@@ -257,8 +255,7 @@ marque: `.mcp.json`, `skills-lock.json`.
 - cualquier `package.json`, `package-lock.json` o `pubspec.yaml`. Si sólo cambió
   la versión, sigue siendo E; si cambiaron dependencias o scripts, es B sin
   discusión;
-- `.github/workflows/cd.yml`, que despliega (y cualquier otro archivo de
-  `.github/` que no sea `ci.yml`, `sonar.yml` o `zap.yml`).
+- `.github/` entera: `.github/workflows/cd.yml` es el pipeline, y despliega.
 
 ### El polizón (paso 7)
 
@@ -309,6 +306,18 @@ rompe nada; un front sin su backend, sí.
 - **En D:** 1 y 2, verificar, y recién después 3, con la UI del cobro apagada
   hasta el final.
 
+### Un solo pipeline: `cd.yml`
+
+Desde el 2026-12-31 ([ADR 023](architecture/decisions/023-un-solo-pipeline.md)), CI, CD,
+Sonar y ZAP son un solo archivo y una sola corrida, **CI/CD**, con tres tuberías en
+paralelo (backend, tienda, gestión). Se juntan en dos lugares: la **compuerta** (si una
+está rota no se publica ninguna) y el **backend en producción** (la tienda y la gestión lo
+esperan). Los dos jobs de la gestión que dicen **SIMULADO** no publican nada.
+
+- **No se renombra `cd.yml`:** Google Cloud sólo deja publicar a ese nombre.
+- **Para mostrarlo entero:** Actions → CI/CD → *Run workflow*, sobre `main`. Si no hay
+  nada nuevo para publicar, los jobs de publicar de verdad salen en `skipped`.
+
 ### El CI: lo barato primero
 
 Desde el 2026-12-12 ([ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)):
@@ -316,8 +325,10 @@ Desde el 2026-12-12 ([ADR 020](architecture/decisions/020-lo-barato-primero-en-e
 - El job `hooks` corre primero, en segundos, y decide qué apps cambiaron **desde el
   último commit con el CI en verde** (`scripts/que_revisar.sh`). Las otras quedan en
   `skipped`: es lo esperado sólo si el resumen de la corrida dice "no" para esa app.
-- **En `ci.yml` va sólo lo que puede frenar un deploy**, porque el CD lo espera entero.
-  Lo que avisa tiene su archivo.
+- **En `needs` de la compuerta va sólo lo que puede frenar un deploy.** Lo que avisa
+  (Sonar, ZAP) cuelga de `hooks` y nadie lo espera.
+- **"CI en verde" es el job `CI en verde (compuerta)`**, no la corrida entera: ésa puede
+  estar esperando la aprobación, o roja porque falló Sonar.
 - Un chequeo nuevo va lo más a la izquierda que pueda: si tarda segundos, en `hooks`.
 
 ### El CD de la tienda
@@ -332,10 +343,11 @@ push a main → CI en verde → canal de prueba (solo) → Agus aprueba → prod
   **Producción:** `https://tienda--zuko-3d.us-east4.hosted.app`.
 - **Un push a `main` que toca `apps/tienda` publica en prueba.** Por eso Claude
   pregunta antes de cada push, y antes lee [`_pendiente_deploy.md`](_pendiente_deploy.md).
-- **Producción la aprueba Agus**, en GitHub: Actions → la corrida de CD → *Review
-  deployments* → `produccion`. **Claude no la aprueba nunca**, ni con `gh`.
-- Si un push no cambió la tienda, el CD termina sin desplegar: `prueba` y
-  `produccion` en `skipped` es lo esperado ahí, y sólo ahí. El resumen de la
+- **Producción la aprueba Agus**, en GitHub: Actions → la corrida de CI/CD → *Review
+  deployments* → `produccion`. **Si cambió el backend, la pide dos veces:** primero para
+  el backend, y con él arriba, para la tienda. **Claude no la aprueba nunca**, ni con `gh`.
+- Si un push no cambió la tienda, el CD termina sin desplegar: `Tienda · canal de prueba` y
+  `Tienda · producción` en `skipped` es lo esperado ahí, y sólo ahí. El resumen de la
   corrida dice por qué.
 - **Para volver atrás:** un `git revert` y push, que sale por el mismo camino. En
   una urgencia, Agus puede volver a un rollout anterior en la consola de Firebase.

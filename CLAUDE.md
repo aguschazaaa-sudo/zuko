@@ -23,7 +23,7 @@ verificaste.**
 6. Commit con la skill `commit`, leyendo el diff.
 7. **Deploy.** Un cambio commiteado NO es un cambio entregado.
 8. **Verificar producción y decir CÓMO** lo verificaste. Si la tarea tocó
-   código, `python scripts/revisar_sonar.py --nuevo` después de la corrida de Sonar: lo que
+   código, `python scripts/revisar_sonar.py --nuevo` después del job de Sonar: lo que
    salga en ATENDER se arregla o se explica.
 
 **El último paso escrito es lo que el sistema produce.** Si el proceso termina
@@ -55,7 +55,7 @@ Windows 10, i7-7500U (2 núcleos), 7,9 GB de RAM con ~2 GB libres (medido el
   en segundo plano, nunca en primer plano.
 - **Acá no se compila, ni se testea, ni se lintea** (Agus, 2026-12-09): `next
   build`, `tsc`, `flutter build`/`test`/`run`/`analyze`, ESLint y los tests van
-  en CI (`.github/workflows/ci.yml`) y están en `deny`
+  en CI (`.github/workflows/cd.yml`, el pipeline entero) y están en `deny`
   ([ADR 008](docs/vault/architecture/decisions/008-esqueleto.md)). Los tests se
   escriben con cada funcionalidad y corren allá.
 - **Instalar es lo pesado que queda, y no se corta a mitad de camino**: un corte
@@ -75,14 +75,15 @@ Windows 10, i7-7500U (2 núcleos), 7,9 GB de RAM con ~2 GB libres (medido el
 | `bash scripts/auditar_arranque.sh` | Documentos que nombran lo que no existe |
 | `bash scripts/verificar_release.sh <url> <commit> <prueba\|produccion>` | Una tienda publicada que no es ese commit, o que no responde |
 | `bash scripts/verificar_marca.sh` | Un asset de `@/marca` que falta, o que está y nadie nombra |
-| `python scripts/revisar_sonar.py` (`--nuevo`, `--pr N`) | Lo que SonarQube Cloud encontró, separado en ATENDER / MIRAR / RUIDO con los criterios del [ADR 015](docs/vault/architecture/decisions/015-criterios-de-sonar.md). Lee lo ya pusheado: corrélo después de que termine la corrida `SonarQube Cloud` (va aparte del CI) |
+| `python scripts/revisar_sonar.py` (`--nuevo`, `--pr N`) | Lo que SonarQube Cloud encontró, separado en ATENDER / MIRAR / RUIDO con los criterios del [ADR 015](docs/vault/architecture/decisions/015-criterios-de-sonar.md). Lee lo ya pusheado: corrélo después de que termine el job `Aviso · SonarQube Cloud` del pipeline |
 | `bash scripts/que_revisar.sh HEAD <último commit en verde>` | Qué apps va a compilar el CI y por qué ([ADR 020](docs/vault/architecture/decisions/020-lo-barato-primero-en-el-ci.md)) |
 
 ## Deploy — orden: reglas e índices → functions → front
 
 **La tienda la publica el CD** ([ADR 019](docs/vault/architecture/decisions/019-cd-de-la-tienda.md)):
 un push a `main` con el CI en verde sale solo al canal de prueba, y a producción
-**sólo con la aprobación de Agus en GitHub. Claude no aprueba nunca.** Por eso
+**sólo con la aprobación de Agus en GitHub. Claude no aprueba nunca.** CI y CD son
+un solo pipeline, `cd.yml` ([ADR 023](docs/vault/architecture/decisions/023-un-solo-pipeline.md)). Por eso
 Claude **pregunta antes** de cada push y de cualquier deploy a mano (`ask` en
 settings). El resto, por objetivo, en [workflows](docs/vault/workflows.md).
 

@@ -10,6 +10,9 @@
 - **Sigue a:** [ADR 014](014-sonarqube-cloud-en-ci.md), que ya cubre el SAST
   (leer el código buscando fallas).
 
+> **Enmendado el 2026-12-31 por el [ADR 023](023-un-solo-pipeline.md):** CI, CD, Sonar y ZAP
+> son un solo archivo, `cd.yml`. Donde acá dice `ci.yml`, `sonar.yml` o `zap.yml`, es un job de ése.
+
 ## Contexto
 
 SonarQube Cloud lee el código propio, pero el 2026-12-12 nadie miraba otras dos

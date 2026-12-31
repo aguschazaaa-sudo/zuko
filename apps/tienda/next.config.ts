@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-// Cabeceras de seguridad de toda la tienda (ADR 018). ZAP las mira en cada
-// corrida del CI. La Content-Security-Policy no está: va aparte, porque puede
+// Cabeceras de seguridad de toda la tienda (ADR 018). ZAP las mira cada vez
+// que cambia la tienda (job `zap` de cd.yml). La Content-Security-Policy no está: va aparte, porque puede
 // bloquear los scripts de Next y las fotos que vienen de otro sitio.
 const cabecerasDeSeguridad = [
   // El navegador entra siempre por https durante un año. Sin includeSubDomains

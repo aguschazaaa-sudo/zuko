@@ -61,6 +61,8 @@ AAAA-MM-DD · <commit> · <carril> · <ruta o resumen>
   → viaja en el próximo deploy de: ninguno (no se empaqueta)
 2026-12-17 · (commit "el verificador del backend") · B · .github/workflows/cd.yml (paso "Verificar el backend publicado")
   → viaja en el próximo deploy de: ninguno (no se empaqueta; cd.yml cambia cómo se verifica, no qué se publica)
+2026-12-31 · (commit "un solo pipeline") · B · .github/workflows/cd.yml (absorbe ci.yml, sonar.yml y zap.yml), scripts/que_revisar.sh, sonar-project.properties, CLAUDE.md, docs/vault: ADR 023
+  → viaja en el próximo deploy de: ninguno (no se empaqueta; cambia cómo se publica, no qué)
 ```
 
 **2026-12-11:** el proyecto `zuko-3d` existe y la tienda ya se desplegó (rollout

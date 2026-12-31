@@ -11,6 +11,9 @@
   [ADR 018](018-dependabot-y-zap.md) (dónde corren Sonar y ZAP) y
   [ADR 019](019-cd-de-la-tienda.md) (el orden del CD).
 
+> **Enmendado el 2026-12-31 por el [ADR 023](023-un-solo-pipeline.md):** CI, CD, Sonar y ZAP
+> son un solo archivo, `cd.yml`. Donde acá dice `ci.yml`, `sonar.yml` o `zap.yml`, es un job de ése.
+
 ## Contexto
 
 Medido con `gh run view` sobre corridas reales del 2026-12-09 al 2026-12-12:

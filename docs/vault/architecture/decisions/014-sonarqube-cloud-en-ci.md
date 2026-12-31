@@ -9,6 +9,9 @@
   compra.
 - **Decide:** Agus, el pedido y la cuenta; Claude, la configuración.
 
+> **Enmendado el 2026-12-31 por el [ADR 023](023-un-solo-pipeline.md):** CI, CD, Sonar y ZAP
+> son un solo archivo, `cd.yml`. Donde acá dice `ci.yml`, `sonar.yml` o `zap.yml`, es un job de ése.
+
 ## Contexto
 
 El CI ([ADR 008](008-esqueleto.md)) compila, lintea y testea, pero nada mira la
