@@ -1,76 +1,518 @@
-# CD de Zuco: publica la TIENDA (App Hosting) y el BACKEND (reglas, índices y
-# functions de Firestore). ADR 019 y su enmienda del 2026-12-16.
+# CI/CD de Zuco: UN solo pipeline, de escribir el código a tenerlo publicado
+# (ADR 023). Tres tuberías que corren en paralelo y se juntan donde de verdad
+# dependen una de otra:
 #
-#   push a main → CI en verde → canal de prueba (sólo la tienda)
-#               → Agus aprueba → producción: reglas e índices → functions → tienda
+#               ETAPA 1      ETAPA 2 · CI          ETAPA 3        ETAPA 4         ETAPA 5
+#               barato       en paralelo           compuerta      prueba          producción (aprueba Agus)
 #
-# Publica el commit que el CI dio por bueno, nunca la copia de trabajo de nadie.
-# Qué hay para desplegar lo decide scripts/que_desplegar.sh, comparando con lo que
-# cada tienda está sirviendo; que haya salido bien, scripts/verificar_release.sh.
+#   Backend  ─┐          ┌─ testear + aislar ─┐             ┌─ (no tiene) ─────► reglas → functions ─┐
+#   Tienda   ─┼─ hooks ──┼─ testear + build ──┼─ CI verde ──┼─ canal de prueba ────────────────────► ├─► tienda
+#   Gestión  ─┘          ├─ testear + build ──┘             └─ SIMULADO ───────────────────────────► └─► SIMULADO
+#                        └─ Sonar y ZAP: avisan, no frenan
 #
-# El backend sale SÓLO en el job de producción, con la misma aprobación: la tienda de
-# prueba y la de producción comparten el proyecto zuko-3d, y por ahora hay una sola
-# base (Agus, 2026-12-16). Se vuelve a publicar la tienda con él, para que su
-# version.txt diga también qué commit tiene el backend.
+# DÓNDE SE CONECTAN: la tienda y la gestión llaman al backend. Por eso en producción
+# las dos esperan a que el backend salga bien: un backend sin su front no rompe nada;
+# un front sin su backend, sí. Si el backend no cambió, no esperan nada.
 #
-# Antes de tocar Firestore se exige que la base exista y esté en us-east4: si no
-# existiera, `firebase deploy` la crearía sola en la región por defecto, que no se
-# cambia nunca más. La base la crea Agus, a mano. La gestión todavía no está acá.
+# QUÉ ES DE VERDAD Y QUÉ NO: todo es de verdad menos los dos jobs que dicen SIMULADO.
+# La gestión se testea y se compila en serio, pero no se publica en ningún lado
+# (todavía no tiene login, ADR 019): se levanta adentro de la corrida y se prueba ahí.
 #
-# Entra a Google Cloud sin ninguna clave guardada: GitHub firma quién es esta
-# corrida y Google le presta la cuenta cd-github sólo a ESTE archivo, en main y en
-# los entornos prueba o produccion. Si se renombra el archivo, deja de entrar.
+# En un pull request corre sólo hasta la compuerta. Lo que publica, sólo en `main`.
+# Publica el commit de esta corrida, nunca la copia de trabajo de nadie.
+#
+# NO RENOMBRAR ESTE ARCHIVO, aunque ya no sea sólo CD: Google Cloud le presta la cuenta
+# cd-github sólo a `cd.yml`, en `main` y en los entornos `prueba` o `produccion`
+# (ADR 019). No hay ninguna clave guardada. Con otro nombre, deja de poder publicar.
+#
+# Verde no prueba nada por sí solo: se mira la lista de jobs. Un `skipped` es lo
+# esperado sólo si el resumen de la corrida dice que eso no cambió.
 
-name: CD
+name: CI/CD
 
 on:
-  # Corre con el archivo de main. Una corrida del CI cancelada o roja no despliega
-  # (lo filtra el `if` de `decidir`).
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
-  # A mano, desde la pestaña Actions: lo último de main, si el CI le dio verde.
+  pull_request:
+  # A mano, desde la pestaña Actions: si ese commit ya estaba en verde, revisa las
+  # tres tuberías enteras. Es la forma de mostrar el pipeline completo.
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
+
+# En un pull request, un push nuevo cancela la corrida anterior, que ya quedó vieja.
+# En main NUNCA: cada corrida tiene su grupo propio, porque adentro hay deploys, y un
+# deploy no se corta a la mitad ni se traba atrás de una corrida que espera aprobación.
+concurrency:
+  group: ci-cd-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   PROYECTO: zuko-3d
   CUENTA: cd-github@zuko-3d.iam.gserviceaccount.com
   PROVEEDOR: projects/327553320820/locations/global/workloadIdentityPools/github/providers/zuko
-  # Fija y más nueva que la de la máquina de Agus a propósito: la 15.10 exige
-  # poder cambiar los permisos del proyecto en cada deploy; ésta, no.
+  # La que PUBLICA. Fija y más nueva que la de la máquina de Agus a propósito: la 15.10
+  # exige poder cambiar los permisos del proyecto en cada deploy; ésta, no.
   FIREBASE_TOOLS: 15.39.0
+  # La que levanta el EMULADOR en los tests. Fija, para que el CI no se rompa solo
+  # cuando sale una nueva: se sube a propósito, junto con el Java que pida.
+  FIREBASE_EMULADOR: firebase-tools@15.40.0
   URL_PRUEBA: https://tienda-prueba--zuko-3d.us-east4.hosted.app
   URL_PRODUCCION: https://tienda--zuko-3d.us-east4.hosted.app
   # La de la base de Firestore y la de las functions (functions/src/funciones/comun/llamada.ts).
   REGION: us-east4
 
 jobs:
-  decidir:
-    name: Qué hay para desplegar
-    # workflow_run también se dispara por pull requests, incluso de un fork cuya
-    # rama se llame main: por eso se exige push y este mismo repo.
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository))
+  # ===========================================================================
+  # ETAPA 1 · LO BARATO PRIMERO (ADR 020). Tarda segundos, y si falla no arranca
+  # nada más. También decide qué tuberías cambiaron: las otras no se compilan.
+  # ===========================================================================
+
+  # Que los hooks de Claude midan lo que dicen medir, y que los documentos que
+  # instruyen a Claude no nombren lo que no existe. --estricto: una regla de
+  # guardia que no aplica a ningún archivo del repo es un fallo, no un aviso.
+  hooks:
+    name: Lo barato primero (hooks, auditor y qué cambió)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
+    outputs:
+      functions: ${{ steps.que.outputs.functions }}
+      tienda: ${{ steps.que.outputs.tienda }}
+      gestion: ${{ steps.que.outputs.gestion }}
+      sonar: ${{ steps.que.outputs.sonar }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # La historia entera, para comparar con el último verde, pero sin bajar
+          # las versiones viejas de cada archivo (hay imágenes pesadas).
+          fetch-depth: 0
+          filter: blob:none
+      # Contra qué se compara, y por qué no es el push anterior: en el script. En
+      # un pull request, contra la rama a la que va (el primer padre del merge).
+      #
+      # "Verde" es que pasó la COMPUERTA, no que la corrida entera terminó bien: una
+      # corrida que espera la aprobación de Agus todavía no terminó, y una que se
+      # retiró por vieja queda cancelada, pero las dos pasaron el CI. `filter=all`
+      # mira también los intentos anteriores: al volver a correr un commit que ya
+      # estaba verde, se revisa todo.
+      - name: Qué cambió desde el último verde
+        id: que
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          verdes=""
+          if [ "$EVENTO" = pull_request ]; then
+            verdes=$(git rev-parse HEAD^1)
+          else
+            corridas=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/cd.yml/runs?branch=main&event=push&per_page=30" --jq '.workflow_runs[] | "\(.id) \(.head_sha)"') \
+              || { echo "::warning::No pude leer las corridas anteriores: se revisa todo"; corridas=""; }
+            while read -r id sha; do
+              [ -n "$id" ] || continue
+              paso=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?filter=all&per_page=100" \
+                --jq '[.jobs[] | select(.name == "CI en verde (compuerta)" and .conclusion == "success")] | length' < /dev/null) || paso=0
+              [ "$paso" -gt 0 ] && { verdes="$sha"; break; }
+            done <<< "$corridas"
+          fi
+          # Sin comillas a propósito: vacío quiere decir "sin ningún verde".
+          bash scripts/que_revisar.sh HEAD $verdes > "$RUNNER_TEMP/que" 2> "$RUNNER_TEMP/porque" \
+            || { cat "$RUNNER_TEMP/porque"; exit 1; }
+          cat "$RUNNER_TEMP/porque" "$RUNNER_TEMP/que"
+          cat "$RUNNER_TEMP/que" >> "$GITHUB_OUTPUT"
+          { echo "| Tubería | ¿Se revisa? |"; echo "|---|---|"
+            sed 's/^\(.*\)=\(.*\)$/| \1 | \2 |/' "$RUNNER_TEMP/que"; echo
+            cat "$RUNNER_TEMP/porque"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Auditor del arranque
+        run: bash scripts/auditar_arranque.sh
+      # Los tipos de Next aceptan cualquier '*.svg'/'*.png': un import de
+      # @/marca mal escrito pasa tsc. Esto lo ve antes que el build.
+      - name: Assets de marca (índice y archivos)
+        run: bash scripts/verificar_marca.sh
+      # Los criterios con que Claude lee a SonarQube Cloud (ADR 015), contra una
+      # muestra fija: sin red, en segundos.
+      - name: Criterios de revisar_sonar (autoprueba)
+        run: python3 scripts/revisar_sonar.py --autoprueba
+      - name: Qué se revisa (autoprueba)
+        run: bash scripts/que_revisar.sh --autoprueba
+      # functions/src/contratos es una COPIA de packages/contratos/src (el deploy
+      # sube sólo functions/; design.md de backend-de-pedidos, decisión 2). Una
+      # copia vieja o editada a mano compila igual: sólo esto la atrapa. Primero
+      # la autoprueba, para que un verificador roto no dé un verde falso.
+      - name: Contratos (autoprueba y copia exacta)
+        run: |
+          bash scripts/sincronizar_contratos.sh --autoprueba
+          bash scripts/sincronizar_contratos.sh --verificar
+      # La lista de qué NO se sube está repetida en las dos entradas de
+      # firebase.json (JSON no deja compartirla). Si se separan, el canal de prueba
+      # dejaría de probar lo que sube producción (ADR 019).
+      - name: Prueba y producción suben lo mismo
+        run: |
+          jq -e '[.apphosting[] | del(.backendId)] | length == 2 and .[0] == .[1]' firebase.json > /dev/null \
+            || { echo "::error file=firebase.json::Las dos entradas de apphosting tienen que ser iguales, salvo backendId"; exit 1; }
+      - name: Arnés de hooks (--estricto)
+        run: bash scripts/hooks/probar_hooks.sh --estricto
+
+  # ===========================================================================
+  # ETAPA 2 · CI: LAS TRES TUBERÍAS, EN PARALELO
+  # Esperan a `hooks` y se saltean si lo suyo no cambió. La condición es `!= 'no'` y
+  # no `== 'si'` a propósito: si un día la respuesta llega vacía, se compila de más
+  # en vez de dar un verde sin mirar.
+  # ===========================================================================
+
+  # --- Tubería BACKEND ---
+
+  # Cloud Functions (TypeScript, Node 24). Compila a functions/lib y corre los
+  # tests de `functions/src/**/*.test.ts` (node:test, ya compilados a lib/),
+  # TODOS adentro del emulador de Firestore: los de reglas, y los de las
+  # functions que escriben pedidos y mueven stock (carril D).
+  functions:
+    name: Backend · testear (con el emulador)
+    needs: hooks
+    if: needs.hooks.outputs.functions != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      # firebase-tools 15 pide Java 21 para el emulador de Firestore.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      # `emulators:exec` levanta el emulador, corre el comando, y devuelve SU
+      # código de salida. Los tests ven FIRESTORE_EMULATOR_HOST.
+      # `demo-` = proyecto que no existe: el emulador no puede tocar nada real.
+      - name: Tests (con el emulador de Firestore)
+        run: npx --yes "$FIREBASE_EMULADOR" emulators:exec --only firestore --project demo-zuco "npm test"
+      # CONTROL NEGATIVO DEL JOB (tarea 2.2). Un verde de arriba no prueba que se
+      # haya medido algo: si el emulador no cargara las reglas, o `emulators:exec`
+      # se tragara el código de salida, los tests de reglas pasarían igual. Acá
+      # corre un test que afirma algo FALSO (un anónimo lee un pedido) y el paso
+      # exige que FALLE. Además mira el log: el fallo tiene que ser el de ESE
+      # test (su nombre y su marcador), no uno cualquiera (que no compiló, que el
+      # emulador no arrancó), o el control no valdría.
+      - name: Control negativo (un test que tiene que fallar, falla)
+        env:
+          CONTROL_NEGATIVO: "1"
+        run: |
+          LOG="$RUNNER_TEMP/control-negativo.log"
+          if npx --yes "$FIREBASE_EMULADOR" emulators:exec --only firestore --project demo-zuco \
+              "node --test lib/reglas/control-negativo.test.js" > "$LOG" 2>&1; then
+            cat "$LOG"
+            echo "::error::El control negativo pasó: el job no mide nada"; exit 1
+          fi
+          cat "$LOG"
+          for esperado in "un anónimo lee un pedido (tiene que fallar)" "CONTROL-NEGATIVO-ESPERADO"; do
+            grep -qF "$esperado" "$LOG" \
+              || { echo "::error::El control falló, pero no por su test (no aparece: $esperado)"; exit 1; }
+          done
+          echo "El control negativo falló como tenía que fallar."
+
+  # Functions construidas SOLAS. Por qué existe (design.md de backend-de-pedidos,
+  # decisión 2): `firebase deploy` sube únicamente la carpeta functions/, no la
+  # raíz del repo. Un `import` hacia `../packages/...` compila acá, dentro del
+  # checkout entero, y se rompe recién al desplegar. Este job copia SÓLO
+  # functions/ a una carpeta fuera del checkout y construye ahí: si algo importa
+  # de afuera de functions/, falla en CI y no en producción. El verde del job
+  # `functions` no prueba esto (ahí el repo entero está al lado).
+  functions-aislado:
+    name: Backend · compilar aislado
+    needs: hooks
+    if: needs.hooks.outputs.functions != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - name: Copiar sólo functions/ fuera del checkout
+        run: |
+          SOLO="$RUNNER_TEMP/solo-functions"
+          mkdir -p "$SOLO"
+          cp -R functions/. "$SOLO/"
+          # Control: está la copia (con el contrato adentro) y no es parte de ningún repo.
+          test -f "$SOLO/package.json" && test -d "$SOLO/src/contratos"
+          if git -C "$SOLO" rev-parse --git-dir > /dev/null 2>&1; then
+            echo "::error::La copia quedó adentro de un repo git: no está aislada"; exit 1
+          fi
+      - run: npm ci
+        working-directory: ${{ runner.temp }}/solo-functions
+      - run: npm run build
+        working-directory: ${{ runner.temp }}/solo-functions
+      # tsc ya probó los tipos; esto prueba que lo compilado carga y que `zod`
+      # se resuelve desde esta carpeta sola (en el deploy, los tipos no corren).
+      - name: Lo compilado carga
+        run: node -e "require('./lib/contratos/index.js')"
+        working-directory: ${{ runner.temp }}/solo-functions
+      # Control negativo: un archivo que importa de afuera de functions/ TIENE que
+      # romper el build. Si no rompe, este job no estaría probando lo que dice.
+      - name: Un import de afuera de functions/ rompe el build (control)
+        working-directory: ${{ runner.temp }}/solo-functions
+        # El import trae un nombre a propósito: un `import "ruta"` sin nombres TypeScript
+        # no lo resuelve, y compila aunque la ruta no exista (pasó, 2026-12-16). Y el fallo
+        # tiene que ser ESE (TS2307 en sonda.ts), no uno cualquiera.
+        run: |
+          printf '%s\n' 'import {pedido} from "../../packages/contratos/src/index.js";' 'export const sonda = pedido;' > src/sonda.ts
+          if npx tsc --noEmit > "$RUNNER_TEMP/sonda.log" 2>&1; then
+            echo "::error::Un import de afuera de functions/ compiló: el job no aísla nada"; exit 1
+          fi
+          cat "$RUNNER_TEMP/sonda.log"
+          grep -E "src/sonda\.ts.*TS2307" "$RUNNER_TEMP/sonda.log" \
+            || { echo "::error::tsc falló, pero no por el import de afuera"; exit 1; }
+          rm src/sonda.ts
+
+  # --- Tubería TIENDA ---
+
+  # La tienda (Next.js App Router). Los tests y el lint van antes de compilar:
+  # tardan menos, y ninguno necesita lo compilado.
+  tienda:
+    name: Tienda · testear, lint y compilar
+    needs: hooks
+    if: needs.hooks.outputs.tienda != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/tienda
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/tienda/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+  # --- Tubería GESTIÓN ---
+
+  # La gestión (Flutter web). Análisis estático, tests de widgets y compilación
+  # web de release: lo que en la máquina de Agus es "re pesado" (ADR 008).
+  gestion:
+    name: Gestión · analizar, testear y compilar
+    needs: hooks
+    if: needs.hooks.outputs.gestion != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/gestion
+    steps:
+      - uses: actions/checkout@v7
+      # La versión va fija para que el CI no se rompa solo cuando sale un
+      # estable nuevo, como pasó el 2026-12-09, cuando 3.50.2 marcó como
+      # obsoleto `material.dart`. Se sube a propósito, con su tarea.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release
+      # Se compila UNA vez y ese mismo paquete recorre el resto de la tubería. Dura 14
+      # días: producción puede esperar la aprobación del backend.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gestion-web
+          path: apps/gestion/build/web
+          if-no-files-found: error
+          retention-days: 14
+
+  # --- Los que AVISAN y no frenan. La compuerta no los espera (ADR 020). ---
+
+  # SonarQube Cloud (ADR 014): calidad, seguridad y duplicados de las tres apps. Qué
+  # analiza, en sonar-project.properties; cuándo corre, en scripts/que_revisar.sh. Da
+  # success aunque la "quality gate" falle: el resultado se ve en SonarQube Cloud. Para
+  # que frene un deploy: `-Dsonar.qualitygate.wait=true` en `args`, sumarlo a la
+  # compuerta, y su decisión en el ADR.
+  #
+  # En un pull request desde un fork, o que abre Dependabot (ADR 018), no hay
+  # secretos: queda `skipped` a propósito. Al mergear, el push a main sí se analiza.
+  sonar:
+    name: Aviso · SonarQube Cloud
+    needs: hooks
+    if: >-
+      needs.hooks.outputs.sonar != 'no' &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # La historia entera: SonarQube la usa para saber qué código es nuevo
+          # y quién escribió cada línea.
+          fetch-depth: 0
+      # Cobertura de functions (ADR 014, enmienda): los mismos tests del job
+      # `functions`, contra el emulador, midiendo qué líneas tocan. Se corren otra vez
+      # acá (≈ 1 min) para que la compuerta no espere a Sonar. Las dependencias se
+      # instalan sin SONAR_TOKEN: el secreto sólo llega al paso del análisis.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tests de functions con cobertura
+        working-directory: functions
+        run: |
+          npm ci
+          npm run build
+          npx --yes "$FIREBASE_EMULADOR" emulators:exec --only firestore --project demo-zuco "npm run test:cobertura"
+      # Control: el informe existe y habla de los .ts de functions/src. Si los source
+      # maps no se aplicaran, hablaría de lib/*.js, que Sonar no analiza, y la
+      # cobertura daría 0 % sin decir por qué.
+      - name: El informe de cobertura es de functions/src
+        run: |
+          test -s functions/coverage/lcov.info
+          # Sonar busca los archivos desde la raíz del repo: si Node los nombró desde
+          # functions/ (`SF:src/...`), se les agrega el prefijo. Las absolutas no cambian.
+          sed -i -E 's#^SF:src/#SF:functions/src/#' functions/coverage/lcov.info
+          grep -c '^SF:.*functions/src/.*\.ts$' functions/coverage/lcov.info \
+            || { echo "::error::El lcov no nombra ningún .ts de functions/src"; head -5 functions/coverage/lcov.info; exit 1; }
+      # Fijada por commit, no por etiqueta: es código de terceros que recibe
+      # SONAR_TOKEN. v8.5.1 (2026-11-23). Se sube a propósito, con su tarea.
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # ZAP Baseline (ADR 018): mira la tienda ANDANDO, como la ve un navegador. Es
+  # pasivo: recorre los links y lee las respuestas, no ataca. La tienda se levanta
+  # acá adentro; nunca apunta a producción. No frena (fail_action: false): el reporte
+  # queda en el resumen de la corrida y en el artifact zap_tienda. Sólo falla si no
+  # pudo escanear.
+  zap:
+    name: Aviso · ZAP (seguridad de la tienda)
+    needs: hooks
+    if: needs.hooks.outputs.tienda != 'no'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/tienda/package-lock.json
+      - run: npm ci
+        working-directory: apps/tienda
+      - run: npm run build
+        working-directory: apps/tienda
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      # Queda en segundo plano hasta que termina el job. Si en 60 s no contesta,
+      # falla acá, y no con un escaneo vacío en verde.
+      - name: Levantar la tienda
+        working-directory: apps/tienda
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: |
+          nohup npm start -- -p 3000 > "$RUNNER_TEMP/tienda.log" 2>&1 &
+          curl -fsS -o /dev/null --retry 30 --retry-delay 2 --retry-max-time 60 --retry-all-errors http://localhost:3000/ \
+            || { cat "$RUNNER_TEMP/tienda.log"; exit 1; }
+      # Fijada por commit: es código de terceros. v0.15.0 (2025-10-24). Se sube a
+      # propósito, con su tarea. allow_issue_writing va en false: el repo es
+      # público y el issue que abriría también.
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: http://localhost:3000
+          fail_action: false
+          allow_issue_writing: false
+          artifact_name: zap_tienda
+      - name: El reporte, en el resumen de la corrida
+        run: cat report_md.md >> "$GITHUB_STEP_SUMMARY"
+
+  # ===========================================================================
+  # ETAPA 3 · LA COMPUERTA: acá se juntan las tres tuberías. Si una está rota, no
+  # se publica NINGUNA. Es la frontera entre el CI y el CD.
+  # ===========================================================================
+
+  # El nombre de este job es lo que busca el paso "Qué cambió desde el último verde":
+  # si se cambia acá, se cambia allá.
+  compuerta:
+    name: CI en verde (compuerta)
+    needs: [hooks, functions, functions-aislado, tienda, gestion]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # Un salteado vale sólo si `hooks` dijo que eso no cambió. Uno que se salteó por
+      # otro motivo no se probó, y no puede dar verde.
+      - name: Cada tubería pasó, o no cambió
+        env:
+          HOOKS: ${{ needs.hooks.result }}
+          RESULTADOS: |
+            Backend · testear=${{ needs.functions.result }}=${{ needs.hooks.outputs.functions }}
+            Backend · compilar aislado=${{ needs.functions-aislado.result }}=${{ needs.hooks.outputs.functions }}
+            Tienda=${{ needs.tienda.result }}=${{ needs.hooks.outputs.tienda }}
+            Gestión=${{ needs.gestion.result }}=${{ needs.hooks.outputs.gestion }}
+        run: |
+          [ "$HOOKS" = success ] || { echo "::error::Lo barato primero: $HOOKS"; exit 1; }
+          mal=0
+          { echo "| Tubería | CI |"; echo "|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
+          while IFS='=' read -r nombre resultado cambio; do
+            [ -n "$nombre" ] || continue
+            case "$resultado/$cambio" in
+              success/*)  dice="pasó" ;;
+              skipped/no) dice="no cambió desde el último verde" ;;
+              *)          dice="NO PASÓ ($resultado)"; mal=1; echo "::error::$nombre: $resultado" ;;
+            esac
+            echo "$nombre: $dice"
+            echo "| $nombre | $dice |" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$RESULTADOS"
+          exit "$mal"
+
+  # ===========================================================================
+  # DE ACÁ PARA ABAJO, CD: sólo en main, y sólo con la compuerta en verde.
+  #
+  # Todos los `if` empiezan con `!cancelled()` y preguntan por el resultado de lo que
+  # esperan. NO SACARLO: sin eso, GitHub saltea un job si CUALQUIER antepasado quedó
+  # `skipped`, y con sólo no haber tocado la gestión no se publicaría nada.
+  # ===========================================================================
+
+  # Compara con lo que cada tienda ESTÁ SIRVIENDO, no con el push anterior: lo que
+  # falló o no se aprobó viaja en la corrida siguiente.
+  decidir:
+    name: Qué hay para desplegar
+    needs: compuerta
+    if: >-
+      !cancelled() && needs.compuerta.result == 'success' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       commit: ${{ steps.mirar.outputs.commit }}
       prueba: ${{ steps.mirar.outputs.prueba }}
       produccion: ${{ steps.mirar.outputs.produccion }}
       backend: ${{ steps.mirar.outputs.backend }}
     env:
-      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,13 +521,6 @@ jobs:
           # ser cualquiera.
           fetch-depth: 0
           persist-credentials: false
-      - name: A mano, también pide el CI en verde
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          verdes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&status=success" --jq .total_count)
-          [ "$verdes" -gt 0 ] || { echo "::error::El CI no está en verde para $COMMIT"; exit 1; }
       - name: Comparar con lo publicado
         id: mirar
         run: |
@@ -96,15 +531,22 @@ jobs:
           backend=$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT" backend)
           { echo "commit=$COMMIT"; echo "prueba=$prueba"; echo "produccion=$produccion"; echo "backend=$backend"; } >> "$GITHUB_OUTPUT"
           { echo "Commit \`${COMMIT:0:7}\`: $(git log -1 --format=%s "$COMMIT")"; echo
-            echo "| Canal | ¿Se despliega? |"; echo "|---|---|"
-            echo "| [prueba]($URL_PRUEBA) | $prueba |"; echo "| [producción]($URL_PRODUCCION) | $produccion |"
-            echo "| backend (reglas, índices, functions), con producción | $backend |"
+            echo "| Destino | ¿Se despliega? |"; echo "|---|---|"
+            echo "| Tienda, [canal de prueba]($URL_PRUEBA) | $prueba |"
+            echo "| Backend, producción (reglas, índices, functions) | $backend |"
+            echo "| Tienda, [producción]($URL_PRODUCCION) | $produccion |"
+            echo "| Gestión | simulado, si se compiló en esta corrida |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  prueba:
-    name: Canal de prueba
+  # ===========================================================================
+  # ETAPA 4 · CANAL DE PRUEBA, en paralelo. El backend no tiene: hay una sola base,
+  # y la comparten las dos tiendas (Agus, 2026-12-16).
+  # ===========================================================================
+
+  tienda-prueba:
+    name: Tienda · canal de prueba
     needs: decidir
-    if: needs.decidir.outputs.prueba == 'si'
+    if: ${{ !cancelled() && needs.decidir.outputs.prueba == 'si' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -151,14 +593,64 @@ jobs:
       - name: Verificar lo publicado
         run: bash scripts/verificar_release.sh "$URL_PRUEBA" "$COMMIT" prueba
 
+  # SIMULADO: no publica nada ni entra a Google Cloud. Baja el paquete que compiló el
+  # CI, lo levanta adentro de la corrida y lo prueba como si estuviera publicado. El día
+  # que la gestión tenga login, "Desplegar" pasa a ser el comando que imprime.
+  gestion-prueba:
+    name: Gestión · canal de prueba (SIMULADO)
+    needs: [gestion, decidir]
+    if: ${{ !cancelled() && needs.decidir.result == 'success' && needs.gestion.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      huella: ${{ steps.huella.outputs.huella }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Bajar el paquete que compiló el CI
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name gestion-web --dir web
+      - name: Huella del paquete
+        id: huella
+        run: |
+          huella=$(cd web && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          echo "Paquete $huella"
+          echo "huella=$huella" >> "$GITHUB_OUTPUT"
+      - name: Desplegar (simulado)
+        run: |
+          echo "SIMULADO: acá iría 'firebase hosting:channel:deploy prueba --project $PROYECTO'"
+          nohup python3 -m http.server 8080 --directory web > "$RUNNER_TEMP/gestion.log" 2>&1 &
+      - name: Verificar que responda
+        run: |
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o portada.html http://localhost:8080/
+          grep -q flutter_bootstrap.js portada.html \
+            || { echo "::error::La portada no es la de la gestión"; exit 1; }
+          curl -fsS -o /dev/null http://localhost:8080/main.dart.js
+          # Control negativo: algo inventado no puede responder igual.
+          if curl -fsS -o /dev/null http://localhost:8080/no-existe.js 2> /dev/null; then
+            echo "::error::Responde bien a cualquier cosa: la verificación no mide nada"; exit 1
+          fi
+          echo "Gestión, canal de prueba: **simulado**, no se publicó nada." >> "$GITHUB_STEP_SUMMARY"
+
+  # ===========================================================================
+  # ETAPA 5 · PRODUCCIÓN. Primero el backend; con él arriba, la tienda y la gestión
+  # en paralelo.
+  #
+  # El entorno `produccion` pide la aprobación de Agus (Settings → Environments), y
+  # Claude no la da nunca. La pide CADA job que lo usa: si cambió el backend son dos
+  # (el backend, y después la tienda); si no cambió, una. No se pueden juntar en un job
+  # de aprobación aparte: Google sólo deja entrar a un job que esté en ese entorno.
+  # ===========================================================================
+
   # Con un commit nuevo listo para aprobar, los pedidos de aprobación anteriores
   # sobran: el nuevo ya los incluye. Así Agus ve uno solo, siempre el último.
   retirar-viejos:
     name: Retirar aprobaciones viejas
-    needs: [decidir, prueba]
+    needs: [decidir, tienda-prueba]
     if: >-
       !cancelled() && needs.decidir.outputs.produccion == 'si' &&
-      (needs.prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
+      (needs.tienda-prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -174,28 +666,106 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" > /dev/null || echo "::warning::No pude retirar $id"
           done
 
-  # El entorno `produccion` pide la aprobación de Agus (Settings → Environments):
-  # este job queda esperando hasta que la dé. Claude no la da nunca.
-  produccion:
-    name: Producción
-    needs: [decidir, prueba]
+  # Reglas e índices → functions (orden de CLAUDE.md). Espera al canal de prueba de la
+  # tienda para que Agus pueda mirarla antes de aprobar.
+  #
+  # Antes de tocar Firestore se exige que la base exista y esté en us-east4: si no
+  # existiera, `firebase deploy` la crearía sola en la región por defecto, que no se
+  # cambia nunca más. La base la crea Agus, a mano.
+  backend-produccion:
+    name: Backend · producción
+    needs: [decidir, tienda-prueba]
     if: >-
-      !cancelled() && needs.decidir.outputs.produccion == 'si' &&
-      (needs.prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
+      !cancelled() && needs.decidir.outputs.backend == 'si' &&
+      (needs.tienda-prueba.result == 'success' || needs.decidir.outputs.prueba == 'no')
     runs-on: ubuntu-latest
-    # Con backend: reglas, siete functions y la tienda, uno detrás del otro.
-    timeout-minutes: 45
+    timeout-minutes: 30
     environment:
       name: produccion
-      url: ${{ steps.url.outputs.url }}
-    # Sin `concurrency`: una corrida esperando aprobación podría trabar a las que
-    # vienen atrás. De no pisarse se ocupa el paso "No volver atrás".
+    # Sin `concurrency`, acá y en la tienda: una corrida esperando aprobación podría
+    # trabar a las que vienen atrás. De no pisarse se ocupa el paso "No volver atrás".
     permissions:
       contents: read
       id-token: write
     env:
       COMMIT: ${{ needs.decidir.outputs.commit }}
-      BACKEND: ${{ needs.decidir.outputs.backend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT }}
+          # Todo: puede haberse aprobado días después.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No volver atrás
+        run: |
+          git fetch --quiet origin main
+          [ "$(bash scripts/que_desplegar.sh "$URL_PRODUCCION" "$COMMIT" backend)" = si ] \
+            || { echo "::error::Producción ya tiene algo igual o más nuevo que este commit"; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Instalar la CLI de Firebase
+        run: npm install --global --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.PROVEEDOR }}
+          service_account: ${{ env.CUENTA }}
+      - name: La base existe y está en us-east4
+        run: |
+          ubicacion=$(gcloud firestore databases describe --database='(default)' \
+            --project="$PROYECTO" --format='value(locationId)') \
+            || { echo "::error::No existe la base (default) de Firestore. La crea Agus a mano en $REGION: un deploy la crearía sola en otra región, para siempre"; exit 1; }
+          [ "$ubicacion" = "$REGION" ] \
+            || { echo "::error::La base está en '$ubicacion', no en $REGION: no se despliega"; exit 1; }
+          echo "Base (default) en $ubicacion."
+      - name: Reglas e índices
+        run: firebase deploy --only firestore:rules,firestore:indexes --project "$PROYECTO" --non-interactive
+      - name: Dependencias de functions
+        run: npm ci --prefix functions --no-audit --no-fund
+      # --force: sin preguntar, borra las functions que ya no están en el código y
+      # deja la política de limpieza de imágenes de Artifact Registry.
+      - name: Functions
+        run: firebase deploy --only functions --project "$PROYECTO" --non-interactive --force
+      # Que estén las siete, en us-east4 y en ningún otro lado (control negativo:
+      # una function en la región por defecto, us-central1, sería un error de región),
+      # y que la programada corra cada 30 minutos.
+      - name: Verificar el backend publicado
+        run: |
+          esperadas="ajustarStock cambiarEstado crearPedido guardarProducto solicitarArrepentimiento vencerPedidos verSeguimiento"
+          # value(name) da el nombre corto, sin la región: la región sale de --regions.
+          en_region=$(gcloud functions list --project="$PROYECTO" --regions="$REGION" --format='value(name)')
+          todas=$(gcloud functions list --project="$PROYECTO" --format='value(name)')
+          echo "$en_region"
+          for f in $esperadas; do
+            echo "$en_region" | grep -qx "$f" \
+              || { echo "::error::Falta $f en $REGION"; exit 1; }
+          done
+          [ "$(echo "$todas" | grep -c .)" = "$(echo "$en_region" | grep -c .)" ] \
+            || { echo "::error::Hay functions fuera de $REGION"; exit 1; }
+          gcloud scheduler jobs list --project="$PROYECTO" --location="$REGION" --format='value(schedule)' \
+            | grep -qx "every 30 minutes" \
+            || { echo "::error::No hay un job de Cloud Scheduler cada 30 minutos en $REGION"; exit 1; }
+          echo "Las siete functions en $REGION, y vencerPedidos cada 30 minutos."
+
+  # Sale también cuando cambió sólo el backend: su version.txt es lo que dice qué
+  # commit tiene publicado el backend (ADR 019).
+  tienda-produccion:
+    name: Tienda · producción
+    needs: [decidir, tienda-prueba, backend-produccion]
+    if: >-
+      !cancelled() && needs.decidir.outputs.produccion == 'si' &&
+      (needs.tienda-prueba.result == 'success' || needs.decidir.outputs.prueba == 'no') &&
+      (needs.backend-produccion.result == 'success' || needs.decidir.outputs.backend == 'no')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: produccion
+      url: ${{ steps.url.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      COMMIT: ${{ needs.decidir.outputs.commit }}
     steps:
       - id: url
         run: echo "url=$URL_PRODUCCION" >> "$GITHUB_OUTPUT"
@@ -221,52 +791,35 @@ jobs:
         with:
           workload_identity_provider: ${{ env.PROVEEDOR }}
           service_account: ${{ env.CUENTA }}
-
-      # --- Backend: reglas e índices → functions (orden de CLAUDE.md) ---
-      - name: La base existe y está en us-east4
-        if: env.BACKEND == 'si'
-        run: |
-          ubicacion=$(gcloud firestore databases describe --database='(default)' \
-            --project="$PROYECTO" --format='value(locationId)') \
-            || { echo "::error::No existe la base (default) de Firestore. La crea Agus a mano en $REGION: un deploy la crearía sola en otra región, para siempre"; exit 1; }
-          [ "$ubicacion" = "$REGION" ] \
-            || { echo "::error::La base está en '$ubicacion', no en $REGION: no se despliega"; exit 1; }
-          echo "Base (default) en $ubicacion."
-      - name: Reglas e índices
-        if: env.BACKEND == 'si'
-        run: firebase deploy --only firestore:rules,firestore:indexes --project "$PROYECTO" --non-interactive
-      - name: Dependencias de functions
-        if: env.BACKEND == 'si'
-        run: npm ci --prefix functions --no-audit --no-fund
-      # --force: sin preguntar, borra las functions que ya no están en el código y
-      # deja la política de limpieza de imágenes de Artifact Registry.
-      - name: Functions
-        if: env.BACKEND == 'si'
-        run: firebase deploy --only functions --project "$PROYECTO" --non-interactive --force
-      # Que estén las siete, en us-east4 y en ningún otro lado (control negativo:
-      # una function en la región por defecto, us-central1, sería un error de región),
-      # y que la programada corra cada 30 minutos.
-      - name: Verificar el backend publicado
-        if: env.BACKEND == 'si'
-        run: |
-          esperadas="ajustarStock cambiarEstado crearPedido guardarProducto solicitarArrepentimiento vencerPedidos verSeguimiento"
-          # value(name) da el nombre corto, sin la región: la región sale de --regions.
-          en_region=$(gcloud functions list --project="$PROYECTO" --regions="$REGION" --format='value(name)')
-          todas=$(gcloud functions list --project="$PROYECTO" --format='value(name)')
-          echo "$en_region"
-          for f in $esperadas; do
-            echo "$en_region" | grep -qx "$f" \
-              || { echo "::error::Falta $f en $REGION"; exit 1; }
-          done
-          [ "$(echo "$todas" | grep -c .)" = "$(echo "$en_region" | grep -c .)" ] \
-            || { echo "::error::Hay functions fuera de $REGION"; exit 1; }
-          gcloud scheduler jobs list --project="$PROYECTO" --location="$REGION" --format='value(schedule)' \
-            | grep -qx "every 30 minutes" \
-            || { echo "::error::No hay un job de Cloud Scheduler cada 30 minutos en $REGION"; exit 1; }
-          echo "Las siete functions en $REGION, y vencerPedidos cada 30 minutos."
-
-      # --- La tienda (siempre: su version.txt dice qué commit es también el backend) ---
       - name: Desplegar
         run: firebase deploy --only apphosting:tienda --project "$PROYECTO" --non-interactive
       - name: Verificar lo publicado
         run: bash scripts/verificar_release.sh "$URL_PRODUCCION" "$COMMIT" produccion
+
+  # SIMULADO, como su canal de prueba. Espera al backend igual que la tienda, y exige
+  # que el paquete sea EL MISMO que se probó: se compila una vez y se promociona.
+  gestion-produccion:
+    name: Gestión · producción (SIMULADO)
+    needs: [decidir, gestion-prueba, backend-produccion]
+    if: >-
+      !cancelled() && needs.gestion-prueba.result == 'success' &&
+      (needs.backend-produccion.result == 'success' || needs.decidir.outputs.backend == 'no')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROBADA: ${{ needs.gestion-prueba.outputs.huella }}
+    steps:
+      - name: Bajar el paquete que se probó
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name gestion-web --dir web
+      - name: Es el mismo que pasó por prueba
+        run: |
+          huella=$(cd web && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          [ "$huella" = "$PROBADA" ] || { echo "::error::El paquete ($huella) no es el que se probó ($PROBADA)"; exit 1; }
+          echo "Mismo paquete: $huella"
+      - name: Desplegar (simulado)
+        run: |
+          echo "SIMULADO: acá iría 'firebase deploy --only hosting --project $PROYECTO', con la aprobación de Agus"
+          echo "Gestión, producción: **simulado**, no se publicó nada." >> "$GITHUB_STEP_SUMMARY"

@@ -9,6 +9,9 @@
 - **Sigue a:** [ADR 002](002-firebase-backend-y-hosting.md), que dejó el deploy a
   mano desde la copia local.
 
+> **Enmendado el 2026-12-31 por el [ADR 023](023-un-solo-pipeline.md):** CI, CD, Sonar y ZAP
+> son un solo archivo, `cd.yml`. Donde acá dice `ci.yml`, `sonar.yml` o `zap.yml`, es un job de ése.
+
 ## Contexto
 
 Cada deploy de la tienda salía a mano, con la CLI, desde la copia de trabajo de

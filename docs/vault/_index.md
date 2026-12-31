@@ -63,7 +63,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-11 | **Versión.** La skill `commit` pide semver desde el primer deploy a una URL pública (ya pasó), y que dónde vive el número (el `package.json` de cada app, un tag o los dos) se decida con su ADR. Hasta entonces no se toca ningún `version` | Agus decide dónde vive el número |
 | 2026-12-17 | **El verificador del backend en el CD estaba roto** (buscaba la región en un nombre que `gcloud` da sin región): arreglado en `cd.yml` y probado acá contra lo publicado, con dos controles negativos. Falta verlo pasar en GitHub; hasta entonces, cada corrida de producción con backend frena ahí y **no republica la tienda** | Agus autoriza el push y aprueba la próxima corrida de producción |
 | 2026-12-11 | Al entrar directo a `/tienda` en producción (la base vieja), la pantalla queda naranja sola unos 2 s antes de mostrar el contenido (visto una vez, en el navegador integrado). Puede ser la entrada animada o el arranque en frío del servidor. La `/tienda` nueva no se miró en producción | Agus lo mira en su teléfono, ya con la `/tienda` nueva desplegada; si molesta, se mide |
-| 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa; para frenar tiene que volver a `ci.yml`, [ADR 020](architecture/decisions/020-lo-barato-primero-en-el-ci.md)), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla (ya no frena el CI ni los deploys) | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
+| 2026-12-11 | **SonarQube Cloud** ([ADR 014](architecture/decisions/014-sonarqube-cloud-en-ci.md), "Abierto"): que la regla de calidad frene el CI (hoy avisa; para frenar entra en la compuerta de `cd.yml`, [ADR 023](architecture/decisions/023-un-solo-pipeline.md)), la cobertura (líneas comentadas en `sonar-project.properties`) y la fecha en que vence `SONAR_TOKEN` — TODO(dato): cuando vence, el job `sonar` falla (ya no frena el CI ni los deploys) | Agus ve el primer resultado (la gate); el primer test con cobertura; Agus dice la fecha |
 | 2026-12-09 | Que los minutos de CI no escasean en un repo público — a verificar ([ADR 007](architecture/decisions/007-repo-publico.md)). El repo ya existe | la primera corrida del CI: se mira su uso de minutos |
 | 2026-12-09 | Del kit de marca (llegó, [ADR 010](architecture/decisions/010-assets-de-marca.md)) siguen faltando dos decisiones: elegir entre las versiones artísticas del logo, y el color de impresión de la figura | Agus las decide |
 | 2026-12-09 | **Zúko asomado está roto** (a una patita le falta el color): se exporta como `asomadoRoto` y la regla de guardia `asomado-roto` frena usarlo en `app/` y `components/`. Rehacerlo a partir de la imagen original (la padre), no retocando el PNG | Agus pasa el asomado rehecho: se reemplaza el PNG, se renombra a `asomado` y se borra la regla de `scripts/hooks/guardia.reglas.sh` |
@@ -97,6 +97,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | Las dos polaroids de la vitrina de la home promocionan productos y siguen siendo provisorias (TODO(dato)): que promocionen productos de `/tienda` que existan | hay catálogo real y Agus elige qué promocionar |
 | 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido` (también el vertical del ADR 013, 2026-12-11): medido en celular y tablet emulados, falta un teléfono y una tablet de verdad, y Safari | Agus lo mira en su teléfono |
 | 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. El mismo día, la home con el hero nuevo se miró en `next dev` en la máquina de Agus (navegador integrado). Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
+| 2026-12-31 | **Ver correr el pipeline único** ([ADR 023](architecture/decisions/023-un-solo-pipeline.md)): nada de esto corrió en GitHub todavía. En un pull request se ve hasta la compuerta; la entrada a Google Cloud y la publicación, recién en `main`. Y en `functions/src/reglas/control-negativo.test.ts` quedó un comentario que nombra `ci.yml`: corregirlo con el próximo cambio de functions (tocarlo solo republica el backend) | Agus autoriza el push y el merge |
 
 ### Piezas del sistema de IA que todavía no entraron
 
@@ -119,6 +120,21 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-09 | Agentes escritores por territorio | existe el territorio |
 
 ## Últimas entradas (máximo 5)
+
+### CI y CD son un solo pipeline con tres tuberías, sin correr en GitHub (2026-12-31)
+
+**Qué cambió** (carril B; [ADR 023](architecture/decisions/023-un-solo-pipeline.md)). Nada se ve en la tienda.
+- **Un solo archivo, `cd.yml`**, reemplaza a los cuatro (CI, CD, Sonar y ZAP): una corrida con el
+  camino entero dibujado.
+- **Backend, tienda y gestión corren en paralelo** y se juntan en la compuerta y en el backend de
+  producción, que las otras dos esperan.
+- **La publicación de la gestión es simulada**, y lo dice el nombre del job.
+- **Producción pide dos aprobaciones si cambió el backend** (antes, una).
+- Costo en cuota de Firebase: cero.
+
+**Cómo se verificó y qué no:** en el ADR. **No corrió en GitHub.**
+
+**Qué sigue:** el push, un pull request y mirar el dibujo (pendiente arriba).
 
 ### El carrito cotiza el envío en zuko3d.com.ar (2026-12-30)
 
@@ -188,32 +204,5 @@ function**, y la tienda no se republicó.
 
 **Qué sigue:** el push del verificador arreglado; antes del primer pedido, `config/tienda` y el
 primer admin (pendiente arriba).
-
-### El backend de pedidos está escrito, y todavía no corrió nada (2026-12-15)
-
-**Qué hay** (carril D; [ADR 011](architecture/decisions/011-productos-stock-y-pedidos.md),
-enmienda del 2026-12-15, y el cambio
-[`backend-de-pedidos`](../../openspec/changes/backend-de-pedidos/proposal.md)). Nada de esto
-se ve en la tienda.
-- **Las siete functions de pedidos** (crear, ver el seguimiento, pedir arrepentimiento,
-  guardar producto, ajustar stock, cambiar estado y vencer pedidos), con sus reglas de
-  Firestore, sus índices y los tests.
-- **Las reglas nuevas de Agus entraron:** sin plazo de impresión prometido (hay preventa
-  con fecha), arrepentimiento con el plazo de la ley, cajas con chances públicas y la
-  devolución de plata a mano.
-- **El CI aprendió a probar esto bajo el emulador**, con un test que tiene que fallar y se
-  exige que falle.
-- **Lo que NO se hizo:** **no se compiló, no se testeó, ni corrió en CI, y no se desplegó.**
-  La tarea 0.1 (aprobar las secciones 6 y 7 del ADR 021) sigue sin hacerse: el contrato sigue
-  la sección 6 como está escrita.
-- Costo en cuota de Firebase: hoy cero (nada desplegado); el estimado, en el ADR 011, sin medir.
-
-**Cómo se verificó y qué no:** `cazador-de-puertas` (cada function tiene su test y su export)
-y una revisión de riesgo sin bloqueantes. **No se verificó que sus hallazgos estén cerrados**
-ni nada del comportamiento: eso es el CI.
-
-**Qué sigue:** que Agus autorice el push para ver el CI, y valide las decisiones de la
-implementación (tabla "Abierto" de la enmienda). Antes del primer deploy, la configuración, el
-primer admin y el proyecto de prueba (pendientes arriba).
 
 Más viejas: [`changelog/_log.md`](changelog/_log.md).
