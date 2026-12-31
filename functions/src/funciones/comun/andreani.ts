@@ -9,7 +9,8 @@
 import {VALOR_DECLARADO} from "../../dominio/index.js";
 import type {PrecioMedido} from "../../dominio/index.js";
 
-export const BASE = "https://www.andreani.com/api/cotizador";
+export const SITIO = "https://www.andreani.com/api";
+const BASE = `${SITIO}/cotizador`;
 /** Todas sus sucursales, con los códigos postales que atiende cada una. También pública. */
 const SUCURSALES = "https://apis.andreani.com/v2/sucursales";
 // Los identificadores de "paquetería" y "bulto" del formulario público.

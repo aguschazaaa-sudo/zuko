@@ -334,6 +334,8 @@ describe("cotizarEnvio", () => {
   });
 });
 
+const HOP = {tipo: "hop" as const, id: "7a59-hop", nombre: "Kiosco de prueba", direccion: "Calle 9", horario: "9 a 21"};
+
 /** Cerca del 1000: una en su misma zona, otra en la B, que cuesta distinto, y una sin precio. */
 const sembrarSucursales = () =>
   db.doc("envios/sucursales").set({
@@ -383,17 +385,42 @@ describe("retirar en una sucursal", () => {
     const {opciones} = await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "1000"}, {
       preguntar: async (pregunta) => {
         preguntas.push(pregunta);
-        return {existe: true, precios: new Map([["1000", {sucursal: 1, domicilio: 2_000_000}], ["1001", {sucursal: 1_100_000, domicilio: 1}]])};
+        return {
+          existe: true,
+          domicilio: 2_000_000,
+          puntos: [
+            {punto: HOP, cp: "1001", costo: 1_100_000},
+            {punto: {...HOP, tipo: "sucursal", id: "10", nombre: "Otro nombre"}, cp: "2000", costo: null},
+            {punto: {...HOP, tipo: "sucursal", id: "999"}, cp: "1001", costo: 1},
+          ],
+        };
       },
     });
-    assert.deepEqual(preguntas, [{origen: "1425", cp: "1000", sucursales: ["1001", "9410", "2000"], escalonKg: 1}]);
-    assert.deepEqual(opciones.map((o) => o.costo), [2_200_000, 1_210_000, 1_540_000]);
+    assert.deepEqual(preguntas, [
+      {origen: "1425", cp: "1000", escalonKg: 1, propias: {"10": "2000", "20": "1001", "30": "9410"}, respaldo: [-34, -58]},
+    ]);
+    // La sucursal 999 no está en la lista guardada: el pedido no la reconocería, no se ofrece.
+    assert.deepEqual(
+      opciones.map((o) => [o.costo, o.modo === "sucursal" ? o.puntoRetiro.nombre : ""]),
+      [[2_200_000, ""], [1_210_000, "Kiosco de prueba"], [1_540_000, "Lejana"]],
+    );
+  });
+
+  it("si Andreani dice que cerca no hay ninguno, no se ofrece el que lo atiende de lejos", async () => {
+    await sembrarSucursales();
+    const con = async (puntos: [] | null) =>
+      (await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "1000"}, {
+        preguntar: async () => ({existe: true, domicilio: 1, puntos}),
+      })).opciones.map((o) => o.modo);
+    assert.deepEqual(await con([]), ["domicilio"]);
+    // Control: si no lo pudo averiguar, van las guardadas.
+    assert.deepEqual(await con(null), ["domicilio", "sucursal", "sucursal"]);
   });
 
   it("en vivo cotiza un código que la tabla no averiguó, y rechaza el que Andreani no conoce", async () => {
     const con = (existe: boolean) =>
       cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "5555"}, {
-        preguntar: async () => ({existe, precios: new Map([["5555", {sucursal: null, domicilio: 1_500_000}]])}),
+        preguntar: async () => ({existe, domicilio: 1_500_000, puntos: []}),
       });
     assert.deepEqual((await cotizar("5555")).opciones, []);
     assert.deepEqual((await con(true)).opciones, [{modo: "domicilio", correo: "andreani", costo: 1_500_000}]);
@@ -503,6 +530,25 @@ describe("crearPedido con Andreani", () => {
     const pedido = await leer(`pedidos/${respuesta.pedidoId}`);
     assert.deepEqual(pedido?.envio.puntoRetiro, mostrada.puntoRetiro);
     assert.equal(pedido?.envio.cotizacion.zona, "B");
+  });
+
+  it("a un HOP: cobra el precio de su código, guarda sus datos, y sólo si se ofreció hace menos de una semana", async () => {
+    const elegir = (id: string) =>
+      pedir({modo: "sucursal", correo: "andreani", puntoRetiro: {...HOP, id, direccion: "Otra calle 999"}});
+    // Nadie se lo ofreció todavía.
+    await rechazaLlamada(elegir(HOP.id), "failed-precondition", "envio_no_cotizable");
+
+    await cotizarEnvioNucleo(db, CON_APP_CHECK, {lineas: LINEAS, cp: "1000"}, {
+      preguntar: async () => ({existe: true, domicilio: 1, puntos: [{punto: HOP, cp: "1001", costo: 5}]}),
+    });
+    const respuesta = await elegir(HOP.id);
+    // Se cobra con la tabla (1.000.000), no con lo que se mostró en vivo.
+    assert.equal(respuesta.total, PRECIO + 1_000_000);
+    assert.deepEqual((await leer(`pedidos/${respuesta.pedidoId}`))?.envio.puntoRetiro, HOP);
+
+    await rechazaLlamada(elegir("a/b"), "failed-precondition", "envio_no_cotizable");
+    await db.doc(`envios/hop/puntos/${HOP.id}`).update({ofrecidoEn: Timestamp.fromMillis(Date.now() - 8 * DIA)});
+    await rechazaLlamada(elegir(HOP.id), "failed-precondition", "envio_no_cotizable");
   });
 
   it("un código sin precio, o una sucursal inventada, no crea el pedido ni toca el stock", async () => {
