@@ -7,7 +7,7 @@
 // y el CI exige que FALLE: si pasara, el job no estaría midiendo nada.
 //
 // Se saltea salvo que CONTROL_NEGATIVO=1: en el `npm test` normal no hace nada,
-// y sólo lo corre el paso "Control negativo" de .github/workflows/ci.yml, que
+// y sólo lo corre el paso "Control negativo" de .github/workflows/cd.yml, que
 // además busca en el log el nombre del test y el marcador de abajo, para que un
 // fallo por otra causa (no compiló, no arrancó el emulador) no cuente como
 // control válido.

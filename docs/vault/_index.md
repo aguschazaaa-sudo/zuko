@@ -97,7 +97,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 | 2026-12-10 | Las dos polaroids de la vitrina de la home promocionan productos y siguen siendo provisorias (TODO(dato)): que promocionen productos de `/tienda` que existan | hay catálogo real y Agus elige qué promocionar |
 | 2026-12-10 | A revisar en el hero: en celulares de menos de ~600 px de alto Zúko roza "Ver la tienda" (ya pasaba antes); el boceto de una perra en la hoja del taller es un ejemplo, no un dato. Lo mismo para el recorrido de `/a-pedido` (también el vertical del ADR 013, 2026-12-11): medido en celular y tablet emulados, falta un teléfono y una tablet de verdad, y Safari | Agus lo mira en su teléfono |
 | 2026-12-09 | Mirar la página de Next con la marca renderizada (logo, Zúko sentado animado, favicons). **A medias (2026-12-10):** la portada `/` se miró en `next dev`, en un contenedor de la nube, con Chromium: se ven el logo y Zúko sentado. El mismo día, la home con el hero nuevo se miró en `next dev` en la máquina de Agus (navegador integrado). Faltan los favicons y Safari | se resuelve el pendiente de dónde se mira renderizado (fila de `playwright-cli`, abajo) o Agus la abre en su máquina |
-| 2026-12-31 | **Ver correr el pipeline único** ([ADR 023](architecture/decisions/023-un-solo-pipeline.md)): nada de esto corrió en GitHub todavía. En un pull request se ve hasta la compuerta; la entrada a Google Cloud y la publicación, recién en `main`. Y en `functions/src/reglas/control-negativo.test.ts` quedó un comentario que nombra `ci.yml`: corregirlo con el próximo cambio de functions (tocarlo solo republica el backend) | Agus autoriza el push y el merge |
+| 2026-12-31 | **Ver publicar al pipeline único** ([ADR 023](architecture/decisions/023-un-solo-pipeline.md)): en el pull request pasó en verde hasta la compuerta (corrida `53028549029`). Falta la entrada a Google Cloud y las dos aprobaciones; para probarlo viajan dos comentarios, uno en functions y otro en la tienda | Agus aprueba las dos veces en la corrida de `main` |
 
 ### Piezas del sistema de IA que todavía no entraron
 
@@ -121,7 +121,7 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 
 ## Últimas entradas (máximo 5)
 
-### CI y CD son un solo pipeline con tres tuberías, sin correr en GitHub (2026-12-31)
+### CI y CD son un solo pipeline con tres tuberías (2026-12-31)
 
 **Qué cambió** (carril B; [ADR 023](architecture/decisions/023-un-solo-pipeline.md)). Nada se ve en la tienda.
 - **Un solo archivo, `cd.yml`**, reemplaza a los cuatro (CI, CD, Sonar y ZAP): una corrida con el
@@ -132,9 +132,9 @@ versionado): **sólo su parte 1 es un hecho**, y lo que falta se escribe
 - **Producción pide dos aprobaciones si cambió el backend** (antes, una).
 - Costo en cuota de Firebase: cero.
 
-**Cómo se verificó y qué no:** en el ADR. **No corrió en GitHub.**
+**Cómo se verificó y qué no:** en el ADR. En GitHub, en verde hasta la compuerta; falta verlo publicar.
 
-**Qué sigue:** el push, un pull request y mirar el dibujo (pendiente arriba).
+**Qué sigue:** la primera publicación (pendiente arriba).
 
 ### El carrito cotiza el envío en zuko3d.com.ar (2026-12-30)
 
