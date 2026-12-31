@@ -599,7 +599,31 @@ trae todas las sucursales, con los códigos que atiende cada una. Se baja con ca
 - **Cada sucursal tiene su precio**, el de su propio código postal: dos sucursales que se le ofrecen a la
   misma persona pueden costar distinto (medido en el sitio de Andreani).
 - **El pedido guarda la sucursal de la lista.** Del navegador se usa sólo el id; una inventada se rechaza.
-- **Sólo sucursales propias.** Los HOP quedan afuera hasta saber si cobran lo mismo.
+- **Sólo sucursales propias.** Los HOP quedan afuera hasta saber si cobran lo mismo. **Reemplazado por la
+  cuarta enmienda.**
 - Lo elegido en el carrito todavía no viaja: lo va a usar el checkout.
 
 **Costo en Firestore:** cotizar pasa de 4 lecturas a unas 10. La lista es 1 escritura por actualización, y ocupa 1 documento.
+
+## Cuarta enmienda (2026-12-30): entran los comercios adheridos (HOP)
+
+**Pedido por Agus**, que probó con su código postal: le ofrecía ir hasta otra ciudad, con tres comercios
+adheridos en su pueblo.
+
+- **Se piden en vivo, en la misma consulta**, junto con las sucursales propias: los 6 más cercanos a menos de
+  25 km (propuestas; las define Agus). Medido: 12 s, con cinco consultas a la vez.
+- **El cliente se ubica por su localidad**, en Georef. Un código abarca varios parajes: se toma el del medio de
+  los que el mapa conoce con ese mismo nombre. En CABA, que Georef llama distinto, vale la sucursal que lo atiende.
+- **Si Andreani dice que cerca no hay ninguno, no se ofrece retiro.** Antes se ofrecía la sucursal que
+  atiende el código, que en un pueblo puede quedar a unos 200 km. Lo guardado es sólo para cuando no contesta.
+- **El precio de un HOP es el "a sucursal" de su código postal**, que sale de su localidad: la lista no lo trae.
+  ⚠️ **No está comprobado que sea el que cobran.** Andreani da precio "a sucursal" en códigos donde sólo hay HOP,
+  y eso lo sugiere. Se confirma con el primer despacho a uno, antes del checkout.
+- **El pedido reconoce un HOP sólo si se le ofreció a alguien en la última semana** (`envios/hop/puntos/{id}`):
+  entran y salen, así que no se guarda la lista del país. Del navegador se usa sólo el id.
+- El programa que corre en Cloud Build es Python (`funciones/comun/consulta-en-vivo.ts`): es lo que trae una
+  imagen que esas máquinas ya tienen. Los datos le llegan aparte, nunca adentro del código.
+- **La dirección para el envío a casa se pide al comprar**, y el carrito lo dice: el precio sale del código postal.
+
+**Costo:** hasta 6 escrituras más por cotización, contra 20.000 por día sin cargo. Los minutos de Cloud
+Build alcanzan para unas 12.000 cotizaciones por mes.
